@@ -89,6 +89,73 @@ const buildTrackingStatus = (latitude, longitude, lastGpsAt, nowMs) => {
     return 'LOCATION UNAVAILABLE';
 };
 
+const buildRoamingResponse = (rawLogs, session = null) => {
+    let sourceLogs = rawLogs;
+
+    if ((!sourceLogs || sourceLogs.length === 0) && session) {
+        const fallbackPts = [];
+        const inLat = session.clock_in_lat != null ? Number(session.clock_in_lat) : extractCoordsFromText(session.clock_in_location).lat;
+        const inLng = session.clock_in_lng != null ? Number(session.clock_in_lng) : extractCoordsFromText(session.clock_in_location).lng;
+
+        if (inLat != null && inLng != null) {
+            fallbackPts.push({
+                id: `in_${session.id}`,
+                attendance_id: session.id,
+                employee_id: session.coordinator_id || session.employee_id,
+                latitude: inLat,
+                longitude: inLng,
+                accuracy: null,
+                recorded_at: session.clock_in
+            });
+        }
+
+        if (session.clock_out) {
+            const outLat = session.clock_out_lat != null ? Number(session.clock_out_lat) : extractCoordsFromText(session.clock_out_location).lat;
+            const outLng = session.clock_out_lng != null ? Number(session.clock_out_lng) : extractCoordsFromText(session.clock_out_location).lng;
+
+            if (outLat != null && outLng != null) {
+                fallbackPts.push({
+                    id: `out_${session.id}`,
+                    attendance_id: session.id,
+                    employee_id: session.coordinator_id || session.employee_id,
+                    latitude: outLat,
+                    longitude: outLng,
+                    accuracy: null,
+                    recorded_at: session.clock_out
+                });
+            }
+        }
+        sourceLogs = fallbackPts;
+    }
+
+    let totalDistanceKm = 0;
+    const logs = (sourceLogs || []).map((pt, idx) => {
+        const lat = Number(pt.latitude);
+        const lng = Number(pt.longitude);
+        let segmentDistanceKm = 0;
+
+        if (idx > 0) {
+            const prev = sourceLogs[idx - 1];
+            segmentDistanceKm = haversineKm(Number(prev.latitude), Number(prev.longitude), lat, lng);
+            totalDistanceKm += segmentDistanceKm;
+        }
+
+        return {
+            ...pt,
+            latitude: lat,
+            longitude: lng,
+            accuracy: pt.accuracy != null ? Number(pt.accuracy) : null,
+            segment_distance_km: Number(segmentDistanceKm.toFixed(4))
+        };
+    });
+
+    return {
+        logs,
+        totalDistanceKm: Number(totalDistanceKm.toFixed(2)),
+        totalPoints: logs.length
+    };
+};
+
 export const getLiveTrackingEmployees = async (req, res) => {
     try {
         const currentCoord = await getCurrentCoordinator(req.user);
@@ -113,12 +180,7 @@ export const getLiveTrackingEmployees = async (req, res) => {
         if (scopedEmployees.length > 0) {
             scopedEmployees
                 .filter((e) => e.status === 'Active')
-                .forEach((e) => {
-                    allAssigned.push({
-                        ...e,
-                        member_type: 'employee'
-                    });
-                });
+                .forEach((e) => allAssigned.push({ ...e, member_type: 'employee' }));
 
             const empIds = scopedEmployees.map((e) => String(e.employee_id).toUpperCase());
 
@@ -426,6 +488,7 @@ export const getSessionRoamingLogs = async (req, res) => {
         }
 
         let rawLogs = [];
+        let session = null;
 
         if (type === 'coordinator') {
             const attRes = await pool.query('SELECT * FROM coord_attendance WHERE id = $1 LIMIT 1', [attendanceId]);
@@ -433,7 +496,7 @@ export const getSessionRoamingLogs = async (req, res) => {
                 return res.status(404).json({ message: 'Coordinator attendance session not found.' });
             }
 
-            const session = attRes.rows[0];
+            session = attRes.rows[0];
             const scopedCoordinators = await getScopedCoordinators(currentCoord);
             const isAllowed = scopedCoordinators.some(
                 (c) => String(c.coordinator_id).toUpperCase() === String(session.coordinator_id).toUpperCase()
@@ -461,7 +524,7 @@ export const getSessionRoamingLogs = async (req, res) => {
                 return res.status(404).json({ message: 'Attendance session not found.' });
             }
 
-            const session = attRes.rows[0];
+            session = attRes.rows[0];
             const scopedEmployees = await getScopedEmployees(currentCoord);
             const isAllowed = scopedEmployees.some(
                 (e) => String(e.employee_id).toUpperCase() === String(session.employee_id).toUpperCase()
@@ -491,34 +554,233 @@ export const getSessionRoamingLogs = async (req, res) => {
             }
         }
 
-        let totalDistanceKm = 0;
-        const logs = rawLogs.map((pt, idx) => {
-            const lat = Number(pt.latitude);
-            const lng = Number(pt.longitude);
-            let segmentDistanceKm = 0;
-
-            if (idx > 0) {
-                const prev = rawLogs[idx - 1];
-                segmentDistanceKm = haversineKm(Number(prev.latitude), Number(prev.longitude), lat, lng);
-                totalDistanceKm += segmentDistanceKm;
-            }
-
-            return {
-                ...pt,
-                latitude: lat,
-                longitude: lng,
-                accuracy: pt.accuracy != null ? Number(pt.accuracy) : null,
-                segment_distance_km: Number(segmentDistanceKm.toFixed(4))
-            };
-        });
-
-        res.status(200).json({
-            logs,
-            totalDistanceKm: Number(totalDistanceKm.toFixed(2)),
-            totalPoints: logs.length
-        });
+        res.status(200).json(buildRoamingResponse(rawLogs, session));
     } catch (error) {
         console.error('Coordinator Roaming Logs Error:', error);
         res.status(500).json({ message: 'Failed to load route logs.' });
+    }
+};
+
+export const getSuperAdminCoordinatorsLiveTracking = async (req, res) => {
+    try {
+        if (!['superadmin', 'hr'].includes(req.user?.role)) {
+            return res.status(403).json({ message: 'Access denied.' });
+        }
+
+        const { company, branch, department } = req.query;
+        const todayStr = new Date().toLocaleDateString('en-CA');
+        const nowMs = Date.now();
+
+        const coordRes = await pool.query(
+            `SELECT id, coordinator_id, coordinator_level, first_name, last_name, email, phone,
+                    company_name, branch_name, department_name, designation_name,
+                    location_name, shift_name, status,
+                    coordinator_head_id, coordinator_head_name
+             FROM sa_coordinators
+             ORDER BY first_name ASC, last_name ASC`
+        );
+
+        const allCoords = coordRes.rows.filter((c) => {
+            if (company && company !== 'All' && (c.company_name || '') !== company) return false;
+            if (branch && branch !== 'All' && (c.branch_name || '') !== branch) return false;
+            if (department && department !== 'All' && (c.department_name || '') !== department) return false;
+            return true;
+        });
+
+        if (allCoords.length === 0) {
+            return res.status(200).json({
+                coordinators: [],
+                metrics: { totalCheckedIn: 0, recentGps: 0, staleOrUnavailable: 0, checkedOutToday: 0 }
+            });
+        }
+
+        const coordIds = allCoords.map((c) => String(c.coordinator_id).toUpperCase());
+
+        let attRows = [];
+        try {
+            const attRes = await pool.query(
+                `SELECT * FROM coord_attendance
+                 WHERE UPPER(coordinator_id) = ANY($1::text[])
+                   AND date = $2
+                 ORDER BY clock_in DESC`,
+                [coordIds, todayStr]
+            );
+            attRows = attRes.rows;
+        } catch (err) {
+            if (err.code !== '42P01') throw err;
+        }
+
+        const latestPingByCoord = new Map();
+        try {
+            const pingRes = await pool.query(
+                `SELECT DISTINCT ON (UPPER(coordinator_id))
+                        coordinator_id, attendance_id, latitude, longitude, accuracy, recorded_at
+                 FROM coord_location_logs
+                 WHERE UPPER(coordinator_id) = ANY($1::text[])
+                   AND DATE(recorded_at) = $2
+                 ORDER BY UPPER(coordinator_id), recorded_at DESC`,
+                [coordIds, todayStr]
+            );
+            pingRes.rows.forEach((row) => {
+                latestPingByCoord.set(String(row.coordinator_id).toUpperCase(), row);
+            });
+        } catch (err) {
+            if (err.code !== '42P01') {
+                console.warn('SuperAdmin coordinator ping lookup warning:', err.message);
+            }
+        }
+
+        const coordMap = new Map(allCoords.map((c) => [String(c.coordinator_id).toUpperCase(), c]));
+        const latestSessionByCoord = new Map();
+        attRows.forEach((row) => {
+            const key = String(row.coordinator_id).toUpperCase();
+            if (!latestSessionByCoord.has(key)) latestSessionByCoord.set(key, row);
+        });
+
+        const activeCoords = [];
+        let recentGps = 0;
+        let staleOrUnavailable = 0;
+        let checkedOutToday = 0;
+
+        latestSessionByCoord.forEach((session, key) => {
+            const c = coordMap.get(key);
+            if (!c) return;
+
+            if (session.clock_out) {
+                checkedOutToday += 1;
+                return;
+            }
+
+            const ping = latestPingByCoord.get(key) || null;
+            let latitude = ping?.latitude != null ? Number(ping.latitude) : null;
+            let longitude = ping?.longitude != null ? Number(ping.longitude) : null;
+            let accuracy = ping?.accuracy != null ? Number(ping.accuracy) : null;
+            let lastGpsAt = ping?.recorded_at || null;
+
+            if (latitude == null || longitude == null) {
+                if (session.clock_in_lat != null && session.clock_in_lng != null) {
+                    latitude = Number(session.clock_in_lat);
+                    longitude = Number(session.clock_in_lng);
+                    lastGpsAt = session.clock_in;
+                } else {
+                    const parsed = extractCoordsFromText(session.clock_in_location);
+                    if (parsed.lat != null && parsed.lng != null) {
+                        latitude = parsed.lat;
+                        longitude = parsed.lng;
+                        lastGpsAt = session.clock_in;
+                    }
+                }
+            }
+
+            const trackingStatus = buildTrackingStatus(latitude, longitude, lastGpsAt, nowMs);
+            if (trackingStatus === 'ACTIVE') recentGps += 1;
+            else staleOrUnavailable += 1;
+
+            const isHead = c.coordinator_level === 'Coordinator Head';
+            activeCoords.push({
+                id: c.id,
+                employee_id: c.coordinator_id,
+                first_name: c.first_name,
+                last_name: c.last_name,
+                email: c.email,
+                phone: c.phone,
+                company: c.company_name || 'Unassigned Company',
+                branch: c.branch_name || 'Unassigned Branch',
+                department: c.department_name || 'All Departments',
+                designation: c.designation_name || (isHead ? 'Coordinator Head' : 'Coordinator'),
+                location: c.location_name,
+                shift: c.shift_name,
+                status: c.status,
+                coordinator_head_id: isHead ? c.id : (c.coordinator_head_id || null),
+                coordinator_head_name: isHead ? `${c.first_name} ${c.last_name}`.trim() : (c.coordinator_head_name || null),
+                coordinator_id: isHead ? null : c.id,
+                coordinator_name: isHead ? null : `${c.first_name} ${c.last_name}`.trim(),
+                _roleType: isHead ? 'Coordinator Head' : 'Coordinator',
+                _isCoordinator: true,
+                _coordDbId: c.id,
+                attendance_id: session.id,
+                clock_in: session.clock_in,
+                clock_in_location: session.clock_in_location || null,
+                latitude,
+                longitude,
+                accuracy,
+                last_gps_at: lastGpsAt,
+                tracking_status: trackingStatus
+            });
+        });
+
+        res.status(200).json({
+            coordinators: activeCoords,
+            metrics: {
+                totalCheckedIn: activeCoords.length,
+                recentGps,
+                staleOrUnavailable,
+                checkedOutToday
+            }
+        });
+    } catch (error) {
+        console.error('SuperAdmin Coordinators Live Tracking Error:', error);
+        res.status(500).json({ message: 'Failed to load coordinator live tracking data.' });
+    }
+};
+
+export const getSuperAdminCoordinatorHistory = async (req, res) => {
+    try {
+        if (!['superadmin', 'hr'].includes(req.user?.role)) {
+            return res.status(403).json({ message: 'Access denied.' });
+        }
+
+        const { coordinator_id, start_date, end_date } = req.query;
+        if (!coordinator_id || !start_date || !end_date) {
+            return res.status(400).json({ message: 'coordinator_id, start_date, and end_date are required.' });
+        }
+
+        const result = await pool.query(
+            `SELECT * FROM coord_attendance
+             WHERE UPPER(coordinator_id) = UPPER($1)
+               AND date >= $2 AND date <= $3
+             ORDER BY clock_in ASC`,
+            [coordinator_id, start_date, end_date]
+        );
+
+        res.status(200).json(result.rows);
+    } catch (error) {
+        console.error('SuperAdmin Coordinator History Error:', error);
+        res.status(500).json({ message: 'Failed to load coordinator sessions.' });
+    }
+};
+
+export const getSuperAdminCoordinatorRoaming = async (req, res) => {
+    try {
+        if (!['superadmin', 'hr'].includes(req.user?.role)) {
+            return res.status(403).json({ message: 'Access denied.' });
+        }
+
+        const { attendanceId } = req.params;
+        const attRes = await pool.query('SELECT * FROM coord_attendance WHERE id = $1 LIMIT 1', [attendanceId]);
+        if (attRes.rows.length === 0) {
+            return res.status(404).json({ message: 'Coordinator attendance session not found.' });
+        }
+
+        const session = attRes.rows[0];
+        let rawLogs = [];
+
+        try {
+            const logRes = await pool.query(
+                `SELECT id, attendance_id, coordinator_id AS employee_id, latitude, longitude, accuracy, recorded_at
+                 FROM coord_location_logs
+                 WHERE attendance_id = $1
+                 ORDER BY recorded_at ASC`,
+                [attendanceId]
+            );
+            rawLogs = logRes.rows;
+        } catch (err) {
+            if (err.code !== '42P01') throw err;
+        }
+
+        res.status(200).json(buildRoamingResponse(rawLogs, session));
+    } catch (error) {
+        console.error('SuperAdmin Coordinator Roaming Error:', error);
+        res.status(500).json({ message: 'Failed to load coordinator route logs.' });
     }
 };

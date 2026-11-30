@@ -7,7 +7,9 @@ import { MapContainer, TileLayer, Marker, Popup, Polyline, CircleMarker, useMap 
 import {
     FaMapMarkerAlt, FaSearch, FaSyncAlt, FaUsers, FaCheckCircle,
     FaExclamationTriangle, FaSignOutAlt, FaRoute, FaBuilding,
-    FaSitemap, FaClock, FaCrosshairs, FaRoad, FaHistory, FaCamera, FaListUl
+    FaSitemap, FaClock, FaCrosshairs, FaRoad, FaHistory, FaCamera,
+    FaListUl, FaCodeBranch, FaCrown, FaUserTie, FaChevronDown,
+    FaChevronUp, FaTimes
 } from 'react-icons/fa';
 import Button from '../../common/Button';
 import Select from '../../common/Select';
@@ -21,7 +23,6 @@ const getAuthConfig = () => ({
     }
 });
 
-// Converts unsupported Tailwind v4 oklch() colors to standard hex/rgba for html2canvas
 const sanitizeOklchForCanvas = (clonedDoc, rootEl) => {
     const colorCanvas = document.createElement('canvas');
     colorCanvas.width = 1;
@@ -57,7 +58,6 @@ const sanitizeOklchForCanvas = (clonedDoc, rootEl) => {
     });
 };
 
-// Reverse geocode helper with timeout so screenshot export never hangs
 const resolveAddressQuick = async (lat, lng) => {
     if (lat == null || lng == null) return null;
     const controller = new AbortController();
@@ -76,7 +76,6 @@ const resolveAddressQuick = async (lat, lng) => {
     }
 };
 
-// Sample waypoints evenly for clean screenshot report tables (max 12 rows)
 const getSampledWaypoints = (logs, maxRows = 12) => {
     if (!logs || logs.length <= maxRows) {
         return (logs || []).map((pt, idx) => ({ ...pt, seq: idx + 1 }));
@@ -90,9 +89,13 @@ const getSampledWaypoints = (logs, maxRows = 12) => {
     return sampled;
 };
 
-// Custom divIcon markers (avoids Vite default Leaflet asset path issues)
-const createStatusIcon = (status, isSelected = false) => {
-    const color = status === 'ACTIVE' ? '#16a34a' : status === 'STALE' ? '#f59e0b' : '#64748b';
+const createStatusIcon = (status, isSelected = false, roleType = 'Employee') => {
+    const activeColor = roleType === 'Coordinator Head'
+        ? '#f77704'
+        : roleType === 'Coordinator'
+            ? '#4f46e5'
+            : '#16a34a';
+    const color = status === 'ACTIVE' ? activeColor : status === 'STALE' ? '#f59e0b' : '#64748b';
     const size = isSelected ? 22 : 16;
     const ring = isSelected ? '0 0 0 6px rgba(4, 55, 204, 0.25)' : '0 2px 6px rgba(0,0,0,0.35)';
     return L.divIcon({
@@ -103,7 +106,6 @@ const createStatusIcon = (status, isSelected = false) => {
     });
 };
 
-// FIXED: Using Flexbox instead of table-cell for perfect centering in html2canvas
 const createRouteEndpointIcon = (type) => {
     const bg = type === 'start' ? '#16a34a' : '#dc2626';
     const label = type === 'start' ? 'IN' : 'OUT';
@@ -115,7 +117,6 @@ const createRouteEndpointIcon = (type) => {
     });
 };
 
-// Pans/zooms map on employee selection, and auto-fits full route bounds in history mode
 const MapFocusController = ({ targetCoords, routeLogs, viewMode }) => {
     const map = useMap();
     const lastTargetRef = useRef(null);
@@ -125,7 +126,7 @@ const MapFocusController = ({ targetCoords, routeLogs, viewMode }) => {
             const boundsKey = `bounds_${routeLogs[0].attendance_id}_${routeLogs.length}`;
             if (lastTargetRef.current !== boundsKey) {
                 lastTargetRef.current = boundsKey;
-                const bounds = L.latLngBounds(routeLogs.map(p => [p.latitude, p.longitude]));
+                const bounds = L.latLngBounds(routeLogs.map((p) => [p.latitude, p.longitude]));
                 map.fitBounds(bounds, { padding: [55, 55], maxZoom: 16 });
             }
             return;
@@ -145,11 +146,19 @@ const MapFocusController = ({ targetCoords, routeLogs, viewMode }) => {
 const SuperAdminLiveTrackingCom = () => {
     const { user } = useAuth();
 
-    // Live Tracking & All Employees State
     const [employees, setEmployees] = useState([]);
     const [allEmployees, setAllEmployees] = useState([]);
-    const [listTab, setListTab] = useState('active'); // 'active' | 'all'
-    const [metrics, setMetrics] = useState({
+    const [coordinators, setCoordinators] = useState([]);
+    const [activeCoordinators, setActiveCoordinators] = useState([]);
+    const [coordMetrics, setCoordMetrics] = useState({
+        totalCheckedIn: 0,
+        recentGps: 0,
+        staleOrUnavailable: 0,
+        checkedOutToday: 0
+    });
+
+    const [listTab, setListTab] = useState('active');
+    const [empMetrics, setEmpMetrics] = useState({
         totalCheckedIn: 0,
         recentGps: 0,
         staleOrUnavailable: 0,
@@ -160,21 +169,26 @@ const SuperAdminLiveTrackingCom = () => {
     const [apiError, setApiError] = useState('');
     const [lastSyncedAt, setLastSyncedAt] = useState(null);
 
-    // Filters
     const [companies, setCompanies] = useState([]);
     const [branches, setBranches] = useState([]);
     const [departments, setDepartments] = useState([]);
     const [filterCompany, setFilterCompany] = useState('All');
     const [filterBranch, setFilterBranch] = useState('All');
     const [filterDepartment, setFilterDepartment] = useState('All');
+    const [filterRole, setFilterRole] = useState('All');
+    const [filterCoordHead, setFilterCoordHead] = useState('All');
+    const [filterCoord, setFilterCoord] = useState('All');
     const [filterStatus, setFilterStatus] = useState('All');
     const [searchTerm, setSearchTerm] = useState('');
 
-    // Selected Employee & Mode ('live' | 'history')
+    const [expandedCompanies, setExpandedCompanies] = useState({});
+    const [expandedBranches, setExpandedBranches] = useState({});
+    const [expandedHeads, setExpandedHeads] = useState({});
+    const [expandedCoords, setExpandedCoords] = useState({});
+
     const [selectedEmpId, setSelectedEmpId] = useState(null);
     const [viewMode, setViewMode] = useState('live');
 
-    // Historical Route State
     const [historyDate, setHistoryDate] = useState(() => new Date().toLocaleDateString('en-CA'));
     const [historySessions, setHistorySessions] = useState([]);
     const [selectedSessionId, setSelectedSessionId] = useState('');
@@ -182,7 +196,6 @@ const SuperAdminLiveTrackingCom = () => {
     const [isRouteLoading, setIsRouteLoading] = useState(false);
     const [showTimeline, setShowTimeline] = useState(true);
 
-    // Detailed Screenshot Report State
     const liveMapBoxRef = useRef(null);
     const exportReportRef = useRef(null);
     const [isCapturing, setIsCapturing] = useState(false);
@@ -190,16 +203,18 @@ const SuperAdminLiveTrackingCom = () => {
 
     const fetchOrgAndDirectory = async () => {
         try {
-            const [compRes, branchRes, deptRes, empRes] = await Promise.all([
+            const [compRes, branchRes, deptRes, coordRes, empRes] = await Promise.all([
                 axios.get(`${import.meta.env.VITE_API_URL}/api/sa-company-profile`, getAuthConfig()).catch(() => ({ data: [] })),
                 axios.get(`${import.meta.env.VITE_API_URL}/api/sa-branches`, getAuthConfig()).catch(() => ({ data: [] })),
                 axios.get(`${import.meta.env.VITE_API_URL}/api/sa-departments`, getAuthConfig()).catch(() => ({ data: [] })),
+                axios.get(`${import.meta.env.VITE_API_URL}/api/sa-coordinators`, getAuthConfig()).catch(() => ({ data: [] })),
                 axios.get(`${import.meta.env.VITE_API_URL}/api/sa-employees`, getAuthConfig()).catch(() => ({ data: [] }))
             ]);
             setCompanies(compRes.data || []);
             setBranches(branchRes.data || []);
             setDepartments(deptRes.data || []);
-            setAllEmployees((empRes.data || []).filter(e => e.status === 'Active'));
+            setCoordinators(coordRes.data || []);
+            setAllEmployees((empRes.data || []).filter((e) => e.status === 'Active'));
         } catch (err) {
             console.error('Org/Directory fetch error:', err);
         }
@@ -216,18 +231,29 @@ const SuperAdminLiveTrackingCom = () => {
             if (filterBranch !== 'All') params.append('branch', filterBranch);
             if (filterDepartment !== 'All') params.append('department', filterDepartment);
 
-            const res = await axios.get(
-                `${import.meta.env.VITE_API_URL}/api/sa-attendance/live-tracking?${params.toString()}`,
-                getAuthConfig()
-            );
+            const [empLiveRes, coordLiveRes] = await Promise.all([
+                axios.get(`${import.meta.env.VITE_API_URL}/api/sa-attendance/live-tracking?${params.toString()}`, getAuthConfig()),
+                axios.get(`${import.meta.env.VITE_API_URL}/api/coordinator-live-tracking/superadmin?${params.toString()}`, getAuthConfig()).catch(() => ({
+                    data: { coordinators: [], metrics: { totalCheckedIn: 0, recentGps: 0, staleOrUnavailable: 0, checkedOutToday: 0 } }
+                }))
+            ]);
 
-            setEmployees(res.data?.employees || []);
-            setMetrics(res.data?.metrics || {
+            setEmployees(empLiveRes.data?.employees || []);
+            setEmpMetrics(empLiveRes.data?.metrics || {
                 totalCheckedIn: 0,
                 recentGps: 0,
                 staleOrUnavailable: 0,
                 checkedOutToday: 0
             });
+
+            setActiveCoordinators(coordLiveRes.data?.coordinators || []);
+            setCoordMetrics(coordLiveRes.data?.metrics || {
+                totalCheckedIn: 0,
+                recentGps: 0,
+                staleOrUnavailable: 0,
+                checkedOutToday: 0
+            });
+
             setLastSyncedAt(new Date());
         } catch (err) {
             console.error('Live tracking fetch failed:', err);
@@ -247,10 +273,74 @@ const SuperAdminLiveTrackingCom = () => {
         fetchLiveTracking(false);
         const interval = setInterval(() => fetchLiveTracking(true), 15000);
         return () => clearInterval(interval);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user, filterCompany, filterBranch, filterDepartment]);
 
-    // Fetch historical sessions when in History mode
+    const normalizedAllCoordinators = useMemo(() => {
+        return coordinators
+            .filter((c) => c.status === 'Active')
+            .map((c) => {
+                const isHead = c.coordinator_level === 'Coordinator Head';
+                return {
+                    id: c.id,
+                    employee_id: c.coordinator_id,
+                    first_name: c.first_name,
+                    last_name: c.last_name,
+                    company: c.company_name || c.company || 'Unassigned Company',
+                    branch: c.branch_name || c.branch || 'Unassigned Branch',
+                    department: c.department_name || c.department || 'All Departments',
+                    designation: c.designation_name || (isHead ? 'Coordinator Head' : 'Coordinator'),
+                    coordinator_head_id: isHead ? c.id : (c.coordinator_head_id || null),
+                    coordinator_head_name: isHead ? `${c.first_name} ${c.last_name}`.trim() : (c.coordinator_head_name || null),
+                    coordinator_id: isHead ? null : c.id,
+                    coordinator_name: isHead ? null : `${c.first_name} ${c.last_name}`.trim(),
+                    _roleType: isHead ? 'Coordinator Head' : 'Coordinator',
+                    _isCoordinator: true,
+                    _coordDbId: c.id
+                };
+            });
+    }, [coordinators]);
+
+    const empHierarchyLookup = useMemo(() => {
+        const map = new Map();
+        allEmployees.forEach((e) => {
+            if (e.employee_id) map.set(String(e.employee_id).toUpperCase(), e);
+        });
+        return map;
+    }, [allEmployees]);
+
+    const enrichedActiveMembers = useMemo(() => {
+        const activeEmps = employees.map((emp) => {
+            const match = emp.employee_id ? empHierarchyLookup.get(String(emp.employee_id).toUpperCase()) : null;
+            return {
+                ...emp,
+                _roleType: 'Employee',
+                _isCoordinator: false,
+                coordinator_head_id: emp.coordinator_head_id ?? match?.coordinator_head_id ?? null,
+                coordinator_head_name: emp.coordinator_head_name ?? match?.coordinator_head_name ?? null,
+                coordinator_id: emp.coordinator_id ?? match?.coordinator_id ?? null,
+                coordinator_name: emp.coordinator_name ?? match?.coordinator_name ?? null
+            };
+        });
+        return [...activeCoordinators, ...activeEmps];
+    }, [employees, activeCoordinators, empHierarchyLookup]);
+
+    const allMembers = useMemo(() => {
+        const emps = allEmployees.map((e) => ({
+            ...e,
+            _roleType: 'Employee',
+            _isCoordinator: false
+        }));
+        return [...normalizedAllCoordinators, ...emps];
+    }, [allEmployees, normalizedAllCoordinators]);
+
+    const selectedEmployee = useMemo(() => {
+        return (
+            enrichedActiveMembers.find((e) => e.employee_id === selectedEmpId) ||
+            allMembers.find((e) => e.employee_id === selectedEmpId) ||
+            null
+        );
+    }, [enrichedActiveMembers, allMembers, selectedEmpId]);
+
     useEffect(() => {
         if (viewMode !== 'history' || !selectedEmpId || !historyDate) return;
 
@@ -258,19 +348,25 @@ const SuperAdminLiveTrackingCom = () => {
             setIsRouteLoading(true);
             setRouteData({ logs: [], totalDistanceKm: 0, totalPoints: 0 });
             try {
-                const res = await axios.get(
-                    `${import.meta.env.VITE_API_URL}/api/sa-attendance/history?start_date=${historyDate}&end_date=${historyDate}&employee_id=${encodeURIComponent(selectedEmpId)}`,
-                    getAuthConfig()
-                );
-                const sessions = res.data || [];
-                setHistorySessions(sessions);
-                if (sessions.length > 0) {
-                    setSelectedSessionId(String(sessions[0].id));
+                if (selectedEmployee?._isCoordinator) {
+                    const res = await axios.get(
+                        `${import.meta.env.VITE_API_URL}/api/coordinator-live-tracking/superadmin/history?start_date=${historyDate}&end_date=${historyDate}&coordinator_id=${encodeURIComponent(selectedEmpId)}`,
+                        getAuthConfig()
+                    );
+                    const sessions = res.data || [];
+                    setHistorySessions(sessions);
+                    setSelectedSessionId(sessions.length > 0 ? String(sessions[0].id) : '');
                 } else {
-                    setSelectedSessionId('');
+                    const res = await axios.get(
+                        `${import.meta.env.VITE_API_URL}/api/sa-attendance/history?start_date=${historyDate}&end_date=${historyDate}&employee_id=${encodeURIComponent(selectedEmpId)}`,
+                        getAuthConfig()
+                    );
+                    const sessions = res.data || [];
+                    setHistorySessions(sessions);
+                    setSelectedSessionId(sessions.length > 0 ? String(sessions[0].id) : '');
                 }
             } catch (err) {
-                console.error('Failed to load employee sessions:', err);
+                console.error('Failed to load sessions:', err);
                 setHistorySessions([]);
                 setSelectedSessionId('');
             } finally {
@@ -279,19 +375,23 @@ const SuperAdminLiveTrackingCom = () => {
         };
 
         loadSessions();
-    }, [viewMode, selectedEmpId, historyDate]);
+    }, [viewMode, selectedEmpId, selectedEmployee?._isCoordinator, historyDate]);
 
-    // Fetch GPS route points for selected historical session
+    const selectedSession = useMemo(() => {
+        return historySessions.find((s) => String(s.id) === String(selectedSessionId)) || null;
+    }, [historySessions, selectedSessionId]);
+
     useEffect(() => {
         if (viewMode !== 'history' || !selectedSessionId) return;
 
         const loadRoute = async () => {
             setIsRouteLoading(true);
             try {
-                const res = await axios.get(
-                    `${import.meta.env.VITE_API_URL}/api/sa-attendance/roaming/${selectedSessionId}`,
-                    getAuthConfig()
-                );
+                const endpoint = selectedEmployee?._isCoordinator
+                    ? `${import.meta.env.VITE_API_URL}/api/coordinator-live-tracking/superadmin/roaming/${selectedSessionId}`
+                    : `${import.meta.env.VITE_API_URL}/api/sa-attendance/roaming/${selectedSessionId}`;
+
+                const res = await axios.get(endpoint, getAuthConfig());
                 setRouteData(res.data || { logs: [], totalDistanceKm: 0, totalPoints: 0 });
             } catch (err) {
                 console.error('Failed to load route logs:', err);
@@ -302,41 +402,325 @@ const SuperAdminLiveTrackingCom = () => {
         };
 
         loadRoute();
-    }, [viewMode, selectedSessionId]);
+    }, [viewMode, selectedSessionId, selectedEmployee?._isCoordinator]);
 
-    const filteredActiveEmployees = useMemo(() => {
-        return employees.filter(emp => {
+    const metrics = useMemo(() => ({
+        totalCheckedIn: empMetrics.totalCheckedIn + coordMetrics.totalCheckedIn,
+        recentGps: empMetrics.recentGps + coordMetrics.recentGps,
+        staleOrUnavailable: empMetrics.staleOrUnavailable + coordMetrics.staleOrUnavailable,
+        checkedOutToday: empMetrics.checkedOutToday + coordMetrics.checkedOutToday
+    }), [empMetrics, coordMetrics]);
+
+    const coordHeadOptions = useMemo(() => {
+        return coordinators.filter((c) => {
+            if (c.coordinator_level !== 'Coordinator Head') return false;
+            if (filterCompany !== 'All' && (c.company_name || c.company) !== filterCompany) return false;
+            if (filterBranch !== 'All' && (c.branch_name || c.branch) !== filterBranch) return false;
+            return true;
+        });
+    }, [coordinators, filterCompany, filterBranch]);
+
+    const coordOptions = useMemo(() => {
+        return coordinators.filter((c) => {
+            if (c.coordinator_level === 'Coordinator Head') return false;
+            if (filterCompany !== 'All' && (c.company_name || c.company) !== filterCompany) return false;
+            if (filterBranch !== 'All' && (c.branch_name || c.branch) !== filterBranch) return false;
+            if (filterCoordHead !== 'All' && String(c.coordinator_head_id) !== String(filterCoordHead)) return false;
+            return true;
+        });
+    }, [coordinators, filterCompany, filterBranch, filterCoordHead]);
+
+    const hasActiveFilter = Boolean(
+        searchTerm.trim() ||
+        filterCompany !== 'All' ||
+        filterBranch !== 'All' ||
+        filterDepartment !== 'All' ||
+        filterRole !== 'All' ||
+        filterCoordHead !== 'All' ||
+        filterCoord !== 'All' ||
+        filterStatus !== 'All'
+    );
+
+    const clearFilters = () => {
+        setFilterCompany('All');
+        setFilterBranch('All');
+        setFilterDepartment('All');
+        setFilterRole('All');
+        setFilterCoordHead('All');
+        setFilterCoord('All');
+        setFilterStatus('All');
+        setSearchTerm('');
+    };
+
+    const matchesCommonFilters = (emp) => {
+        if (filterCompany !== 'All' && emp.company !== filterCompany) return false;
+        if (filterBranch !== 'All' && emp.branch !== filterBranch) return false;
+        if (filterDepartment !== 'All' && emp.department !== filterDepartment) return false;
+        if (filterRole !== 'All' && emp._roleType !== filterRole) return false;
+        if (filterCoordHead !== 'All' && String(emp.coordinator_head_id) !== String(filterCoordHead)) return false;
+        if (filterCoord !== 'All' && String(emp.coordinator_id) !== String(filterCoord)) return false;
+
+        const q = searchTerm.trim().toLowerCase();
+        if (!q) return true;
+        return `${emp.first_name || ''} ${emp.last_name || ''} ${emp.employee_id || ''} ${emp._roleType || ''} ${emp.branch || ''} ${emp.department || ''} ${emp.coordinator_head_name || ''} ${emp.coordinator_name || ''}`
+            .toLowerCase()
+            .includes(q);
+    };
+
+    const filteredActiveMembers = useMemo(() => {
+        return enrichedActiveMembers.filter((emp) => {
             if (filterStatus !== 'All' && emp.tracking_status !== filterStatus) return false;
-            const q = searchTerm.toLowerCase();
-            return `${emp.first_name} ${emp.last_name} ${emp.employee_id} ${emp.branch} ${emp.department}`
-                .toLowerCase()
-                .includes(q);
+            return matchesCommonFilters(emp);
         });
-    }, [employees, filterStatus, searchTerm]);
+    }, [enrichedActiveMembers, filterStatus, filterCompany, filterBranch, filterDepartment, filterRole, filterCoordHead, filterCoord, searchTerm]);
 
-    const filteredAllEmployees = useMemo(() => {
-        return allEmployees.filter(emp => {
-            if (filterCompany !== 'All' && emp.company !== filterCompany) return false;
-            if (filterBranch !== 'All' && emp.branch !== filterBranch) return false;
-            if (filterDepartment !== 'All' && emp.department !== filterDepartment) return false;
-            const q = searchTerm.toLowerCase();
-            return `${emp.first_name} ${emp.last_name} ${emp.employee_id} ${emp.branch} ${emp.department}`
-                .toLowerCase()
-                .includes(q);
+    const filteredAllMembers = useMemo(() => {
+        return allMembers.filter(matchesCommonFilters);
+    }, [allMembers, filterCompany, filterBranch, filterDepartment, filterRole, filterCoordHead, filterCoord, searchTerm]);
+
+    const buildGroupedHierarchy = (sourceList) => {
+        const companyMap = new Map();
+
+        sourceList.forEach((emp) => {
+            const companyName = emp.company?.trim() || 'Unassigned Company';
+            const branchName = emp.branch?.trim() || 'Unassigned Branch';
+
+            if (!companyMap.has(companyName)) {
+                companyMap.set(companyName, { companyName, total: 0, branches: new Map() });
+            }
+
+            const compGroup = companyMap.get(companyName);
+            compGroup.total += 1;
+
+            if (!compGroup.branches.has(branchName)) {
+                compGroup.branches.set(branchName, {
+                    branchKey: `${companyName}::${branchName}`,
+                    branchName,
+                    total: 0,
+                    rawRecords: []
+                });
+            }
+
+            const branchGroup = compGroup.branches.get(branchName);
+            branchGroup.total += 1;
+            branchGroup.rawRecords.push(emp);
         });
-    }, [allEmployees, filterCompany, filterBranch, filterDepartment, searchTerm]);
 
-    const selectedEmployee = useMemo(() => {
-        return (
-            employees.find(e => e.employee_id === selectedEmpId) ||
-            allEmployees.find(e => e.employee_id === selectedEmpId) ||
-            null
-        );
-    }, [employees, allEmployees, selectedEmpId]);
+        const buildBranchNodes = (companyName, branchGroup) => {
+            const headMap = new Map();
+            const coordMap = new Map();
+            const standaloneCoords = new Map();
+            const generalStaff = [];
 
-    const selectedSession = useMemo(() => {
-        return historySessions.find(s => String(s.id) === String(selectedSessionId)) || null;
-    }, [historySessions, selectedSessionId]);
+            const branchCoords = coordinators.filter((c) => {
+                const cComp = (c.company_name || c.company || '').trim().toLowerCase();
+                const cBranch = (c.branch_name || c.branch || '').trim().toLowerCase();
+                return cComp === companyName.toLowerCase() && cBranch === branchGroup.branchName.toLowerCase();
+            });
+
+            branchCoords
+                .filter((c) => c.coordinator_level === 'Coordinator Head')
+                .forEach((h) => {
+                    headMap.set(String(h.id), {
+                        headKey: `${branchGroup.branchKey}::HEAD::${h.id}`,
+                        name: `${h.first_name || ''} ${h.last_name || ''}`.trim(),
+                        code: h.coordinator_id || '',
+                        selfRecord: null,
+                        coordinators: [],
+                        directEmployees: []
+                    });
+                });
+
+            branchCoords
+                .filter((c) => c.coordinator_level !== 'Coordinator Head')
+                .forEach((c) => {
+                    const coordNode = {
+                        coordKey: `${branchGroup.branchKey}::COORD::${c.id}`,
+                        name: `${c.first_name || ''} ${c.last_name || ''}`.trim(),
+                        code: c.coordinator_id || '',
+                        selfRecord: null,
+                        employees: []
+                    };
+                    coordMap.set(String(c.id), coordNode);
+
+                    const parentId = c.coordinator_head_id ? String(c.coordinator_head_id) : null;
+                    if (parentId && headMap.has(parentId)) {
+                        headMap.get(parentId).coordinators.push(coordNode);
+                    } else if (parentId && c.coordinator_head_name) {
+                        headMap.set(parentId, {
+                            headKey: `${branchGroup.branchKey}::HEAD::${parentId}`,
+                            name: c.coordinator_head_name,
+                            code: '',
+                            selfRecord: null,
+                            coordinators: [coordNode],
+                            directEmployees: []
+                        });
+                    } else {
+                        standaloneCoords.set(String(c.id), coordNode);
+                    }
+                });
+
+            branchGroup.rawRecords.forEach((emp) => {
+                if (emp._roleType === 'Coordinator Head') {
+                    const hId = String(emp._coordDbId);
+                    if (!headMap.has(hId)) {
+                        headMap.set(hId, {
+                            headKey: `${branchGroup.branchKey}::HEAD::${hId}`,
+                            name: `${emp.first_name} ${emp.last_name}`.trim(),
+                            code: emp.employee_id || '',
+                            selfRecord: emp,
+                            coordinators: [],
+                            directEmployees: []
+                        });
+                    } else {
+                        headMap.get(hId).selfRecord = emp;
+                    }
+                    return;
+                }
+
+                if (emp._roleType === 'Coordinator') {
+                    const cId = String(emp._coordDbId);
+                    if (coordMap.has(cId)) {
+                        coordMap.get(cId).selfRecord = emp;
+                    } else {
+                        const coordNode = {
+                            coordKey: `${branchGroup.branchKey}::COORD::${cId}`,
+                            name: `${emp.first_name} ${emp.last_name}`.trim(),
+                            code: emp.employee_id || '',
+                            selfRecord: emp,
+                            employees: []
+                        };
+                        coordMap.set(cId, coordNode);
+                        const parentId = emp.coordinator_head_id ? String(emp.coordinator_head_id) : null;
+                        if (parentId && headMap.has(parentId)) {
+                            headMap.get(parentId).coordinators.push(coordNode);
+                        } else {
+                            standaloneCoords.set(cId, coordNode);
+                        }
+                    }
+                    return;
+                }
+
+                const cId = emp.coordinator_id ? String(emp.coordinator_id) : null;
+                const hId = emp.coordinator_head_id ? String(emp.coordinator_head_id) : null;
+
+                if (cId && coordMap.has(cId)) {
+                    coordMap.get(cId).employees.push(emp);
+                } else if (cId && emp.coordinator_name) {
+                    const coordNode = {
+                        coordKey: `${branchGroup.branchKey}::COORD::${cId}`,
+                        name: emp.coordinator_name,
+                        code: '',
+                        selfRecord: null,
+                        employees: [emp]
+                    };
+                    coordMap.set(cId, coordNode);
+
+                    if (hId && headMap.has(hId)) {
+                        headMap.get(hId).coordinators.push(coordNode);
+                    } else if (hId && emp.coordinator_head_name) {
+                        headMap.set(hId, {
+                            headKey: `${branchGroup.branchKey}::HEAD::${hId}`,
+                            name: emp.coordinator_head_name,
+                            code: '',
+                            selfRecord: null,
+                            coordinators: [coordNode],
+                            directEmployees: []
+                        });
+                    } else {
+                        standaloneCoords.set(cId, coordNode);
+                    }
+                } else if (hId && headMap.has(hId)) {
+                    headMap.get(hId).directEmployees.push(emp);
+                } else if (hId && emp.coordinator_head_name) {
+                    headMap.set(hId, {
+                        headKey: `${branchGroup.branchKey}::HEAD::${hId}`,
+                        name: emp.coordinator_head_name,
+                        code: '',
+                        selfRecord: null,
+                        coordinators: [],
+                        directEmployees: [emp]
+                    });
+                } else {
+                    generalStaff.push(emp);
+                }
+            });
+
+            const activeHeads = Array.from(headMap.values())
+                .map((h) => ({
+                    ...h,
+                    coordinators: h.coordinators.filter((co) => co.selfRecord || co.employees.length > 0)
+                }))
+                .filter((h) => h.selfRecord || h.coordinators.length > 0 || h.directEmployees.length > 0);
+
+            const activeStandaloneCoords = Array.from(standaloneCoords.values()).filter(
+                (co) => co.selfRecord || co.employees.length > 0
+            );
+
+            return {
+                ...branchGroup,
+                coordinatorHeads: activeHeads,
+                standaloneCoordinators: activeStandaloneCoords,
+                generalStaff
+            };
+        };
+
+        return Array.from(companyMap.values())
+            .sort((a, b) => a.companyName.localeCompare(b.companyName))
+            .map((comp) => ({
+                ...comp,
+                branches: Array.from(comp.branches.values())
+                    .sort((a, b) => a.branchName.localeCompare(b.branchName))
+                    .map((branch) => buildBranchNodes(comp.companyName, branch))
+            }));
+    };
+
+    const groupedDirectory = useMemo(() => {
+        const list = listTab === 'active' ? filteredActiveMembers : filteredAllMembers;
+        return buildGroupedHierarchy(list);
+    }, [listTab, filteredActiveMembers, filteredAllMembers, coordinators]);
+
+    useEffect(() => {
+        if (groupedDirectory.length === 0) return;
+
+        if (hasActiveFilter) {
+            const nextComps = {};
+            const nextBranches = {};
+            const nextHeads = {};
+            const nextCoords = {};
+
+            groupedDirectory.forEach((c) => {
+                nextComps[c.companyName] = true;
+                c.branches.forEach((b) => {
+                    nextBranches[b.branchKey] = true;
+                    b.coordinatorHeads.forEach((h) => {
+                        nextHeads[h.headKey] = true;
+                        h.coordinators.forEach((co) => {
+                            nextCoords[co.coordKey] = true;
+                        });
+                    });
+                    b.standaloneCoordinators.forEach((co) => {
+                        nextCoords[co.coordKey] = true;
+                    });
+                });
+            });
+
+            setExpandedCompanies(nextComps);
+            setExpandedBranches(nextBranches);
+            setExpandedHeads(nextHeads);
+            setExpandedCoords(nextCoords);
+        } else {
+            const firstComp = groupedDirectory[0];
+            const firstBranch = firstComp?.branches[0];
+            setExpandedCompanies((prev) => (Object.keys(prev).length === 0 && firstComp ? { [firstComp.companyName]: true } : prev));
+            setExpandedBranches((prev) => (Object.keys(prev).length === 0 && firstBranch ? { [firstBranch.branchKey]: true } : prev));
+        }
+    }, [groupedDirectory, hasActiveFilter]);
+
+    const toggleCompany = (name) => setExpandedCompanies((prev) => ({ ...prev, [name]: !prev[name] }));
+    const toggleBranch = (key) => setExpandedBranches((prev) => ({ ...prev, [key]: !prev[key] }));
+    const toggleHead = (key) => setExpandedHeads((prev) => ({ ...prev, [key]: !prev[key] }));
+    const toggleCoord = (key) => setExpandedCoords((prev) => ({ ...prev, [key]: !prev[key] }));
 
     const sampledWaypoints = useMemo(
         () => getSampledWaypoints(routeData.logs, 12),
@@ -357,13 +741,11 @@ const SuperAdminLiveTrackingCom = () => {
     const firstRoutePoint = routeData.logs.length > 0 ? routeData.logs[0] : null;
     const lastRoutePoint = routeData.logs.length > 0 ? routeData.logs[routeData.logs.length - 1] : null;
 
-    // ==================== TWO-STEP FULL-HEIGHT REPORT SCREENSHOT ====================
     const handleCaptureScreenshot = async () => {
         if (!liveMapBoxRef.current) return;
         setIsCapturing(true);
 
         try {
-            // Step 1: Capture the interactive map cleanly (without zoom controls)
             const mapCanvas = await html2canvas(liveMapBoxRef.current, {
                 useCORS: true,
                 allowTaint: false,
@@ -379,7 +761,6 @@ const SuperAdminLiveTrackingCom = () => {
             });
             const mapDataUrl = mapCanvas.toDataURL('image/png');
 
-            // Step 2: Resolve Start & End street addresses
             let startAddr = selectedSession?.clock_in_location || selectedEmployee?.clock_in_location || '';
             let endAddr = selectedSession?.clock_out_location || '';
 
@@ -399,7 +780,6 @@ const SuperAdminLiveTrackingCom = () => {
                 endAddr = resolvedLive || `${selectedEmployee.latitude.toFixed(5)}, ${selectedEmployee.longitude.toFixed(5)}`;
             }
 
-            // Step 3: Mount the full-height off-screen report with the captured map image
             setExportSnapshot({
                 mapDataUrl,
                 startAddr,
@@ -407,12 +787,10 @@ const SuperAdminLiveTrackingCom = () => {
                 generatedAt: new Date().toLocaleString('en-IN')
             });
 
-            // Wait for off-screen DOM and embedded map image to finish painting
             await new Promise((resolve) => setTimeout(resolve, 300));
 
             if (!exportReportRef.current) throw new Error('Report container not ready');
 
-            // Step 4: Capture the full-height off-screen report (zero clipping!)
             const reportCanvas = await html2canvas(exportReportRef.current, {
                 useCORS: true,
                 allowTaint: false,
@@ -420,7 +798,6 @@ const SuperAdminLiveTrackingCom = () => {
                 scale: 2,
                 logging: false,
                 onclone: (clonedDoc, clonedEl) => {
-                    // Ensure the DM Sans font is injected into the cloned iframe for html2canvas
                     const style = clonedDoc.createElement('style');
                     style.innerHTML = `@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');`;
                     clonedDoc.head.appendChild(style);
@@ -443,7 +820,7 @@ const SuperAdminLiveTrackingCom = () => {
         }
     };
 
-    const formatTime = (ts) => !ts ? '—' : new Date(ts).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const formatTime = (ts) => (!ts ? '—' : new Date(ts).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
 
     const getStatusBadge = (status) => {
         if (status === 'ACTIVE') return 'text-green-700 bg-green-50 border-green-200';
@@ -451,12 +828,112 @@ const SuperAdminLiveTrackingCom = () => {
         return 'text-slate-600 bg-slate-100 border-slate-200';
     };
 
+    const renderMemberCard = (emp) => {
+        const isSelected = selectedEmpId === emp.employee_id;
+        const activeMatch = enrichedActiveMembers.find((a) => a.employee_id === emp.employee_id);
+        const isActiveTab = listTab === 'active';
+
+        return (
+            <div
+                key={`${emp._roleType}_${emp.employee_id}`}
+                onClick={() => {
+                    setSelectedEmpId(emp.employee_id);
+                    setViewMode(isActiveTab ? 'live' : 'history');
+                }}
+                className={`p-3 rounded-xl border cursor-pointer transition-all ${
+                    isSelected
+                        ? 'border-[#0437cc] bg-blue-50/60 shadow-sm'
+                        : 'border-slate-200 hover:border-slate-300 bg-white'
+                }`}
+            >
+                <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                            <p className="text-xs font-bold text-[#010a1f] truncate">
+                                {emp.first_name} {emp.last_name}
+                            </p>
+                            {emp._isCoordinator && (
+                                <span className={`px-1.5 py-0.5 rounded text-[8px] font-bold uppercase border ${
+                                    emp._roleType === 'Coordinator Head'
+                                        ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                        : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                                }`}>
+                                    {emp._roleType === 'Coordinator Head' ? 'Head' : 'Coord'}
+                                </span>
+                            )}
+                        </div>
+                        <p className="text-[10px] font-mono font-bold text-[#0437cc]">{emp.employee_id}</p>
+                    </div>
+                    {isActiveTab ? (
+                        <span className={`px-2 py-0.5 rounded-full text-[8.5px] font-bold border shrink-0 ${getStatusBadge(emp.tracking_status)}`}>
+                            {emp.tracking_status}
+                        </span>
+                    ) : (
+                        <span className={`px-2 py-0.5 rounded-full text-[8.5px] font-bold border shrink-0 ${
+                            activeMatch ? 'text-green-700 bg-green-50 border-green-200' : 'text-slate-500 bg-slate-50 border-slate-200'
+                        }`}>
+                            {activeMatch ? 'CHECKED IN' : 'HISTORY'}
+                        </span>
+                    )}
+                </div>
+
+                <div className="mt-1.5 space-y-1 text-[10px] text-slate-500">
+                    <p className="flex items-center gap-1.5 truncate">
+                        <FaSitemap className="shrink-0 text-slate-400 text-[9px]" /> {emp.department || '—'}
+                    </p>
+                    {isActiveTab && (
+                        <div className="flex items-center justify-between pt-1 border-t border-slate-100 mt-1">
+                            <span className="flex items-center gap-1">
+                                <FaClock className="text-green-500 text-[9px]" /> {formatTime(emp.clock_in)}
+                            </span>
+                            <span className="flex items-center gap-1">
+                                <FaCrosshairs className="text-[#0437cc] text-[9px]" /> {emp.last_gps_at ? formatTime(emp.last_gps_at) : 'No GPS'}
+                            </span>
+                        </div>
+                    )}
+                </div>
+            </div>
+        );
+    };
+
+    const renderCoordinatorNode = (coordNode) => {
+        const isCoordOpen = !!expandedCoords[coordNode.coordKey];
+        return (
+            <div key={coordNode.coordKey} className="border border-indigo-100 rounded-xl overflow-hidden bg-white">
+                <button
+                    type="button"
+                    onClick={() => toggleCoord(coordNode.coordKey)}
+                    className="w-full px-3 py-2 bg-indigo-50/40 hover:bg-indigo-50/70 transition-colors flex items-center justify-between gap-2 text-left"
+                >
+                    <div className="flex items-center gap-2 min-w-0">
+                        <span className="w-6 h-6 rounded-md bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                            <FaUserTie className="text-[10px]" />
+                        </span>
+                        <div className="min-w-0">
+                            <p className="text-[11px] font-bold text-[#010a1f] truncate">{coordNode.name}</p>
+                            <p className="text-[9px] text-slate-500 font-semibold">
+                                {coordNode.selfRecord ? 'Coord Active • ' : ''}{coordNode.employees.length} Staff
+                            </p>
+                        </div>
+                    </div>
+                    <span className="text-slate-400 shrink-0">
+                        {isCoordOpen ? <FaChevronUp className="text-[9px]" /> : <FaChevronDown className="text-[9px]" />}
+                    </span>
+                </button>
+                {isCoordOpen && (
+                    <div className="p-2 space-y-2 border-t border-indigo-100 bg-slate-50/30">
+                        {coordNode.selfRecord && renderMemberCard(coordNode.selfRecord)}
+                        {coordNode.employees.map((emp) => renderMemberCard(emp))}
+                    </div>
+                )}
+            </div>
+        );
+    };
+
     const defaultCenter = [12.9716, 77.5946];
 
     return (
         <div className="space-y-5 sm:space-y-6 pb-10 relative w-full overflow-hidden">
-
-            {/* ==================== HEADER ==================== */}
             <div className="relative bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-3.5 min-w-0">
@@ -468,9 +945,9 @@ const SuperAdminLiveTrackingCom = () => {
                                 <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
                                 <span className="text-[9px] font-bold text-green-700 uppercase tracking-[0.12em]">Live GPS Monitor</span>
                             </div>
-                            <h1 className="text-xl sm:text-2xl font-bold text-[#010a1f] tracking-tight truncate">Live Employee Tracking</h1>
+                            <h1 className="text-xl sm:text-2xl font-bold text-[#010a1f] tracking-tight truncate">Live Tracking</h1>
                             <p className="text-xs sm:text-sm text-slate-500 truncate">
-                                Real-time locations of checked-in employees and historical GPS routes.
+                                Company → Branch → Coordinator Head → Coordinator → Employees
                             </p>
                         </div>
                     </div>
@@ -494,13 +971,12 @@ const SuperAdminLiveTrackingCom = () => {
                 </div>
             </div>
 
-            {/* ==================== 4 SUMMARY CARDS ==================== */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 {[
                     { label: 'Currently Checked-In', value: metrics.totalCheckedIn, icon: FaUsers, color: 'from-[#0437cc] to-[#1f56d6]' },
                     { label: 'Recent GPS Updates', value: metrics.recentGps, icon: FaCheckCircle, color: 'from-green-500 to-emerald-600' },
                     { label: 'Stale / Unavailable GPS', value: metrics.staleOrUnavailable, icon: FaExclamationTriangle, color: 'from-amber-500 to-orange-500' },
-                    { label: 'Checked Out Today', value: metrics.checkedOutToday, icon: FaSignOutAlt, color: 'from-slate-600 to-slate-700' },
+                    { label: 'Checked Out Today', value: metrics.checkedOutToday, icon: FaSignOutAlt, color: 'from-slate-600 to-slate-700' }
                 ].map((card, i) => {
                     const Icon = card.icon;
                     return (
@@ -523,13 +999,11 @@ const SuperAdminLiveTrackingCom = () => {
                 </div>
             )}
 
-            {/* ==================== TWO-PANEL MAIN LAYOUT ==================== */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-                {/* LEFT PANEL: ACTIVE / ALL EMPLOYEES SWITCHER + FILTERS */}
                 <div className="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col overflow-hidden max-h-[760px]">
                     <div className="grid grid-cols-2 p-2 gap-1.5 bg-slate-100/80 border-b border-slate-200/70">
                         <button
+                            type="button"
                             onClick={() => setListTab('active')}
                             className={`py-2 rounded-xl text-xs font-bold transition-all ${
                                 listTab === 'active'
@@ -537,9 +1011,10 @@ const SuperAdminLiveTrackingCom = () => {
                                     : 'text-slate-500 hover:text-slate-700'
                             }`}
                         >
-                            Active Now ({employees.length})
+                            Active Now ({filteredActiveMembers.length})
                         </button>
                         <button
+                            type="button"
                             onClick={() => setListTab('all')}
                             className={`py-2 rounded-xl text-xs font-bold transition-all ${
                                 listTab === 'all'
@@ -547,46 +1022,98 @@ const SuperAdminLiveTrackingCom = () => {
                                     : 'text-slate-500 hover:text-slate-700'
                             }`}
                         >
-                            All Employees ({allEmployees.length})
+                            All Members ({filteredAllMembers.length})
                         </button>
                     </div>
 
-                    <div className="p-4 border-b border-slate-100 space-y-3 bg-slate-50/50">
-                        <div className="relative">
-                            <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
-                            <input
-                                type="text"
-                                placeholder="Search employee, ID, branch..."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full pl-9 pr-3 py-2 text-xs font-medium bg-white border border-slate-200 rounded-xl outline-none focus:border-[#0437cc]"
-                            />
+                    <div className="p-3.5 border-b border-slate-100 space-y-2.5 bg-slate-50/50">
+                        <div className="flex items-center gap-2">
+                            <div className="relative flex-1">
+                                <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
+                                <input
+                                    type="text"
+                                    placeholder="Search name, ID, coordinator..."
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    className="w-full pl-8 pr-3 py-2 text-xs font-medium bg-white border border-slate-200 rounded-xl outline-none focus:border-[#0437cc]"
+                                />
+                            </div>
+                            {hasActiveFilter && (
+                                <button
+                                    type="button"
+                                    onClick={clearFilters}
+                                    className="p-2 rounded-xl border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 shrink-0"
+                                    title="Clear Filters"
+                                >
+                                    <FaTimes className="text-xs" />
+                                </button>
+                            )}
                         </div>
 
                         <div className="grid grid-cols-2 gap-2">
                             <Select
+                                value={filterRole}
+                                onChange={(e) => setFilterRole(e.target.value)}
+                                options={[
+                                    { value: 'All', label: 'All Roles' },
+                                    { value: 'Coordinator Head', label: 'Coordinator Head' },
+                                    { value: 'Coordinator', label: 'Coordinator' },
+                                    { value: 'Employee', label: 'Employee' }
+                                ]}
+                            />
+                            <Select
                                 value={filterCompany}
-                                onChange={(e) => { setFilterCompany(e.target.value); setFilterBranch('All'); setFilterDepartment('All'); }}
-                                options={[{ value: 'All', label: 'All Companies' }, ...companies.map(c => ({ value: c.company_name, label: c.company_name }))]}
+                                onChange={(e) => {
+                                    setFilterCompany(e.target.value);
+                                    setFilterBranch('All');
+                                    setFilterDepartment('All');
+                                    setFilterCoordHead('All');
+                                    setFilterCoord('All');
+                                }}
+                                options={[{ value: 'All', label: 'All Companies' }, ...companies.map((c) => ({ value: c.company_name, label: c.company_name }))]}
                             />
                             <Select
                                 value={filterBranch}
-                                onChange={(e) => { setFilterBranch(e.target.value); setFilterDepartment('All'); }}
+                                onChange={(e) => {
+                                    setFilterBranch(e.target.value);
+                                    setFilterDepartment('All');
+                                    setFilterCoordHead('All');
+                                    setFilterCoord('All');
+                                }}
                                 disabled={filterCompany === 'All'}
-                                options={[{ value: 'All', label: 'All Branches' }, ...branches.filter(b => b.company_name === filterCompany).map(b => ({ value: b.branch_name, label: b.branch_name }))]}
+                                options={[{ value: 'All', label: 'All Branches' }, ...branches.filter((b) => b.company_name === filterCompany).map((b) => ({ value: b.branch_name, label: b.branch_name }))]}
+                            />
+                            <Select
+                                value={filterCoordHead}
+                                onChange={(e) => {
+                                    setFilterCoordHead(e.target.value);
+                                    setFilterCoord('All');
+                                }}
+                                options={[
+                                    { value: 'All', label: 'All Coord. Heads' },
+                                    ...coordHeadOptions.map((h) => ({ value: h.id, label: `${h.first_name} ${h.last_name}`.trim() }))
+                                ]}
+                            />
+                            <Select
+                                value={filterCoord}
+                                onChange={(e) => setFilterCoord(e.target.value)}
+                                options={[
+                                    { value: 'All', label: 'All Coordinators' },
+                                    ...coordOptions.map((c) => ({ value: c.id, label: `${c.first_name} ${c.last_name}`.trim() }))
+                                ]}
                             />
                             <Select
                                 value={filterDepartment}
                                 onChange={(e) => setFilterDepartment(e.target.value)}
                                 disabled={filterBranch === 'All'}
-                                options={[{ value: 'All', label: 'All Depts' }, ...departments.filter(d => d.branch_name === filterBranch).map(d => ({ value: d.department_name, label: d.department_name }))]}
+                                options={[{ value: 'All', label: 'All Depts' }, ...departments.filter((d) => d.branch_name === filterBranch).map((d) => ({ value: d.department_name, label: d.department_name }))]}
                             />
                             {listTab === 'active' && (
                                 <Select
                                     value={filterStatus}
                                     onChange={(e) => setFilterStatus(e.target.value)}
                                     options={[
-                                        { value: 'All', label: 'All Statuses' },
+                                        { value: 'All', label: 'All GPS Status' },
                                         { value: 'ACTIVE', label: 'Active GPS' },
                                         { value: 'STALE', label: 'Stale GPS' },
                                         { value: 'LOCATION UNAVAILABLE', label: 'Unavailable' }
@@ -597,120 +1124,146 @@ const SuperAdminLiveTrackingCom = () => {
                     </div>
 
                     <div className="flex-1 overflow-y-auto p-3 space-y-2.5 custom-scrollbar">
-                        {listTab === 'active' ? (
-                            isLoading ? (
-                                <div className="py-12 text-center text-xs font-bold text-slate-400">Loading active employees...</div>
-                            ) : filteredActiveEmployees.length === 0 ? (
-                                <div className="py-12 text-center px-4">
-                                    <FaMapMarkerAlt className="text-2xl text-slate-300 mx-auto mb-2" />
-                                    <p className="text-xs font-bold text-slate-500">No active checked-in employees found.</p>
+                        {isLoading && listTab === 'active' ? (
+                            <div className="py-12 text-center text-xs font-bold text-slate-400">Loading active team...</div>
+                        ) : groupedDirectory.length === 0 ? (
+                            <div className="py-12 text-center px-4">
+                                <FaMapMarkerAlt className="text-2xl text-slate-300 mx-auto mb-2" />
+                                <p className="text-xs font-bold text-slate-500">
+                                    {listTab === 'active' ? 'No active checked-in members found.' : 'No members match your filters.'}
+                                </p>
+                                {listTab === 'active' && (
                                     <button
+                                        type="button"
                                         onClick={() => setListTab('all')}
                                         className="mt-2 text-[11px] font-bold text-[#0437cc] hover:underline"
                                     >
-                                        Browse All Employees for Route History
+                                        Browse All Members for Route History
                                     </button>
-                                </div>
-                            ) : (
-                                filteredActiveEmployees.map(emp => {
-                                    const isSelected = selectedEmpId === emp.employee_id;
-                                    return (
-                                        <div
-                                            key={emp.employee_id}
-                                            onClick={() => { setSelectedEmpId(emp.employee_id); setViewMode('live'); }}
-                                            className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
-                                                isSelected
-                                                    ? 'border-[#0437cc] bg-blue-50/50 shadow-sm'
-                                                    : 'border-slate-200 hover:border-slate-300 bg-white'
-                                            }`}
-                                        >
-                                            <div className="flex items-start justify-between gap-2">
-                                                <div className="min-w-0">
-                                                    <p className="text-xs sm:text-sm font-bold text-[#010a1f] truncate">
-                                                        {emp.first_name} {emp.last_name}
-                                                    </p>
-                                                    <p className="text-[10px] font-mono font-bold text-[#0437cc]">{emp.employee_id}</p>
-                                                </div>
-                                                <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold border shrink-0 ${getStatusBadge(emp.tracking_status)}`}>
-                                                    {emp.tracking_status}
-                                                </span>
-                                            </div>
-
-                                            <div className="mt-2 space-y-1 text-[10px] text-slate-500">
-                                                <p className="flex items-center gap-1.5 truncate">
-                                                    <FaBuilding className="shrink-0 text-slate-400" /> {emp.company} • {emp.branch}
-                                                </p>
-                                                <p className="flex items-center gap-1.5 truncate">
-                                                    <FaSitemap className="shrink-0 text-slate-400" /> {emp.department}
-                                                </p>
-                                                <div className="flex items-center justify-between pt-1.5 border-t border-slate-100 mt-1.5">
-                                                    <span className="flex items-center gap-1">
-                                                        <FaClock className="text-green-500" /> In: {formatTime(emp.clock_in)}
-                                                    </span>
-                                                    <span className="flex items-center gap-1">
-                                                        <FaCrosshairs className="text-[#0437cc]" /> {emp.last_gps_at ? formatTime(emp.last_gps_at) : 'No GPS'}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    );
-                                })
-                            )
+                                )}
+                            </div>
                         ) : (
-                            filteredAllEmployees.length === 0 ? (
-                                <div className="py-12 text-center px-4 text-xs font-bold text-slate-400">
-                                    No employees match your filter.
-                                </div>
-                            ) : (
-                                filteredAllEmployees.map(emp => {
-                                    const isSelected = selectedEmpId === emp.employee_id;
-                                    const activeMatch = employees.find(a => a.employee_id === emp.employee_id);
-                                    return (
-                                        <div
-                                            key={emp.employee_id}
-                                            onClick={() => { setSelectedEmpId(emp.employee_id); setViewMode('history'); }}
-                                            className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
-                                                isSelected
-                                                    ? 'border-[#0437cc] bg-blue-50/50 shadow-sm'
-                                                    : 'border-slate-200 hover:border-slate-300 bg-white'
-                                            }`}
+                            groupedDirectory.map((compGroup) => {
+                                const isCompOpen = !!expandedCompanies[compGroup.companyName];
+                                return (
+                                    <div key={compGroup.companyName} className="border border-slate-200 rounded-xl overflow-hidden bg-white">
+                                        <button
+                                            type="button"
+                                            onClick={() => toggleCompany(compGroup.companyName)}
+                                            className="w-full px-3 py-2.5 bg-slate-50 hover:bg-blue-50/50 transition-colors flex items-center justify-between gap-2 text-left"
                                         >
-                                            <div className="flex items-start justify-between gap-2">
-                                                <div className="min-w-0">
-                                                    <p className="text-xs sm:text-sm font-bold text-[#010a1f] truncate">
-                                                        {emp.first_name} {emp.last_name}
-                                                    </p>
-                                                    <p className="text-[10px] font-mono font-bold text-[#0437cc]">{emp.employee_id}</p>
-                                                </div>
-                                                <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold border shrink-0 ${
-                                                    activeMatch ? 'text-green-700 bg-green-50 border-green-200' : 'text-slate-500 bg-slate-50 border-slate-200'
-                                                }`}>
-                                                    {activeMatch ? 'CHECKED IN' : 'HISTORY'}
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <span className="w-7 h-7 rounded-lg bg-[#0437cc] text-white flex items-center justify-center shrink-0">
+                                                    <FaBuilding className="text-[11px]" />
                                                 </span>
+                                                <div className="min-w-0">
+                                                    <p className="text-xs font-bold text-[#010a1f] truncate">{compGroup.companyName}</p>
+                                                    <p className="text-[9.5px] text-slate-500 font-semibold">{compGroup.total} Members</p>
+                                                </div>
                                             </div>
-                                            <div className="mt-2 space-y-1 text-[10px] text-slate-500">
-                                                <p className="flex items-center gap-1.5 truncate">
-                                                    <FaBuilding className="shrink-0 text-slate-400" /> {emp.company || '—'} • {emp.branch || '—'}
-                                                </p>
-                                                <p className="flex items-center gap-1.5 truncate">
-                                                    <FaSitemap className="shrink-0 text-slate-400" /> {emp.department || '—'}
-                                                </p>
+                                            <span className="text-slate-400 shrink-0">
+                                                {isCompOpen ? <FaChevronUp className="text-[10px]" /> : <FaChevronDown className="text-[10px]" />}
+                                            </span>
+                                        </button>
+
+                                        {isCompOpen && (
+                                            <div className="p-2 space-y-2 border-t border-slate-100 bg-slate-50/40">
+                                                {compGroup.branches.map((branchGroup) => {
+                                                    const isBranchOpen = !!expandedBranches[branchGroup.branchKey];
+                                                    return (
+                                                        <div key={branchGroup.branchKey} className="border border-slate-200/80 rounded-xl overflow-hidden bg-white">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => toggleBranch(branchGroup.branchKey)}
+                                                                className="w-full px-3 py-2 bg-white hover:bg-slate-50 transition-colors flex items-center justify-between gap-2 text-left"
+                                                            >
+                                                                <div className="flex items-center gap-2 min-w-0">
+                                                                    <span className="w-6 h-6 rounded-md bg-orange-50 text-[#f77704] border border-orange-100 flex items-center justify-center shrink-0">
+                                                                        <FaCodeBranch className="text-[10px]" />
+                                                                    </span>
+                                                                    <div className="min-w-0">
+                                                                        <p className="text-[11px] font-bold text-[#010a1f] truncate">{branchGroup.branchName}</p>
+                                                                        <p className="text-[9px] text-slate-400 font-semibold">{branchGroup.total} Members</p>
+                                                                    </div>
+                                                                </div>
+                                                                <span className="text-slate-400 shrink-0">
+                                                                    {isBranchOpen ? <FaChevronUp className="text-[9px]" /> : <FaChevronDown className="text-[9px]" />}
+                                                                </span>
+                                                            </button>
+
+                                                            {isBranchOpen && (
+                                                                <div className="p-2 space-y-2 border-t border-slate-100 bg-slate-50/40">
+                                                                    {branchGroup.coordinatorHeads.map((headNode) => {
+                                                                        const isHeadOpen = !!expandedHeads[headNode.headKey];
+                                                                        const headTotal =
+                                                                            (headNode.selfRecord ? 1 : 0) +
+                                                                            headNode.directEmployees.length +
+                                                                            headNode.coordinators.reduce((sum, co) => sum + (co.selfRecord ? 1 : 0) + co.employees.length, 0);
+
+                                                                        return (
+                                                                            <div key={headNode.headKey} className="border border-amber-200/80 rounded-xl overflow-hidden bg-white">
+                                                                                <button
+                                                                                    type="button"
+                                                                                    onClick={() => toggleHead(headNode.headKey)}
+                                                                                    className="w-full px-3 py-2 bg-amber-50/60 hover:bg-amber-50 transition-colors flex items-center justify-between gap-2 text-left"
+                                                                                >
+                                                                                    <div className="flex items-center gap-2 min-w-0">
+                                                                                        <span className="w-6 h-6 rounded-md bg-gradient-to-br from-[#f77704] to-amber-500 text-white flex items-center justify-center shrink-0">
+                                                                                            <FaCrown className="text-[10px]" />
+                                                                                        </span>
+                                                                                        <div className="min-w-0">
+                                                                                            <p className="text-[11px] font-bold text-[#010a1f] truncate">{headNode.name}</p>
+                                                                                            <p className="text-[9px] text-slate-500 font-semibold">
+                                                                                                {headNode.coordinators.length} Coord • {headTotal} Members
+                                                                                            </p>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <span className="text-slate-400 shrink-0">
+                                                                                        {isHeadOpen ? <FaChevronUp className="text-[9px]" /> : <FaChevronDown className="text-[9px]" />}
+                                                                                    </span>
+                                                                                </button>
+
+                                                                                {isHeadOpen && (
+                                                                                    <div className="p-2 space-y-2 border-t border-amber-100 bg-slate-50/30">
+                                                                                        {headNode.selfRecord && renderMemberCard(headNode.selfRecord)}
+                                                                                        {headNode.coordinators.map((co) => renderCoordinatorNode(co))}
+                                                                                        {headNode.directEmployees.length > 0 && (
+                                                                                            <div className="space-y-2 pt-1">
+                                                                                                {headNode.directEmployees.map((emp) => renderMemberCard(emp))}
+                                                                                            </div>
+                                                                                        )}
+                                                                                    </div>
+                                                                                )}
+                                                                            </div>
+                                                                        );
+                                                                    })}
+
+                                                                    {branchGroup.standaloneCoordinators.map((co) => renderCoordinatorNode(co))}
+
+                                                                    {branchGroup.generalStaff.length > 0 && (
+                                                                        <div className="space-y-2">
+                                                                            {branchGroup.generalStaff.map((emp) => renderMemberCard(emp))}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    );
+                                                })}
                                             </div>
-                                        </div>
-                                    );
-                                })
-                            )
+                                        )}
+                                    </div>
+                                );
+                            })
                         )}
                     </div>
                 </div>
 
-                {/* RIGHT PANEL: INTERACTIVE LEAFLET MAP + DETAILED SCREENSHOT + ROUTE HISTORY */}
                 <div className="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col overflow-hidden min-h-[580px] max-h-[760px]">
-
-                    {/* Map Toolbar */}
                     <div className="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
                         <div className="flex items-center gap-2">
                             <button
+                                type="button"
                                 onClick={() => setViewMode('live')}
                                 className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                                     viewMode === 'live' ? 'bg-[#0437cc] text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'
@@ -719,6 +1272,7 @@ const SuperAdminLiveTrackingCom = () => {
                                 Live Map
                             </button>
                             <button
+                                type="button"
                                 onClick={() => setViewMode('history')}
                                 disabled={!selectedEmpId}
                                 className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all disabled:opacity-50 ${
@@ -767,7 +1321,7 @@ const SuperAdminLiveTrackingCom = () => {
                                 {routeData.logs.length > 0 && (
                                     <button
                                         type="button"
-                                        onClick={() => setShowTimeline(prev => !prev)}
+                                        onClick={() => setShowTimeline((prev) => !prev)}
                                         className="px-2.5 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center gap-1"
                                     >
                                         <FaListUl className="text-[10px]" /> {showTimeline ? 'Hide Log' : 'Show Log'}
@@ -777,11 +1331,19 @@ const SuperAdminLiveTrackingCom = () => {
                         )}
                     </div>
 
-                    {/* Interactive Compact Strip */}
                     {selectedEmployee && (
                         <div className="px-4 py-2 bg-[#010a1f] text-white flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                            <span className="font-bold">
-                                {selectedEmployee.first_name} {selectedEmployee.last_name} ({selectedEmployee.employee_id})
+                            <span className="font-bold flex items-center gap-2">
+                                <span>{selectedEmployee.first_name} {selectedEmployee.last_name} ({selectedEmployee.employee_id})</span>
+                                <span className={`px-1.5 py-0.5 rounded text-[9px] uppercase ${
+                                    selectedEmployee._roleType === 'Coordinator Head'
+                                        ? 'bg-[#f77704]'
+                                        : selectedEmployee._roleType === 'Coordinator'
+                                            ? 'bg-indigo-600'
+                                            : 'bg-[#0437cc]'
+                                }`}>
+                                    {selectedEmployee._roleType}
+                                </span>
                             </span>
                             <span className="text-slate-300">
                                 {viewMode === 'history'
@@ -791,7 +1353,6 @@ const SuperAdminLiveTrackingCom = () => {
                         </div>
                     )}
 
-                    {/* Interactive Leaflet Map Box */}
                     <div ref={liveMapBoxRef} className="flex-1 relative z-10 min-h-[360px]">
                         <MapContainer
                             center={defaultCenter}
@@ -810,20 +1371,19 @@ const SuperAdminLiveTrackingCom = () => {
                                 viewMode={viewMode}
                             />
 
-                            {/* LIVE MODE MARKERS */}
-                            {viewMode === 'live' && filteredActiveEmployees
-                                .filter(e => e.latitude != null && e.longitude != null)
-                                .map(emp => (
+                            {viewMode === 'live' && filteredActiveMembers
+                                .filter((e) => e.latitude != null && e.longitude != null)
+                                .map((emp) => (
                                     <Marker
-                                        key={emp.employee_id}
+                                        key={`${emp._roleType}_${emp.employee_id}`}
                                         position={[emp.latitude, emp.longitude]}
-                                        icon={createStatusIcon(emp.tracking_status, selectedEmpId === emp.employee_id)}
+                                        icon={createStatusIcon(emp.tracking_status, selectedEmpId === emp.employee_id, emp._roleType)}
                                         eventHandlers={{ click: () => setSelectedEmpId(emp.employee_id) }}
                                     >
                                         <Popup>
                                             <div className="text-xs space-y-1 min-w-[180px]">
                                                 <p className="font-bold text-[#010a1f] text-sm">{emp.first_name} {emp.last_name}</p>
-                                                <p className="font-mono text-[#0437cc] font-bold">{emp.employee_id}</p>
+                                                <p className="font-mono text-[#0437cc] font-bold">{emp.employee_id} • {emp._roleType}</p>
                                                 <p><strong>Status:</strong> {emp.tracking_status}</p>
                                                 <p><strong>Check-In:</strong> {formatTime(emp.clock_in)}</p>
                                                 <p><strong>Last GPS:</strong> {formatTime(emp.last_gps_at)}</p>
@@ -833,11 +1393,10 @@ const SuperAdminLiveTrackingCom = () => {
                                     </Marker>
                                 ))}
 
-                            {/* HISTORY ROUTE POLYLINE, INTERMEDIATE CHECKPOINTS & ENDPOINTS */}
                             {viewMode === 'history' && routeData.logs.length > 0 && (
                                 <>
                                     <Polyline
-                                        positions={routeData.logs.map(p => [p.latitude, p.longitude])}
+                                        positions={routeData.logs.map((p) => [p.latitude, p.longitude])}
                                         pathOptions={{ color: '#0437cc', weight: 4, opacity: 0.9 }}
                                     />
                                     {routeData.logs.slice(1, -1).map((pt, i) => (
@@ -894,7 +1453,6 @@ const SuperAdminLiveTrackingCom = () => {
                         )}
                     </div>
 
-                    {/* USER ROUTE HISTORY TIMELINE (Interactive UI) */}
                     {viewMode === 'history' && showTimeline && routeData.logs.length > 0 && (
                         <div className="border-t border-slate-200 bg-slate-50/70 max-h-[175px] overflow-y-auto p-3 custom-scrollbar">
                             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
@@ -924,7 +1482,6 @@ const SuperAdminLiveTrackingCom = () => {
                 </div>
             </div>
 
-            {/* ==================== OFF-SCREEN FULL-HEIGHT AUDIT REPORT FOR SCREENSHOT ==================== */}
             {exportSnapshot && (
                 <div
                     ref={exportReportRef}
@@ -940,7 +1497,6 @@ const SuperAdminLiveTrackingCom = () => {
                         zIndex: -1
                     }}
                 >
-                    {/* Top Brand Banner */}
                     <div
                         style={{
                             backgroundColor: '#010a1f',
@@ -961,18 +1517,17 @@ const SuperAdminLiveTrackingCom = () => {
                             <div style={{ fontSize: '20px', fontWeight: 800, marginTop: '5px', color: '#ffffff' }}>
                                 {selectedEmployee
                                     ? `${selectedEmployee.first_name} ${selectedEmployee.last_name} (${selectedEmployee.employee_id})`
-                                    : 'Active Employees Live Map'}
+                                    : 'Active Team Live Map'}
                             </div>
                             {selectedEmployee && (
                                 <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '4px', lineHeight: 1.4 }}>
-                                    {[selectedEmployee.designation, selectedEmployee.company, selectedEmployee.branch, selectedEmployee.department]
+                                    {[selectedEmployee._roleType, selectedEmployee.designation, selectedEmployee.company, selectedEmployee.branch, selectedEmployee.department]
                                         .filter(Boolean)
                                         .join('  •  ')}
                                 </div>
                             )}
                         </div>
-                        
-                        {/* FIXED: Used inline-flex to ensure the text renders inside the blue pill */}
+
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
                             <div
                                 style={{
@@ -1001,16 +1556,13 @@ const SuperAdminLiveTrackingCom = () => {
                         </div>
                     </div>
 
-                    {/* 4-Metric KPI Strip */}
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '14px' }}>
-                        {/* Card 1 */}
                         <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '12px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                             <div style={{ fontSize: '9px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Distance Traveled</div>
                             <div style={{ fontSize: '18px', fontWeight: 800, color: '#0437cc', marginTop: '4px' }}>
                                 {viewMode === 'history' ? `${routeData.totalDistanceKm} km` : `${metrics.totalCheckedIn} Active`}
                             </div>
                         </div>
-                        {/* Card 2 */}
                         <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '12px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                             <div style={{ fontSize: '9px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
                                 {viewMode === 'history' ? 'Total GPS Pings' : 'Recent GPS'}
@@ -1019,14 +1571,12 @@ const SuperAdminLiveTrackingCom = () => {
                                 {viewMode === 'history' ? `${routeData.totalPoints} pts` : `${metrics.recentGps} Active`}
                             </div>
                         </div>
-                        {/* Card 3 */}
                         <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '12px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                             <div style={{ fontSize: '9px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Check-In Time</div>
                             <div style={{ fontSize: '16px', fontWeight: 800, color: '#15803d', marginTop: '4px' }}>
                                 {formatTime(selectedSession?.clock_in || selectedEmployee?.clock_in || firstRoutePoint?.recorded_at)}
                             </div>
                         </div>
-                        {/* Card 4 */}
                         <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '12px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                             <div style={{ fontSize: '9px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
                                 {selectedSession?.clock_out ? 'Check-Out Time' : 'Last GPS Update'}
@@ -1037,16 +1587,10 @@ const SuperAdminLiveTrackingCom = () => {
                         </div>
                     </div>
 
-                    {/* Captured High-Res Map Image */}
                     <div style={{ border: '1px solid #cbd5e1', borderRadius: '12px', overflow: 'hidden', marginBottom: '12px', backgroundColor: '#f8fafc' }}>
-                        <img
-                            src={exportSnapshot.mapDataUrl}
-                            alt="GPS Route Map"
-                            style={{ width: '100%', height: 'auto', display: 'block' }}
-                        />
+                        <img src={exportSnapshot.mapDataUrl} alt="GPS Route Map" style={{ width: '100%', height: 'auto', display: 'block' }} />
                     </div>
 
-                    {/* Map Legend Bar */}
                     <div
                         style={{
                             display: 'flex',
@@ -1078,7 +1622,6 @@ const SuperAdminLiveTrackingCom = () => {
                         <span style={{ color: '#64748b' }}>Map Data © OpenStreetMap contributors</span>
                     </div>
 
-                    {/* Start & End Location Cards */}
                     {(exportSnapshot.startAddr || exportSnapshot.endAddr) && (
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                             <div style={{ backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '10px', padding: '12px 14px' }}>
@@ -1114,7 +1657,6 @@ const SuperAdminLiveTrackingCom = () => {
                         </div>
                     )}
 
-                    {/* Recorded GPS Checkpoints Table */}
                     {viewMode === 'history' && sampledWaypoints.length > 0 && (
                         <div style={{ border: '1px solid #e2e8f0', borderRadius: '10px', overflow: 'hidden', marginBottom: '12px' }}>
                             <div style={{ backgroundColor: '#f1f5f9', padding: '8px 14px', fontSize: '10px', fontWeight: 800, color: '#010a1f', textTransform: 'uppercase', letterSpacing: '0.5px', borderBottom: '1px solid #e2e8f0' }}>
@@ -1151,10 +1693,9 @@ const SuperAdminLiveTrackingCom = () => {
                         </div>
                     )}
 
-                    {/* Official Footer */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '10px', color: '#64748b', paddingTop: '10px', borderTop: '1px solid #e2e8f0' }}>
                         <span>AVG Payroll • Official Live GPS Audit Report</span>
-                        <span>Computer-generated record • Coordinates verified from emp_location_logs</span>
+                        <span>Computer-generated record • Coordinates verified from GPS logs</span>
                     </div>
                 </div>
             )}

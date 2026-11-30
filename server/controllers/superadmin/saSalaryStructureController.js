@@ -4,22 +4,49 @@ import { sendMicrosoftEmail, isMicrosoftGraphConfigured } from '../../services/m
 
 dotenv.config();
 
+let coordSalaryColsChecked = false;
+
+const ensureCoordinatorSalaryColumns = async () => {
+    if (coordSalaryColsChecked) return;
+    await pool.query(`
+        ALTER TABLE sa_coordinators ADD COLUMN IF NOT EXISTS ctc NUMERIC DEFAULT 0;
+        ALTER TABLE sa_coordinators ADD COLUMN IF NOT EXISTS monthly_salary NUMERIC DEFAULT 0;
+        ALTER TABLE sa_coordinators ADD COLUMN IF NOT EXISTS basic_salary NUMERIC DEFAULT 0;
+        ALTER TABLE sa_coordinators ADD COLUMN IF NOT EXISTS hra NUMERIC DEFAULT 0;
+        ALTER TABLE sa_coordinators ADD COLUMN IF NOT EXISTS conveyance NUMERIC DEFAULT 0;
+        ALTER TABLE sa_coordinators ADD COLUMN IF NOT EXISTS medical NUMERIC DEFAULT 0;
+        ALTER TABLE sa_coordinators ADD COLUMN IF NOT EXISTS special_allowance NUMERIC DEFAULT 0;
+        ALTER TABLE sa_coordinators ADD COLUMN IF NOT EXISTS other_allowances NUMERIC DEFAULT 0;
+        ALTER TABLE sa_coordinators ADD COLUMN IF NOT EXISTS epf NUMERIC DEFAULT 0;
+        ALTER TABLE sa_coordinators ADD COLUMN IF NOT EXISTS esi NUMERIC DEFAULT 0;
+        ALTER TABLE sa_coordinators ADD COLUMN IF NOT EXISTS health_insurance NUMERIC DEFAULT 0;
+        ALTER TABLE sa_coordinators ADD COLUMN IF NOT EXISTS pt NUMERIC DEFAULT 0;
+        ALTER TABLE sa_coordinators ADD COLUMN IF NOT EXISTS tds NUMERIC DEFAULT 0;
+        ALTER TABLE sa_coordinators ADD COLUMN IF NOT EXISTS leaves NUMERIC DEFAULT 0;
+    `);
+    coordSalaryColsChecked = true;
+};
+
 export const updateSalaryStructure = async (req, res) => {
     try {
         const data = req.body;
-        const { 
-            role, id, email, firstName, lastName, company, 
-            ctc, monthlySalary, basic, hra, conveyance, medical, 
-            specialAllowance, otherAllowances, epf, esi, 
-            healthInsurance, pt, tds, leaves 
+        const {
+            role, id, email, firstName, lastName, company,
+            ctc, monthlySalary, basic, hra, conveyance, medical,
+            specialAllowance, otherAllowances, epf, esi,
+            healthInsurance, pt, tds, leaves
         } = data;
 
-        // Route to the correct database table based on the user's role
         let tableName = '';
         if (role === 'HR Admin') tableName = 'sa_hr_users';
         else if (role === 'Manager') tableName = 'sa_managers';
         else if (role === 'Employee') tableName = 'sa_employees';
-        else return res.status(400).json({ message: 'Invalid role provided' });
+        else if (role === 'Coordinator Head' || role === 'Coordinator') {
+            await ensureCoordinatorSalaryColumns();
+            tableName = 'sa_coordinators';
+        } else {
+            return res.status(400).json({ message: 'Invalid role provided' });
+        }
 
         const updateQuery = `
             UPDATE ${tableName} SET
@@ -35,18 +62,16 @@ export const updateSalaryStructure = async (req, res) => {
         ];
 
         const result = await pool.query(updateQuery, values);
-        
+
         if (result.rows.length === 0) {
             return res.status(404).json({ message: 'User not found in the database.' });
         }
 
-        // ==========================================
-        // SEND PREMIUM EMAIL NOTIFICATION
-        // ==========================================
         try {
-            if (isMicrosoftGraphConfigured()) {
-                // Helper to format currency
+            if (isMicrosoftGraphConfigured() && email) {
                 const fmt = (val) => Number(val || 0).toLocaleString('en-IN');
+                const portalLabel = (role === 'Coordinator Head' || role === 'Coordinator') ? 'Coordinator Portal' : 'Employee Portal';
+                const loginPath = (role === 'Coordinator Head' || role === 'Coordinator') ? '/login?role=coordinator' : '/login';
 
                 const htmlContent = `
                 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
@@ -65,14 +90,10 @@ export const updateSalaryStructure = async (req, res) => {
                     <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #f4f7f6; padding: 40px 10px;">
                         <tr>
                             <td align="center">
-                                <!-- Main Card -->
                                 <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0;">
-                                    <!-- Top Border -->
                                     <tr>
                                         <td height="6" style="background-color: #0437cc; border-top-left-radius: 8px; border-top-right-radius: 8px;"></td>
                                     </tr>
-                                    
-                                    <!-- Header Row -->
                                     <tr>
                                         <td style="padding: 20px 30px; border-bottom: 1px solid #e2e8f0;">
                                             <table border="0" cellpadding="0" cellspacing="0" width="100%">
@@ -90,14 +111,12 @@ export const updateSalaryStructure = async (req, res) => {
                                                         </table>
                                                     </td>
                                                     <td align="right" valign="middle" style="font-size: 11px; font-weight: bold; color: #64748b; text-transform: uppercase;">
-                                                        <span style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 5px 10px; border-radius: 12px;">Employee Portal</span>
+                                                        <span style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 5px 10px; border-radius: 12px;">${portalLabel}</span>
                                                     </td>
                                                 </tr>
                                             </table>
                                         </td>
                                     </tr>
-
-                                    <!-- Banner Section -->
                                     <tr>
                                         <td align="center" style="background-color: #0437cc; padding: 40px 20px;">
                                             <h1 style="color: #ffffff; font-size: 22px; font-weight: bold; margin: 0; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">
@@ -108,8 +127,6 @@ export const updateSalaryStructure = async (req, res) => {
                                             </p>
                                         </td>
                                     </tr>
-
-                                    <!-- Main Content -->
                                     <tr>
                                         <td style="padding: 40px 30px;">
                                             <h2 style="color: #010a1f; font-size: 18px; font-weight: bold; margin: 0 0 15px 0; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">
@@ -118,25 +135,19 @@ export const updateSalaryStructure = async (req, res) => {
                                             <p style="color: #475569; font-size: 15px; line-height: 1.6; margin: 0 0 25px 0; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">
                                                 This is an official notification to inform you that your salary structure and compensation breakdown have been successfully updated by the administration at <strong>${company || 'AVG Prime Tech'}</strong>.
                                             </p>
-
-                                            <!-- Stat Cards Grid (Table based for Outlook) -->
                                             <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom: 30px;">
                                                 <tr>
-                                                    <!-- Gross Box -->
                                                     <td width="48%" align="center" valign="top" style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 20px 10px; border-radius: 6px;">
                                                         <p style="margin: 0; color: #64748b; font-size: 11px; font-weight: bold; text-transform: uppercase; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">Monthly Gross</p>
                                                         <p style="margin: 8px 0 0 0; color: #0437cc; font-size: 22px; font-weight: bold; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">₹${fmt(monthlySalary)}</p>
                                                     </td>
                                                     <td width="4%"></td>
-                                                    <!-- CTC Box -->
                                                     <td width="48%" align="center" valign="top" style="background-color: #fff7ed; border: 1px solid #ffedd5; padding: 20px 10px; border-radius: 6px;">
                                                         <p style="margin: 0; color: #9a3412; font-size: 11px; font-weight: bold; text-transform: uppercase; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">Annual CTC</p>
                                                         <p style="margin: 8px 0 0 0; color: #f77704; font-size: 22px; font-weight: bold; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">₹${fmt(ctc)}</p>
                                                     </td>
                                                 </tr>
                                             </table>
-
-                                            <!-- Mini Payslip Breakdown -->
                                             <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom: 30px; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px;">
                                                 <tr>
                                                     <td colspan="3" style="padding: 15px 20px; border-bottom: 1px solid #e2e8f0; background-color: #f8fafc; border-top-left-radius: 6px; border-top-right-radius: 6px;">
@@ -144,7 +155,6 @@ export const updateSalaryStructure = async (req, res) => {
                                                     </td>
                                                 </tr>
                                                 <tr>
-                                                    <!-- Earnings Column -->
                                                     <td width="48%" valign="top" style="padding: 15px 20px;">
                                                         <p style="margin: 0 0 10px 0; font-size: 12px; font-weight: bold; color: #059669; text-transform: uppercase; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">Earnings</p>
                                                         <table border="0" cellpadding="4" cellspacing="0" width="100%" style="font-size: 13px; color: #475569; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">
@@ -153,9 +163,7 @@ export const updateSalaryStructure = async (req, res) => {
                                                             <tr><td>Special Allow.</td><td align="right" style="font-weight: bold; color: #010a1f;">₹${fmt(specialAllowance)}</td></tr>
                                                         </table>
                                                     </td>
-                                                    <!-- Divider -->
                                                     <td width="4%" style="background-color: #f8fafc; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;"></td>
-                                                    <!-- Deductions Column -->
                                                     <td width="48%" valign="top" style="padding: 15px 20px;">
                                                         <p style="margin: 0 0 10px 0; font-size: 12px; font-weight: bold; color: #dc2626; text-transform: uppercase; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">Deductions</p>
                                                         <table border="0" cellpadding="4" cellspacing="0" width="100%" style="font-size: 13px; color: #475569; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">
@@ -166,26 +174,20 @@ export const updateSalaryStructure = async (req, res) => {
                                                     </td>
                                                 </tr>
                                             </table>
-
                                             <p style="color: #475569; font-size: 15px; line-height: 1.6; margin: 0 0 25px 0; text-align: center; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">
-                                                You can view the detailed breakdown and download your payslips by logging into your employee portal.
+                                                You can view the detailed breakdown by logging into your portal.
                                             </p>
-
-                                            <!-- Call to Action Button -->
                                             <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                                 <tr>
                                                     <td align="center">
-                                                        <a href="${process.env.FRONTEND_URL || 'https://avgpayroll.com'}/login" style="display: inline-block; padding: 14px 35px; background-color: #f77704; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: bold; border-radius: 6px; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">
-                                                            View My Payslip
+                                                        <a href="${process.env.FRONTEND_URL || 'https://avgpayroll.com'}${loginPath}" style="display: inline-block; padding: 14px 35px; background-color: #f77704; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: bold; border-radius: 6px; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">
+                                                            View My Salary
                                                         </a>
                                                     </td>
                                                 </tr>
                                             </table>
-
                                         </td>
                                     </tr>
-
-                                    <!-- Footer -->
                                     <tr>
                                         <td align="center" style="background-color: #f8fafc; padding: 20px; border-top: 1px solid #e2e8f0;">
                                             <p style="margin: 0 0 5px 0; color: #64748b; font-size: 12px; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">
@@ -210,11 +212,10 @@ export const updateSalaryStructure = async (req, res) => {
                     html: htmlContent
                 });
             } else {
-                console.warn('Production Warning: Missing Microsoft Graph API credentials. Skipping salary update email dispatch.');
+                console.warn('Skipping salary update email dispatch (missing Graph credentials or recipient email).');
             }
         } catch (emailError) {
             console.error('Microsoft Graph Email Error inside Salary Update:', emailError.message);
-            // We don't block the UI if the email fails, we just log it.
         }
 
         res.status(200).json({ message: 'Salary structure mathematically applied, saved, and email dispatched.' });

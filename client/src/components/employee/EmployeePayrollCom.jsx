@@ -9,7 +9,7 @@ import {
 import Button from '../../components/common/Button';
 import { useAuth } from '../../context/AuthContext';
 
-const COMPANY_LOGO_BASE64 = "https://avgwork.avgprimetech.com/assets/icon-C5ZMRYg3.png";
+const COMPANY_LOGO_BASE64 = "https://avgpayroll.com/logo.jpg";
 
 if (typeof document !== 'undefined' && !document.getElementById('dm-sans-import')) {
     const styleEl = document.createElement('style');
