@@ -132,7 +132,7 @@ const CoordinatorCoordinatorsAttendanceCom = () => {
 
     if (!isHead) {
         return (
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 sm:p-12 text-center max-w-lg mx-auto mt-10">
+            <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-8 sm:p-12 text-center max-w-lg mx-auto mt-10">
                 <div className="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-100 text-[#f77704] flex items-center justify-center mx-auto mb-4">
                     <FaShieldAlt className="text-xl" />
                 </div>
@@ -140,7 +140,7 @@ const CoordinatorCoordinatorsAttendanceCom = () => {
                 <p className="text-xs sm:text-sm text-slate-500 mt-1.5 mb-6">
                     This section is available only for Coordinator Heads to monitor their coordinators&apos; attendance.
                 </p>
-                <Button variant="primary" onClick={() => navigate('/coordinator')} className="rounded-xl">
+                <Button variant="primary" onClick={() => navigate('/coordinator')} className="avg-action rounded-xl">
                     Back to Dashboard
                 </Button>
             </div>
@@ -157,7 +157,7 @@ const CoordinatorCoordinatorsAttendanceCom = () => {
 
     return (
         <div className="space-y-5 sm:space-y-6 pb-10 relative w-full overflow-hidden">
-            <div className="relative bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header relative bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-[#0437cc]/[0.04] blur-3xl pointer-events-none"></div>
 
                 <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -197,7 +197,7 @@ const CoordinatorCoordinatorsAttendanceCom = () => {
                             icon={FaSyncAlt}
                             onClick={() => fetchTeamAttendance(selectedDate, true)}
                             disabled={isRefreshing}
-                            className="rounded-xl border-slate-200 text-slate-600 hover:text-[#0437cc] hover:border-[#0437cc]/30"
+                            className="avg-action rounded-xl border-slate-200 text-slate-600 hover:text-[#0437cc] hover:border-[#0437cc]/30"
                         >
                             {isRefreshing ? 'Refreshing...' : 'Refresh'}
                         </Button>
@@ -218,7 +218,7 @@ const CoordinatorCoordinatorsAttendanceCom = () => {
                     return (
                         <div
                             key={idx}
-                            className={`bg-white rounded-2xl shadow-sm border border-slate-100 border-l-4 ${card.border} p-4 flex items-center justify-between gap-2.5 ${idx === 4 ? 'col-span-2 sm:col-span-1' : ''}`}
+                            className={`avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 border-l-4 ${card.border} p-4 flex items-center justify-between gap-2.5 ${idx === 4 ? 'col-span-2 sm:col-span-1' : ''}`}
                         >
                             <div className="min-w-0">
                                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">
@@ -236,7 +236,7 @@ const CoordinatorCoordinatorsAttendanceCom = () => {
                 })}
             </div>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/40">
                     <div className="min-w-0">
                         <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">
@@ -295,7 +295,7 @@ const CoordinatorCoordinatorsAttendanceCom = () => {
                         </p>
                     </div>
                 ) : (
-                    <div className="overflow-x-auto custom-scrollbar">
+                    <div className="avg-table-wrap overflow-x-auto custom-scrollbar">
                         <table className="w-full text-left border-collapse min-w-[800px]">
                             <thead>
                                 <tr className="border-b border-slate-100 text-[10px] text-slate-400 uppercase tracking-wider bg-slate-50/70">
@@ -379,7 +379,7 @@ const CoordinatorCoordinatorsAttendanceCom = () => {
                                                 <td className="px-5 py-4 text-right">
                                                     <button
                                                         type="button"
-                                                        className={`w-7 h-7 rounded-lg inline-flex items-center justify-center transition-all ${isExpanded ? 'bg-[#0437cc] text-white' : 'bg-slate-50 text-slate-400 group-hover:bg-white group-hover:border group-hover:border-slate-200'}`}
+                                                        className={`avg-action w-7 h-7 rounded-lg inline-flex items-center justify-center transition-all ${isExpanded ? 'bg-[#0437cc] text-white' : 'bg-slate-50 text-slate-400 group-hover:bg-white group-hover:border group-hover:border-slate-200'}`}
                                                     >
                                                         {isExpanded ? <FaChevronUp size={9} /> : <FaChevronDown size={9} />}
                                                     </button>
@@ -396,7 +396,7 @@ const CoordinatorCoordinatorsAttendanceCom = () => {
                                                         ) : (
                                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                                                                 {rec.sessions.map((session, sIdx) => (
-                                                                    <div key={session.id || sIdx} className="relative bg-white border border-slate-200 rounded-xl p-4 shadow-sm mt-2">
+                                                                    <div key={session.id || sIdx} className="avg-panel relative bg-white border border-slate-200 rounded-xl p-4 shadow-sm mt-2">
                                                                         <span className="absolute -top-2.5 left-3 bg-gradient-to-r from-[#0437cc] to-[#1f56d6] text-white px-2 py-0.5 rounded-lg text-[9px] font-bold uppercase tracking-wider shadow-sm">
                                                                             Session {sIdx + 1}
                                                                         </span>

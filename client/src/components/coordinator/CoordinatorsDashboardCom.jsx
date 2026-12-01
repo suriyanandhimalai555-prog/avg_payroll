@@ -661,7 +661,7 @@ const CoordinatorsDashboardCom = () => {
     if (loading) {
         return (
             <div className="space-y-5 sm:space-y-7 pb-10 relative w-full overflow-hidden animate-pulse">
-                <div className="bg-white p-4 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
+                <div className="avg-panel bg-white p-4 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="space-y-2 w-full sm:w-1/3">
                             <div className="h-6 sm:h-7 bg-slate-200 rounded-md w-3/4"></div>
@@ -672,7 +672,7 @@ const CoordinatorsDashboardCom = () => {
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 lg:gap-5">
                     {[1, 2, 3, 4, 5].map((i) => (
-                        <div key={i} className={`bg-white rounded-2xl shadow-sm border border-slate-100 p-3 sm:p-5 flex flex-col gap-3 border-l-4 border-slate-200 ${i === 5 ? 'col-span-2 sm:col-span-1' : ''}`}>
+                        <div key={i} className={`avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-3 sm:p-5 flex flex-col gap-3 border-l-4 border-slate-200 ${i === 5 ? 'col-span-2 sm:col-span-1' : ''}`}>
                             <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-200 shrink-0"></div>
                             <div className="space-y-2">
                                 <div className="h-6 sm:h-7 bg-slate-200 rounded-md w-3/4"></div>
@@ -682,7 +682,7 @@ const CoordinatorsDashboardCom = () => {
                     ))}
                 </div>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
-                    <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-6 lg:p-7 min-h-[380px]">
+                    <div className="avg-panel lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-6 lg:p-7 min-h-[380px]">
                         <div className="h-5 bg-slate-200 rounded-md w-1/3 mb-6"></div>
                         <div className="grid grid-cols-5 gap-1.5 sm:gap-3">
                             {[1, 2, 3, 4, 5].map((i) => (
@@ -694,8 +694,8 @@ const CoordinatorsDashboardCom = () => {
                         </div>
                     </div>
                     <div className="space-y-5 flex flex-col">
-                        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 h-64"></div>
-                        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex-1"></div>
+                        <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 h-64"></div>
+                        <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex-1"></div>
                     </div>
                 </div>
             </div>
@@ -718,8 +718,8 @@ const CoordinatorsDashboardCom = () => {
             </style>
 
             {isLateModalOpen && (
-                <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#010a1f]/70 backdrop-blur-md">
-                    <div className="relative bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200">
+                <div className="avg-dialog-overlay fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#010a1f]/70 backdrop-blur-md">
+                    <div role="dialog" aria-label="Late login" className="avg-dialog relative bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200">
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-400"></div>
 
                         <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-orange-50 to-amber-50/50">
@@ -732,7 +732,7 @@ const CoordinatorsDashboardCom = () => {
                                     <p className="text-[10px] text-orange-500 font-medium">Please provide a reason to clock in</p>
                                 </div>
                             </div>
-                            <button onClick={() => setIsLateModalOpen(false)} className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0">
+                            <button onClick={() => setIsLateModalOpen(false)} className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0">
                                 <FaTimes className="text-sm" />
                             </button>
                         </div>
@@ -757,7 +757,7 @@ const CoordinatorsDashboardCom = () => {
                                     fullWidth
                                     onClick={submitLateCheckIn}
                                     disabled={isActionLoading || !lateReasonInput.trim()}
-                                    className="py-3 bg-[#f77704] hover:bg-[#e06603] shadow-lg shadow-orange-500/25 text-sm rounded-xl"
+                                    className="avg-action py-3 bg-[#f77704] hover:bg-[#e06603] shadow-lg shadow-orange-500/25 text-sm rounded-xl"
                                 >
                                     {isActionLoading ? 'Processing...' : 'Submit Reason & Clock In'}
                                 </Button>
@@ -768,8 +768,8 @@ const CoordinatorsDashboardCom = () => {
             )}
 
             {isEodModalOpen && (
-                <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#010a1f]/70 backdrop-blur-md">
-                    <div className="relative bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200 max-h-[92vh] sm:max-h-none">
+                <div className="avg-dialog-overlay fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#010a1f]/70 backdrop-blur-md">
+                    <div role="dialog" aria-label="End-of-day update" className="avg-dialog relative bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200 max-h-[92vh] sm:max-h-none">
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-500 via-red-400 to-orange-400"></div>
 
                         <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-red-50 to-orange-50/50">
@@ -782,7 +782,7 @@ const CoordinatorsDashboardCom = () => {
                                     <p className="text-[10px] text-red-500 font-medium">Required before clock out</p>
                                 </div>
                             </div>
-                            <button onClick={() => setIsEodModalOpen(false)} className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0">
+                            <button onClick={() => setIsEodModalOpen(false)} className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0">
                                 <FaTimes className="text-sm" />
                             </button>
                         </div>
@@ -806,7 +806,7 @@ const CoordinatorsDashboardCom = () => {
                             ></textarea>
 
                             <div className="pt-4">
-                                <Button variant="danger" fullWidth onClick={executeCheckOut} disabled={isSubmittingEod || isActionLoading || !eodInput.trim()} className="py-3 shadow-lg shadow-red-500/25 text-sm rounded-xl">
+                                <Button variant="danger" fullWidth onClick={executeCheckOut} disabled={isSubmittingEod || isActionLoading || !eodInput.trim()} className="avg-action py-3 shadow-lg shadow-red-500/25 text-sm rounded-xl">
                                     {isSubmittingEod || isActionLoading ? 'Finalizing...' : 'Submit EOD & Clock Out'}
                                 </Button>
                             </div>
@@ -830,7 +830,7 @@ const CoordinatorsDashboardCom = () => {
                 </div>
             )}
 
-            <div className="relative bg-white p-4 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header relative bg-white p-4 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-[#0437cc]/[0.03] to-transparent pointer-events-none"></div>
                 <div className="absolute -top-16 -right-16 w-48 h-48 bg-[#0437cc]/5 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -878,7 +878,7 @@ const CoordinatorsDashboardCom = () => {
                             icon={FaHandshake}
                             onClick={() => navigate('/coordinator/client-visit')}
                             fullWidth
-                            className="sm:w-auto border-[#0437cc] text-[#0437cc] hover:bg-[#0437cc] hover:text-white shadow-sm transition-all rounded-xl text-sm"
+                            className="avg-action sm:w-auto border-[#0437cc] text-[#0437cc] hover:bg-[#0437cc] hover:text-white shadow-sm transition-all rounded-xl text-sm"
                         >
                             Log Client Visit
                         </Button>
@@ -889,7 +889,7 @@ const CoordinatorsDashboardCom = () => {
                                 onClick={() => handleCheckIn(null)}
                                 fullWidth
                                 disabled={isActionLoading}
-                                className="sm:w-auto border-green-500 text-green-600 hover:bg-green-500 hover:text-white shadow-sm transition-all rounded-xl text-sm"
+                                className="avg-action avg-clock-in sm:w-auto border-green-500 text-green-600 hover:bg-green-500 hover:text-white shadow-sm transition-all rounded-xl text-sm"
                             >
                                 {isActionLoading ? 'Processing...' : (hasWorkedToday ? 'Resume Shift' : 'Clock In')}
                             </Button>
@@ -900,7 +900,7 @@ const CoordinatorsDashboardCom = () => {
                                 onClick={initiateCheckOut}
                                 fullWidth
                                 disabled={isActionLoading}
-                                className="sm:w-auto transition-all rounded-xl text-sm shadow-md shadow-red-500/20"
+                                className="avg-action sm:w-auto transition-all rounded-xl text-sm shadow-md shadow-red-500/20"
                             >
                                 {isPendingOldCheckout ? 'Resolve Old Checkout' : 'Clock Out'}
                             </Button>
@@ -909,11 +909,11 @@ const CoordinatorsDashboardCom = () => {
                 </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4 lg:gap-5">
+            <div className="avg-metrics grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4 lg:gap-5">
                 {topCards.map((card, index) => (
                     <div
                         key={index}
-                        className={`group relative bg-white rounded-2xl shadow-sm border border-slate-100 p-3 sm:p-5 flex flex-col gap-2.5 sm:gap-3 border-l-4 transition-all duration-300 hover:shadow-lg hover:shadow-slate-200/60 hover:-translate-y-0.5 overflow-hidden ${card.border} ${index === 4 ? 'col-span-2 sm:col-span-1' : ''}`}
+                        className={`avg-panel group relative bg-white rounded-2xl shadow-sm border border-slate-100 p-3 sm:p-5 flex flex-col gap-2.5 sm:gap-3 border-l-4 transition-all duration-300 hover:shadow-lg hover:shadow-slate-200/60 hover:-translate-y-0.5 overflow-hidden ${card.border} ${index === 4 ? 'col-span-2 sm:col-span-1' : ''}`}
                     >
                         <div className="absolute top-0 right-0 w-20 h-20 rounded-full bg-gradient-to-br from-slate-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
 
@@ -921,7 +921,7 @@ const CoordinatorsDashboardCom = () => {
                             <card.icon className={`text-sm sm:text-lg ${card.color}`} />
                         </div>
                         <div className="min-w-0 relative">
-                            <p className={`text-base sm:text-xl lg:text-2xl font-bold tracking-tight truncate ${card.valueColor}`}>
+                            <p className={`avg-metric text-base sm:text-xl lg:text-2xl font-bold tracking-tight truncate ${card.valueColor}`}>
                                 {card.value}
                                 {card.suffix && (
                                     <span className="text-[10px] sm:text-sm font-semibold text-slate-400 ml-1">{card.suffix}</span>
@@ -935,8 +935,8 @@ const CoordinatorsDashboardCom = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
                 <div className="lg:col-span-2 flex min-w-0 w-full">
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-6 lg:p-7 flex flex-col relative w-full min-w-0 transition-shadow hover:shadow-md">
-                        <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none">
+                    <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-6 lg:p-7 flex flex-col relative w-full min-w-0 transition-shadow hover:shadow-md">
+                        <div className="avg-dashboard-decoration absolute inset-0 rounded-2xl overflow-hidden pointer-events-none">
                             <div className="absolute -top-24 -right-24 w-72 h-72 bg-[#0437cc]/[0.05] rounded-full blur-[100px]"></div>
                             <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-[#f77704]/[0.04] rounded-full blur-[100px]"></div>
                         </div>
@@ -962,7 +962,7 @@ const CoordinatorsDashboardCom = () => {
                                     variant="outline"
                                     size="sm"
                                     onClick={() => navigate('/coordinator/attendance/my-attendance')}
-                                    className="w-full sm:w-auto bg-white text-slate-600 hover:text-[#0437cc] hover:border-[#0437cc]/30 border-slate-200 shrink-0 text-[11px] sm:text-[13px] rounded-lg transition-all py-1.5 sm:py-2"
+                                    className="avg-action w-full sm:w-auto bg-white text-slate-600 hover:text-[#0437cc] hover:border-[#0437cc]/30 border-slate-200 shrink-0 text-[11px] sm:text-[13px] rounded-lg transition-all py-1.5 sm:py-2"
                                 >
                                     View Full History
                                 </Button>
@@ -992,7 +992,7 @@ const CoordinatorsDashboardCom = () => {
                             </span>
                         </div>
 
-                        <div className="relative flex-1 flex items-center py-2">
+                        <div className="relative flex items-center py-2">
                             <div className="w-full grid grid-cols-5 gap-1 sm:gap-2 md:gap-3 lg:gap-4">
                                 {weeklyAttendance.map((day, i) => {
                                     const isToday = i === 4;
@@ -1045,7 +1045,7 @@ const CoordinatorsDashboardCom = () => {
                                         <div
                                             key={i}
                                             tabIndex="0"
-                                            className={`relative group flex flex-col items-center justify-between gap-1.5 sm:gap-3 p-1.5 sm:p-3.5 rounded-xl sm:rounded-2xl border transition-all duration-300 outline-none cursor-pointer tap-highlight-transparent
+                                            className={`avg-panel relative group flex flex-col items-center justify-between gap-1.5 sm:gap-3 p-1.5 sm:p-3.5 rounded-xl sm:rounded-2xl border transition-all duration-300 outline-none cursor-pointer tap-highlight-transparent
                                                 ${isToday
                                                     ? 'bg-gradient-to-b from-blue-50/70 via-white to-white border-[#0437cc]/25 shadow-md shadow-[#0437cc]/10'
                                                     : 'bg-white border-slate-100 hover:border-slate-200 hover:shadow-lg hover:shadow-slate-200/60 hover:-translate-y-0.5'
@@ -1180,7 +1180,7 @@ const CoordinatorsDashboardCom = () => {
                 </div>
 
                 <div className="flex flex-col gap-5 sm:gap-6 min-w-0">
-                    <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-6 transition-shadow hover:shadow-md overflow-hidden">
+                    <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-6 transition-shadow hover:shadow-md overflow-hidden">
                         <div className="absolute -top-16 -right-16 w-40 h-40 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
 
                         <div className="relative flex items-center justify-between mb-3.5 sm:mb-4 pb-3 border-b border-slate-100">
@@ -1201,7 +1201,7 @@ const CoordinatorsDashboardCom = () => {
                                     key={index}
                                     type="button"
                                     onClick={action.action}
-                                    className={`group w-full flex items-center gap-3 p-2.5 sm:p-3 rounded-xl bg-slate-50/70 border border-transparent ${action.accent} hover:bg-white hover:shadow-sm transition-all duration-200 text-left`}
+                                    className={`avg-action group w-full flex items-center gap-3 p-2.5 sm:p-3 rounded-xl bg-slate-50/70 border border-transparent ${action.accent} hover:bg-white hover:shadow-sm transition-all duration-200 text-left`}
                                 >
                                     <span className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl ${action.bg} flex items-center justify-center shrink-0 ring-2 ring-transparent ${action.ring} transition-all duration-200 group-hover:scale-105`}>
                                         <action.icon className={`text-sm sm:text-base ${action.color}`} />
@@ -1218,7 +1218,7 @@ const CoordinatorsDashboardCom = () => {
                         </div>
                     </div>
 
-                    <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-6 flex-1 flex flex-col transition-shadow hover:shadow-md overflow-hidden">
+                    <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-6 flex-1 flex flex-col transition-shadow hover:shadow-md overflow-hidden">
                         <div className="absolute -bottom-16 -left-16 w-40 h-40 bg-[#f77704]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
 
                         <div className="relative flex items-center justify-between mb-3.5 sm:mb-4 pb-3 border-b border-slate-100">

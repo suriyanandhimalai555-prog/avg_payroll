@@ -347,8 +347,8 @@ const SuperAdminAssignLeaveCom = () => {
     if (loading && companies.length === 0) {
         return (
             <div className="space-y-6 pb-10 w-full overflow-hidden animate-pulse">
-                <div className="bg-white p-6 rounded-2xl border border-slate-100 h-28"></div>
-                <div className="bg-white p-6 rounded-2xl border border-slate-100 h-96"></div>
+                <div className="avg-panel bg-white p-6 rounded-2xl border border-slate-100 h-28"></div>
+                <div className="avg-panel bg-white p-6 rounded-2xl border border-slate-100 h-96"></div>
             </div>
         );
     }
@@ -367,7 +367,7 @@ const SuperAdminAssignLeaveCom = () => {
                 `}
             </style>
 
-            <div className="dm-sans-root relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header dm-sans-root relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#f77704]/[0.05] rounded-full blur-3xl pointer-events-none"></div>
 
                 <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -414,7 +414,7 @@ const SuperAdminAssignLeaveCom = () => {
                     </div>
                 </div>
 
-                <div className="relative bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="avg-panel relative bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
                     <div className="absolute -top-20 -right-20 w-64 h-64 bg-[#0437cc]/[0.02] rounded-full blur-[80px] pointer-events-none"></div>
 
                     <div className="p-5 sm:p-7 border-b border-slate-100 bg-slate-50/30">
@@ -543,7 +543,7 @@ const SuperAdminAssignLeaveCom = () => {
                                 variant="primary"
                                 icon={FaPaperPlane}
                                 disabled={isSubmitting}
-                                className="w-full sm:w-auto sm:px-8 shadow-lg shadow-[#0437cc]/25 text-sm py-3 rounded-xl"
+                                className="avg-action w-full sm:w-auto sm:px-8 shadow-lg shadow-[#0437cc]/25 text-sm py-3 rounded-xl"
                             >
                                 {isSubmitting ? 'Processing Assignment...' : (formData.employeeId === 'ALL' ? 'Bulk Assign Leave' : 'Confirm & Assign Leave')}
                             </Button>
@@ -552,7 +552,7 @@ const SuperAdminAssignLeaveCom = () => {
                 </div>
             </form>
 
-            <div className="dm-sans-root bg-white rounded-3xl shadow-[0_8px_30px_-10px_rgba(0,0,0,0.06)] border border-slate-100 overflow-hidden flex flex-col mt-8">
+            <div className="avg-panel dm-sans-root bg-white rounded-3xl shadow-[0_8px_30px_-10px_rgba(0,0,0,0.06)] border border-slate-100 overflow-hidden flex flex-col mt-8">
                 <div className="p-5 sm:p-6 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white flex flex-col md:flex-row justify-between md:items-center gap-4">
                     <div className="flex items-center gap-3 min-w-0">
                         <span className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 border border-indigo-100">
@@ -581,7 +581,7 @@ const SuperAdminAssignLeaveCom = () => {
                             <button
                                 type="button"
                                 onClick={handleToggleAll}
-                                className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#0437cc] hover:bg-blue-50 transition-colors px-3.5 py-2.5 rounded-xl border border-blue-200 bg-white shrink-0"
+                                className="avg-action inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#0437cc] hover:bg-blue-50 transition-colors px-3.5 py-2.5 rounded-xl border border-blue-200 bg-white shrink-0"
                             >
                                 {areAllExpanded ? <FaChevronUp className="text-[10px]" /> : <FaChevronDown className="text-[10px]" />}
                                 {areAllExpanded ? 'Collapse All' : 'Expand All'}
@@ -607,12 +607,12 @@ const SuperAdminAssignLeaveCom = () => {
                             return (
                                 <div
                                     key={companyGroup.companyName}
-                                    className="border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-sm"
+                                    className="avg-panel border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-sm"
                                 >
                                     <button
                                         type="button"
                                         onClick={() => toggleCompany(companyGroup.companyName)}
-                                        className="w-full px-4 sm:px-5 py-4 bg-gradient-to-r from-slate-50 via-blue-50/30 to-white hover:from-blue-50/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
+                                        className="avg-action w-full px-4 sm:px-5 py-4 bg-gradient-to-r from-slate-50 via-blue-50/30 to-white hover:from-blue-50/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
                                     >
                                         <div className="flex items-center gap-3 min-w-0">
                                             <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0437cc] to-[#1f56d6] text-white flex items-center justify-center shrink-0 shadow-sm shadow-[#0437cc]/20">
@@ -646,12 +646,12 @@ const SuperAdminAssignLeaveCom = () => {
                                                 return (
                                                     <div
                                                         key={branchGroup.branchKey}
-                                                        className="border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-xs"
+                                                        className="avg-panel border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-xs"
                                                     >
                                                         <button
                                                             type="button"
                                                             onClick={() => toggleBranch(branchGroup.branchKey)}
-                                                            className="w-full px-4 py-3 bg-white hover:bg-slate-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-left"
+                                                            className="avg-action w-full px-4 py-3 bg-white hover:bg-slate-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-left"
                                                         >
                                                             <div className="flex items-center gap-2.5 min-w-0">
                                                                 <span className="w-8 h-8 rounded-lg bg-orange-50 text-[#f77704] border border-orange-100 flex items-center justify-center shrink-0">
@@ -678,7 +678,7 @@ const SuperAdminAssignLeaveCom = () => {
                                                         </button>
 
                                                         {isBranchOpen && (
-                                                            <div className="border-t border-slate-100 overflow-x-auto custom-scrollbar">
+                                                            <div className="avg-table-wrap border-t border-slate-100 overflow-x-auto custom-scrollbar">
                                                                 <table className="w-full text-left border-collapse min-w-[760px]">
                                                                     <thead>
                                                                         <tr className="border-b border-slate-100 text-[10px] text-slate-400 uppercase tracking-wider bg-slate-50/70">

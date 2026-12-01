@@ -205,7 +205,7 @@ const SuperAdminCompanyProfileCom = () => {
         return (
             <div className="space-y-5 sm:space-y-6 pb-10 relative animate-pulse">
                 {/* Non-Sticky Header Shimmer */}
-                <div className="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="avg-panel bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-3 sm:gap-4 w-full md:w-1/2">
                         <div className="w-12 h-12 sm:w-14 sm:h-14 bg-slate-200 rounded-2xl shrink-0"></div>
                         <div className="space-y-2 w-full">
@@ -221,7 +221,7 @@ const SuperAdminCompanyProfileCom = () => {
 
                 <div className="bg-slate-100 rounded-2xl h-24 w-full border border-slate-200"></div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     {[1, 2, 3, 4, 5].map((i) => (
                         <div key={i} className="space-y-2">
                             <div className="h-4 bg-slate-200 rounded w-1/3"></div>
@@ -234,12 +234,12 @@ const SuperAdminCompanyProfileCom = () => {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex gap-5">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex gap-5">
                     <div className="w-32 h-32 bg-slate-200 rounded-2xl shrink-0"></div>
                     <div className="flex-1 h-32 bg-slate-200 rounded-2xl"></div>
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col h-[400px]">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col h-[400px]">
                     <div className="p-5 border-b border-slate-100 flex items-center justify-between">
                         <div className="flex items-center gap-3 w-1/3">
                             <div className="w-9 h-9 bg-slate-200 rounded-xl shrink-0"></div>
@@ -275,8 +275,8 @@ const SuperAdminCompanyProfileCom = () => {
 
             {/* ==================== VIEW MODAL ==================== */}
             {isViewModalOpen && viewProfile && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200">
-                    <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                <div className="avg-dialog-overlay fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200">
+                    <div role="dialog" aria-labelledby="superadmincompanyprofilecom-dialog-1" className="avg-dialog relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0437cc] via-[#1f56d6] to-[#f77704]"></div>
 
                         <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50/40">
@@ -285,13 +285,13 @@ const SuperAdminCompanyProfileCom = () => {
                                     <FaBuilding className="text-[#0437cc] text-sm" />
                                 </span>
                                 <div>
-                                    <h2 className="text-sm sm:text-base font-bold text-[#010a1f]">Company Details</h2>
+                                    <h2 id="superadmincompanyprofilecom-dialog-1" className="text-sm sm:text-base font-bold text-[#010a1f]">Company Details</h2>
                                     <p className="text-[10px] text-slate-500 font-medium">Complete profile record</p>
                                 </div>
                             </div>
-                            <button
+                            <button aria-label="Close"
                                 onClick={() => setIsViewModalOpen(false)}
-                                className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                                className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
                             >
                                 <FaTimes className="text-sm" />
                             </button>
@@ -302,7 +302,7 @@ const SuperAdminCompanyProfileCom = () => {
                             <div className="relative flex flex-col sm:flex-row items-center sm:items-start gap-4 p-4 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50/50 border border-blue-100 overflow-hidden">
                                 <div className="absolute -top-8 -right-8 w-32 h-32 bg-blue-200/30 rounded-full blur-3xl pointer-events-none"></div>
 
-                                <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border border-white bg-white flex items-center justify-center shrink-0 overflow-hidden shadow-md">
+                                <div className="avg-panel relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border border-white bg-white flex items-center justify-center shrink-0 overflow-hidden shadow-md">
                                     {viewProfile.logo ? (
                                         <img src={viewProfile.logo} alt="Logo" className="w-full h-full object-contain p-2" />
                                     ) : (
@@ -362,7 +362,7 @@ const SuperAdminCompanyProfileCom = () => {
             )}
 
             {/* ==================== HEADER (NON-STICKY) ==================== */}
-            <div className="relative bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-page-header relative bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className={`absolute -top-16 -right-16 w-56 h-56 rounded-full blur-3xl pointer-events-none transition-colors duration-300 ${isEditing ? 'bg-[#f77704]/[0.06]' : 'bg-[#0437cc]/[0.04]'}`}></div>
 
                 <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -392,7 +392,7 @@ const SuperAdminCompanyProfileCom = () => {
 
                     <div className="flex gap-2.5 w-full md:w-auto shrink-0">
                         {isEditing ? (
-                            <Button variant="ghost" icon={FaTimes} onClick={handleCancelEdit} className="flex-1 md:flex-none text-slate-500 hover:bg-slate-100 rounded-xl">
+                            <Button variant="ghost" icon={FaTimes} onClick={handleCancelEdit} className="avg-action flex-1 md:flex-none text-slate-500 hover:bg-slate-100 rounded-xl">
                                 Cancel
                             </Button>
                         ) : (
@@ -400,7 +400,7 @@ const SuperAdminCompanyProfileCom = () => {
                                 variant="ghost"
                                 icon={FaTimes}
                                 onClick={() => { setFormData(INITIAL_FORM_STATE); setLogoPreview(null); }}
-                                className="flex-1 md:flex-none text-slate-500 hover:bg-slate-100 rounded-xl"
+                                className="avg-action flex-1 md:flex-none text-slate-500 hover:bg-slate-100 rounded-xl"
                             >
                                 Clear Form
                             </Button>
@@ -408,7 +408,7 @@ const SuperAdminCompanyProfileCom = () => {
                         <Button
                             variant="primary"
                             icon={FaCheck}
-                            className="flex-1 md:flex-none shadow-lg shadow-[#0437cc]/25 rounded-xl"
+                            className="avg-action flex-1 md:flex-none shadow-lg shadow-[#0437cc]/25 rounded-xl"
                             onClick={handleSubmit}
                             disabled={isSubmitting}
                         >
@@ -456,7 +456,7 @@ const SuperAdminCompanyProfileCom = () => {
             <form className="space-y-5 sm:space-y-6" onSubmit={handleSubmit}>
 
                 {/* Section 1: General Details */}
-                <div className={`relative bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
+                <div className={`avg-panel relative bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
                     <div className="absolute -top-20 -right-20 w-48 h-48 bg-[#0437cc]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                     <div className="relative p-5 border-b border-slate-100 flex items-center gap-3">
@@ -506,7 +506,7 @@ const SuperAdminCompanyProfileCom = () => {
                 </div>
 
                 {/* Section 2: Logo */}
-                <div className={`relative bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
+                <div className={`avg-panel relative bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
                     <div className="absolute -top-20 -right-20 w-48 h-48 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                     <div className="relative p-5 border-b border-slate-100 flex items-center gap-3">
@@ -550,7 +550,7 @@ const SuperAdminCompanyProfileCom = () => {
                 </div>
 
                 {/* Section 3: Tax & Financial */}
-                <div className={`relative bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
+                <div className={`avg-panel relative bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
                     <div className="absolute -top-20 -right-20 w-48 h-48 bg-green-100/40 rounded-full blur-3xl pointer-events-none"></div>
 
                     <div className="relative p-5 border-b border-slate-100 flex items-center gap-3">
@@ -587,7 +587,7 @@ const SuperAdminCompanyProfileCom = () => {
             </form>
 
             {/* ==================== MASTER LIST ==================== */}
-            <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-24 -right-24 w-56 h-56 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                 {/* Header */}
@@ -616,7 +616,7 @@ const SuperAdminCompanyProfileCom = () => {
                     </div>
                 </div>
 
-                <div className="relative overflow-x-auto">
+                <div className="avg-table-wrap relative overflow-x-auto">
                     {filteredProfiles.length === 0 ? (
                         <div className="p-12 text-center">
                             <div className="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center mx-auto mb-3">
@@ -646,7 +646,7 @@ const SuperAdminCompanyProfileCom = () => {
                                             }`}
                                     >
                                         <td className="px-5 py-4">
-                                            <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shadow-sm group-hover:scale-105 transition-transform">
+                                            <div className="avg-panel w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shadow-sm group-hover:scale-105 transition-transform">
                                                 {profile.logo ? (
                                                     <img src={profile.logo} alt="Logo" className="w-full h-full object-contain p-1.5" />
                                                 ) : (
@@ -681,21 +681,21 @@ const SuperAdminCompanyProfileCom = () => {
                                             <div className="flex gap-1 justify-end">
                                                 <button
                                                     onClick={() => handleView(profile)}
-                                                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50"
+                                                    className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50"
                                                     title="View Profile"
                                                 >
                                                     <FaEye className="text-xs" />
                                                 </button>
                                                 <button
                                                     onClick={() => handleEdit(profile)}
-                                                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#f77704] transition-colors rounded-lg hover:bg-orange-50"
+                                                    className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#f77704] transition-colors rounded-lg hover:bg-orange-50"
                                                     title="Edit Profile"
                                                 >
                                                     <FaEdit className="text-xs" />
                                                 </button>
                                                 <button
                                                     onClick={() => handleDelete(profile.id)}
-                                                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50"
+                                                    className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50"
                                                     title="Delete Profile"
                                                 >
                                                     <FaTrash className="text-xs" />

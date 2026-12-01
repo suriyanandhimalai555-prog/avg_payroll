@@ -124,7 +124,7 @@ const SuperAdminPayrollHistoryCom = () => {
         <div className="space-y-5 sm:space-y-6 pb-10 relative w-full overflow-hidden">
 
             {/* ==================== STICKY HEADER ==================== */}
-            <div className="relative sticky top-0 z-30 bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-page-header relative sticky top-0 z-30 bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                 <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-emerald-100/40 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -149,14 +149,14 @@ const SuperAdminPayrollHistoryCom = () => {
                         <Button
                             variant="outline"
                             icon={FaFilter}
-                            className="w-full sm:w-auto border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl text-xs sm:text-sm py-2"
+                            className="avg-action w-full sm:w-auto border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl text-xs sm:text-sm py-2"
                         >
                             Filter Year
                         </Button>
                         <Button
                             variant="primary"
                             icon={FaDownload}
-                            className="w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl text-xs sm:text-sm py-2"
+                            className="avg-action w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl text-xs sm:text-sm py-2"
                         >
                             Export Archive
                         </Button>
@@ -187,7 +187,7 @@ const SuperAdminPayrollHistoryCom = () => {
                         return (
                             <div
                                 key={i}
-                                className="group relative bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
+                                className="avg-panel group relative bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
                             >
                                 <div className={`absolute -top-8 -right-8 w-24 h-24 rounded-full blur-2xl opacity-10 bg-gradient-to-br ${stat.gradient} pointer-events-none`}></div>
 
@@ -219,7 +219,7 @@ const SuperAdminPayrollHistoryCom = () => {
             )}
 
             {/* ==================== MAIN TABLE ==================== */}
-            <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-24 -right-24 w-56 h-56 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                 <div className="relative p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -252,7 +252,7 @@ const SuperAdminPayrollHistoryCom = () => {
                     </div>
                 </div>
 
-                <div className="relative overflow-x-auto custom-scrollbar">
+                <div className="avg-table-wrap relative overflow-x-auto custom-scrollbar">
                     {isLoading ? (
                         <div className="p-12 text-center">
                             <div className="w-10 h-10 border-[3px] border-[#0437cc]/20 border-t-[#0437cc] rounded-full animate-spin mx-auto mb-3"></div>
@@ -324,13 +324,13 @@ const SuperAdminPayrollHistoryCom = () => {
                                         <td className="px-5 py-4 text-right">
                                             <div className="flex gap-1 justify-end">
                                                 <button
-                                                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50"
+                                                    className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50"
                                                     title="View Full Report"
                                                 >
                                                     <FaEye className="text-xs" />
                                                 </button>
                                                 <button
-                                                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-green-600 transition-colors rounded-lg hover:bg-green-50"
+                                                    className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-green-600 transition-colors rounded-lg hover:bg-green-50"
                                                     title="Download Bank Statement"
                                                 >
                                                     <FaDownload className="text-xs" />

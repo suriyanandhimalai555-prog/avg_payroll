@@ -125,7 +125,7 @@ const HROvertimeRequestsCom = () => {
         return (
             <div className="space-y-5 sm:space-y-6 pb-10 w-full overflow-hidden animate-pulse">
                 {/* Header Shimmer */}
-                <div className="bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
+                <div className="avg-panel bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
                     <div className="space-y-2 w-full md:w-1/3">
                         <div className="h-6 md:h-7 bg-slate-200 rounded-md w-3/4"></div>
                         <div className="h-3 md:h-4 bg-slate-200 rounded-md w-1/2"></div>
@@ -135,7 +135,7 @@ const HROvertimeRequestsCom = () => {
                 {/* Stat Cards Shimmer */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
                     {[1, 2, 3, 4].map((i) => (
-                        <div key={i} className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex flex-col gap-3">
+                        <div key={i} className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex flex-col gap-3">
                             <div className="w-10 h-10 rounded-xl bg-slate-200 shrink-0"></div>
                             <div className="space-y-2">
                                 <div className="h-6 sm:h-7 bg-slate-200 rounded-md w-1/2"></div>
@@ -146,7 +146,7 @@ const HROvertimeRequestsCom = () => {
                 </div>
 
                 {/* Table Area Shimmer */}
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                     <div className="p-5 border-b border-slate-100 flex justify-between items-center gap-4">
                         <div className="h-10 w-full max-w-xs bg-slate-200 rounded-xl"></div>
                         <div className="h-10 w-32 bg-slate-200 rounded-xl"></div>
@@ -185,8 +185,8 @@ const HROvertimeRequestsCom = () => {
 
             {/* ==================== REVIEW / ACTION MODAL ==================== */}
             {viewRecord && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200">
-                    <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto flex flex-col custom-scrollbar">
+                <div className="avg-dialog-overlay fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200">
+                    <div role="dialog" aria-label="Overtime request" className="avg-dialog relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto flex flex-col custom-scrollbar">
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-600 via-blue-500 to-[#0437cc]"></div>
 
                         <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-indigo-50 to-blue-50/40 sticky top-0 z-10 backdrop-blur-sm">
@@ -199,7 +199,7 @@ const HROvertimeRequestsCom = () => {
                                     <p className="text-[10px] font-bold text-indigo-600 truncate">{viewRecord.first_name} {viewRecord.last_name} • {viewRecord.emp_id}</p>
                                 </div>
                             </div>
-                            <button onClick={() => setViewRecord(null)} className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0">
+                            <button onClick={() => setViewRecord(null)} className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0">
                                 <FaTimes className="text-sm" />
                             </button>
                         </div>
@@ -264,7 +264,7 @@ const HROvertimeRequestsCom = () => {
                                         fullWidth 
                                         disabled={isActionLoading}
                                         onClick={() => handleAction(viewRecord.id, 'Rejected')}
-                                        className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 py-3 rounded-xl shadow-sm"
+                                        className="avg-action border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 py-3 rounded-xl shadow-sm"
                                     >
                                         {isActionLoading ? 'Processing...' : 'Reject Request'}
                                     </Button>
@@ -273,7 +273,7 @@ const HROvertimeRequestsCom = () => {
                                         fullWidth 
                                         disabled={isActionLoading}
                                         onClick={() => handleAction(viewRecord.id, 'Approved')}
-                                        className="bg-green-600 hover:bg-green-700 focus:ring-green-600 border-none shadow-lg shadow-green-500/25 py-3 rounded-xl"
+                                        className="avg-action bg-green-600 hover:bg-green-700 focus:ring-green-600 border-none shadow-lg shadow-green-500/25 py-3 rounded-xl"
                                     >
                                         {isActionLoading ? 'Processing...' : 'Approve Overtime'}
                                     </Button>
@@ -285,7 +285,7 @@ const HROvertimeRequestsCom = () => {
             )}
 
             {/* ==================== PAGE HEADER ==================== */}
-            <div className="relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-indigo-600/[0.04] rounded-full blur-3xl pointer-events-none"></div>
 
                 <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -308,7 +308,7 @@ const HROvertimeRequestsCom = () => {
                     { label: 'Approved', value: stats.approved, icon: FaCheckCircle, color: 'text-green-600', bg: 'bg-green-50', border: 'border-l-green-500' },
                     { label: 'Rejected', value: stats.rejected, icon: FaTimesCircle, color: 'text-red-600', bg: 'bg-red-50', border: 'border-l-red-500' }
                 ].map((stat, index) => (
-                    <div key={index} className={`bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex flex-col gap-3 border-l-4 transition-all hover:shadow-md hover:-translate-y-0.5 ${stat.border}`}>
+                    <div key={index} className={`avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex flex-col gap-3 border-l-4 transition-all hover:shadow-md hover:-translate-y-0.5 ${stat.border}`}>
                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${stat.bg}`}>
                             <stat.icon className={`text-base ${stat.color}`} />
                         </div>
@@ -321,7 +321,7 @@ const HROvertimeRequestsCom = () => {
             </div>
 
             {/* ==================== DATA TABLE & TOOLBAR ==================== */}
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+            <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
                 
                 {/* Toolbar */}
                 <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row gap-3 justify-between items-center bg-slate-50/50">
@@ -337,7 +337,7 @@ const HROvertimeRequestsCom = () => {
                     </div>
                     
                     <div className="flex items-center gap-2 w-full md:w-auto">
-                        <div className="flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm flex-1 md:w-auto hover:border-slate-300 transition-colors">
+                        <div className="avg-panel flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm flex-1 md:w-auto hover:border-slate-300 transition-colors">
                             <FaFilter className="text-slate-400 text-[10px] shrink-0" />
                             <select
                                 value={statusFilter}
@@ -354,7 +354,7 @@ const HROvertimeRequestsCom = () => {
                 </div>
 
                 {/* Table */}
-                <div className="overflow-x-auto custom-scrollbar">
+                <div className="avg-table-wrap overflow-x-auto custom-scrollbar">
                     {filteredRequests.length === 0 ? (
                         <div className="p-12 text-center">
                             <div className="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center mx-auto mb-3">
@@ -422,7 +422,7 @@ const HROvertimeRequestsCom = () => {
                                         <td className="px-5 py-4 text-right">
                                             <button 
                                                 onClick={() => setViewRecord(record)} 
-                                                className={`w-auto h-8 px-3 inline-flex items-center gap-2 justify-center transition-all rounded-lg shadow-sm text-[11px] font-bold ${
+                                                className={`avg-action w-auto h-8 px-3 inline-flex items-center gap-2 justify-center transition-all rounded-lg shadow-sm text-[11px] font-bold ${
                                                     record.status === 'Pending' 
                                                     ? 'text-indigo-600 bg-indigo-50 hover:bg-indigo-600 hover:text-white border border-indigo-100' 
                                                     : 'text-slate-500 bg-white hover:bg-slate-50 border border-slate-200 hover:text-[#010a1f]'

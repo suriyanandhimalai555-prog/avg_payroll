@@ -123,7 +123,7 @@ const CoordinatorMyCoordinatorsCom = () => {
 
     if (!isHead) {
         return (
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 sm:p-12 text-center max-w-lg mx-auto mt-10">
+            <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-8 sm:p-12 text-center max-w-lg mx-auto mt-10">
                 <div className="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-100 text-[#f77704] flex items-center justify-center mx-auto mb-4">
                     <FaShieldAlt className="text-xl" />
                 </div>
@@ -131,7 +131,7 @@ const CoordinatorMyCoordinatorsCom = () => {
                 <p className="text-xs sm:text-sm text-slate-500 mt-1.5 mb-6">
                     This section is available only for Coordinator Heads to view their assigned coordinators.
                 </p>
-                <Button variant="primary" onClick={() => navigate('/coordinator')} className="rounded-xl">
+                <Button variant="primary" onClick={() => navigate('/coordinator')} className="avg-action rounded-xl">
                     Back to Dashboard
                 </Button>
             </div>
@@ -177,11 +177,11 @@ const CoordinatorMyCoordinatorsCom = () => {
         <div className="space-y-5 sm:space-y-6 pb-10 relative w-full overflow-hidden">
             {selectedCoord && (
                 <div
-                    className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200"
+                    className="avg-dialog-overlay fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200"
                     onClick={() => setSelectedCoord(null)}
                 >
-                    <div
-                        className="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]"
+                    <div role="dialog" aria-label="Coordinator details"
+                        className="avg-dialog relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0437cc] via-[#1f56d6] to-[#f77704]"></div>
@@ -199,7 +199,7 @@ const CoordinatorMyCoordinatorsCom = () => {
                             <button
                                 type="button"
                                 onClick={() => setSelectedCoord(null)}
-                                className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0"
+                                className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0"
                             >
                                 <FaTimes className="text-sm" />
                             </button>
@@ -299,7 +299,7 @@ const CoordinatorMyCoordinatorsCom = () => {
                 </div>
             )}
 
-            <div className="relative bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header relative bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-[#0437cc]/[0.04] blur-3xl pointer-events-none"></div>
 
                 <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -329,7 +329,7 @@ const CoordinatorMyCoordinatorsCom = () => {
                             icon={FaSyncAlt}
                             onClick={() => fetchMyCoordinators(true)}
                             disabled={isRefreshing}
-                            className="rounded-xl border-slate-200 text-slate-600 hover:text-[#0437cc] hover:border-[#0437cc]/30"
+                            className="avg-action rounded-xl border-slate-200 text-slate-600 hover:text-[#0437cc] hover:border-[#0437cc]/30"
                         >
                             {isRefreshing ? 'Refreshing...' : 'Refresh'}
                         </Button>
@@ -350,7 +350,7 @@ const CoordinatorMyCoordinatorsCom = () => {
                     return (
                         <div
                             key={idx}
-                            className={`bg-white rounded-2xl shadow-sm border border-slate-100 border-l-4 ${card.border} p-4 sm:p-5 flex items-center justify-between gap-3`}
+                            className={`avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 border-l-4 ${card.border} p-4 sm:p-5 flex items-center justify-between gap-3`}
                         >
                             <div className="min-w-0">
                                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">
@@ -368,7 +368,7 @@ const CoordinatorMyCoordinatorsCom = () => {
                 })}
             </div>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/40">
                     <div className="min-w-0">
                         <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">
@@ -426,7 +426,7 @@ const CoordinatorMyCoordinatorsCom = () => {
                         </p>
                     </div>
                 ) : (
-                    <div className="overflow-x-auto custom-scrollbar">
+                    <div className="avg-table-wrap overflow-x-auto custom-scrollbar">
                         <table className="w-full text-left border-collapse min-w-[780px]">
                             <thead>
                                 <tr className="border-b border-slate-100 text-[10px] text-slate-400 uppercase tracking-wider bg-slate-50/70">
@@ -494,7 +494,7 @@ const CoordinatorMyCoordinatorsCom = () => {
                                             <button
                                                 type="button"
                                                 onClick={() => setSelectedCoord(coord)}
-                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#0437cc] bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-colors"
+                                                className="avg-action inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#0437cc] bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-colors"
                                             >
                                                 <FaEye className="text-[11px]" />
                                                 View

@@ -140,7 +140,7 @@ const SuperAdminGeneratePayrollCom = () => {
         <div className="space-y-5 sm:space-y-6 pb-10 relative w-full overflow-hidden">
 
             {/* ==================== STICKY HEADER ==================== */}
-            <div className="relative sticky top-0 z-30 bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-page-header relative sticky top-0 z-30 bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                 <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
@@ -172,14 +172,14 @@ const SuperAdminGeneratePayrollCom = () => {
                             variant="ghost"
                             icon={FaTimes}
                             onClick={() => { setProcessMonth('September 2026'); setDepartment('All'); }}
-                            className="w-full sm:w-auto text-slate-500 hover:bg-slate-100 rounded-xl text-xs sm:text-sm py-2"
+                            className="avg-action w-full sm:w-auto text-slate-500 hover:bg-slate-100 rounded-xl text-xs sm:text-sm py-2"
                         >
                             Reset
                         </Button>
                         <Button
                             variant="primary"
                             icon={FaCalculator}
-                            className="w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl text-xs sm:text-sm py-2"
+                            className="avg-action w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl text-xs sm:text-sm py-2"
                             onClick={handleCalculate}
                             disabled={isProcessing}
                         >
@@ -290,7 +290,7 @@ const SuperAdminGeneratePayrollCom = () => {
             )}
 
             {/* ==================== CONTROL PANEL ==================== */}
-            <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-20 -right-20 w-48 h-48 bg-[#0437cc]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                 <div className="relative p-5 border-b border-slate-100 flex items-center gap-3">
@@ -346,7 +346,7 @@ const SuperAdminGeneratePayrollCom = () => {
             </div>
 
             {/* ==================== STAGES VISUALIZER ==================== */}
-            <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 overflow-hidden">
+            <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 overflow-hidden">
                 <div className="absolute -top-24 -right-24 w-56 h-56 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                 <div className="relative flex items-center gap-3 mb-5">
@@ -414,7 +414,7 @@ const SuperAdminGeneratePayrollCom = () => {
             </div>
 
             {/* ==================== PAYROLL HISTORY ==================== */}
-            <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-24 -right-24 w-56 h-56 bg-[#0437cc]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                 <div className="relative p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -434,7 +434,7 @@ const SuperAdminGeneratePayrollCom = () => {
                     </span>
                 </div>
 
-                <div className="relative overflow-x-auto custom-scrollbar">
+                <div className="avg-table-wrap relative overflow-x-auto custom-scrollbar">
                     {isLoading ? (
                         <div className="p-12 text-center">
                             <div className="w-10 h-10 border-[3px] border-[#0437cc]/20 border-t-[#0437cc] rounded-full animate-spin mx-auto mb-3"></div>
@@ -505,16 +505,16 @@ const SuperAdminGeneratePayrollCom = () => {
                                         <td className="px-5 py-4 text-right">
                                             <div className="flex gap-1.5 justify-end">
                                                 {run.status === 'Draft' || run.status === 'Calculated' ? (
-                                                    <button className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold text-[#f77704] bg-orange-50 hover:bg-orange-100 border border-orange-200 px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap">
+                                                    <button className="avg-action inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold text-[#f77704] bg-orange-50 hover:bg-orange-100 border border-orange-200 px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap">
                                                         Review & Approve
                                                         <FaArrowRight className="text-[9px]" />
                                                     </button>
                                                 ) : run.status === 'Locked' ? (
-                                                    <button className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold text-slate-600 bg-white hover:bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap">
+                                                    <button className="avg-action inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold text-slate-600 bg-white hover:bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap">
                                                         View Payslips
                                                     </button>
                                                 ) : (
-                                                    <button className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold text-white bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-700 hover:to-emerald-600 px-3 py-1.5 rounded-lg shadow-md shadow-green-500/25 transition-all whitespace-nowrap">
+                                                    <button className="avg-action inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold text-white bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-700 hover:to-emerald-600 px-3 py-1.5 rounded-lg shadow-md shadow-green-500/25 transition-all whitespace-nowrap">
                                                         <FaLock className="text-[9px]" />
                                                         Lock Payroll
                                                     </button>

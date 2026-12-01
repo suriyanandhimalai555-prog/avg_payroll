@@ -705,7 +705,7 @@ const EmployeeVirtualIDCom = () => {
     if (loading || !profileData) {
         return (
             <div className="dm-sans-root space-y-5 sm:space-y-6 pb-10 w-full overflow-hidden animate-pulse">
-                <div className="bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
+                <div className="avg-panel bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="space-y-2 w-full md:w-1/3">
                             <div className="h-6 md:h-7 bg-slate-200 rounded-md w-3/4"></div>
@@ -717,7 +717,7 @@ const EmployeeVirtualIDCom = () => {
                         </div>
                     </div>
                 </div>
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 lg:p-8">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 lg:p-8">
                     <div className="flex flex-col lg:flex-row items-start justify-center gap-6 sm:gap-10">
                         <div className="w-full max-w-[330px] aspect-[54/86] bg-slate-200 rounded-2xl"></div>
                         <div className="w-full max-w-[330px] aspect-[54/86] bg-slate-200 rounded-2xl"></div>
@@ -731,14 +731,14 @@ const EmployeeVirtualIDCom = () => {
         <div className="dm-sans-root space-y-5 sm:space-y-6 pb-10 w-full overflow-hidden">
 
             {/* ==================== PAGE HEADER ==================== */}
-            <div className="relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                 <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="min-w-0">
                         <button
                             type="button"
                             onClick={() => navigate(-1)}
-                            className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500 hover:text-[#0437cc] transition-colors mb-2"
+                            className="avg-action inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500 hover:text-[#0437cc] transition-colors mb-2"
                         >
                             <FaArrowLeft className="text-[9px]" />
                             Back
@@ -756,7 +756,7 @@ const EmployeeVirtualIDCom = () => {
             </div>
 
             {/* ==================== CARD VIEWER ==================== */}
-            <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 {/* Toolbar */}
                 <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/60 backdrop-blur-sm">
                     <div className="flex items-center gap-3 min-w-0">
@@ -776,21 +776,21 @@ const EmployeeVirtualIDCom = () => {
                             <button
                                 type="button"
                                 onClick={() => setActiveCardSide('both')}
-                                className={`px-2.5 py-1 rounded-lg transition-all ${activeCardSide === 'both' ? 'bg-white text-[#0437cc] shadow-sm' : 'text-slate-600 hover:text-[#010a1f]'}`}
+                                className={`avg-action px-2.5 py-1 rounded-lg transition-all ${activeCardSide === 'both' ? 'bg-white text-[#0437cc] shadow-sm' : 'text-slate-600 hover:text-[#010a1f]'}`}
                             >
                                 Both
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setActiveCardSide('front')}
-                                className={`px-2.5 py-1 rounded-lg transition-all ${activeCardSide === 'front' ? 'bg-white text-[#0437cc] shadow-sm' : 'text-slate-600 hover:text-[#010a1f]'}`}
+                                className={`avg-action px-2.5 py-1 rounded-lg transition-all ${activeCardSide === 'front' ? 'bg-white text-[#0437cc] shadow-sm' : 'text-slate-600 hover:text-[#010a1f]'}`}
                             >
                                 Front
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setActiveCardSide('back')}
-                                className={`px-2.5 py-1 rounded-lg transition-all ${activeCardSide === 'back' ? 'bg-white text-[#0437cc] shadow-sm' : 'text-slate-600 hover:text-[#010a1f]'}`}
+                                className={`avg-action px-2.5 py-1 rounded-lg transition-all ${activeCardSide === 'back' ? 'bg-white text-[#0437cc] shadow-sm' : 'text-slate-600 hover:text-[#010a1f]'}`}
                             >
                                 Back
                             </button>
@@ -800,7 +800,7 @@ const EmployeeVirtualIDCom = () => {
                             type="button"
                             onClick={handleDownloadPDF}
                             disabled={isDownloadingPdf}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 text-[#0437cc] hover:bg-[#0437cc] hover:text-white text-xs font-bold transition-colors border border-blue-100 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-blue-50 disabled:hover:text-[#0437cc]"
+                            className="avg-action inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 text-[#0437cc] hover:bg-[#0437cc] hover:text-white text-xs font-bold transition-colors border border-blue-100 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-blue-50 disabled:hover:text-[#0437cc]"
                             title="Download as PDF"
                         >
                             {isDownloadingPdf ? (
@@ -829,7 +829,7 @@ const EmployeeVirtualIDCom = () => {
                                     Front Side
                                 </span>
 
-                                <div className="relative w-full aspect-[54/86] bg-white rounded-2xl overflow-hidden shadow-[0_20px_60px_rgba(1,10,31,0.18)] border border-slate-200/80 select-none">
+                                <div className="avg-panel relative w-full aspect-[54/86] bg-white rounded-2xl overflow-hidden shadow-[0_20px_60px_rgba(1,10,31,0.18)] border border-slate-200/80 select-none">
                                     <svg className="absolute top-0 right-0 w-32 h-32 pointer-events-none" viewBox="0 0 200 200">
                                         <path d="M95,0 L200,0 L200,115 C165,65 135,28 95,0 Z" fill="#0d47a1" />
                                         <path d="M55,0 L125,0 C165,40 185,82 200,145 L200,175 C168,98 122,42 55,0 Z" fill="#eab308" />
@@ -901,7 +901,7 @@ const EmployeeVirtualIDCom = () => {
                                     Back Side
                                 </span>
 
-                                <div className="relative w-full aspect-[54/86] bg-white rounded-2xl overflow-hidden shadow-[0_20px_60px_rgba(1,10,31,0.18)] border border-slate-200/80 flex flex-col justify-between select-none p-5">
+                                <div className="avg-panel relative w-full aspect-[54/86] bg-white rounded-2xl overflow-hidden shadow-[0_20px_60px_rgba(1,10,31,0.18)] border border-slate-200/80 flex flex-col justify-between select-none p-5">
                                     <svg className="absolute top-0 right-0 w-32 h-32 pointer-events-none" viewBox="0 0 200 200">
                                         <path d="M105,0 L200,0 L200,105 C168,60 140,25 105,0 Z" fill="#0d47a1" />
                                         <path d="M60,0 L130,0 C168,38 188,80 200,140 L200,170 C170,95 125,40 60,0 Z" fill="#eab308" />
@@ -990,7 +990,7 @@ const EmployeeVirtualIDCom = () => {
                             variant="outline"
                             icon={FaSyncAlt}
                             onClick={() => setActiveCardSide(prev => prev === 'front' ? 'back' : prev === 'back' ? 'both' : 'front')}
-                            className="w-full sm:w-auto border-slate-200 text-slate-600 hover:bg-slate-50 text-xs py-2 rounded-xl"
+                            className="avg-action w-full sm:w-auto border-slate-200 text-slate-600 hover:bg-slate-50 text-xs py-2 rounded-xl"
                         >
                             Switch View
                         </Button>
@@ -998,7 +998,7 @@ const EmployeeVirtualIDCom = () => {
                             variant="outline"
                             icon={FaArrowLeft}
                             onClick={() => navigate(-1)}
-                            className="w-full sm:w-auto border-[#0437cc] text-[#0437cc] hover:bg-[#0437cc] hover:text-white text-xs py-2 rounded-xl"
+                            className="avg-action w-full sm:w-auto border-[#0437cc] text-[#0437cc] hover:bg-[#0437cc] hover:text-white text-xs py-2 rounded-xl"
                         >
                             Back to Profile
                         </Button>

@@ -82,7 +82,7 @@ const EmployeeDocumentsCom = () => {
         <div className="space-y-5 sm:space-y-6 pb-10 w-full overflow-hidden">
 
             {/* ==================== PAGE HEADER ==================== */}
-            <div className="relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                 <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
@@ -116,7 +116,7 @@ const EmployeeDocumentsCom = () => {
 
             {/* ==================== EMPTY STATE ==================== */}
             {filteredCategories.length === 0 ? (
-                <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 p-10 sm:p-14 text-center flex flex-col items-center justify-center overflow-hidden">
+                <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 p-10 sm:p-14 text-center flex flex-col items-center justify-center overflow-hidden">
                     <div className="absolute -top-20 -right-20 w-56 h-56 bg-[#0437cc]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
                     <div className="absolute -bottom-20 -left-20 w-56 h-56 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
@@ -129,7 +129,7 @@ const EmployeeDocumentsCom = () => {
                     </p>
                     <button
                         onClick={() => setSearchQuery('')}
-                        className="relative mt-5 text-[#0437cc] bg-blue-50 hover:bg-blue-100 border border-blue-100 font-bold text-xs sm:text-[13px] px-4 py-2 rounded-xl transition-colors"
+                        className="avg-action relative mt-5 text-[#0437cc] bg-blue-50 hover:bg-blue-100 border border-blue-100 font-bold text-xs sm:text-[13px] px-4 py-2 rounded-xl transition-colors"
                     >
                         Clear Search
                     </button>
@@ -139,7 +139,7 @@ const EmployeeDocumentsCom = () => {
                 /* ==================== CATEGORIES LIST ==================== */
                 <div className="space-y-5 sm:space-y-6">
                     {filteredCategories.map((category, catIndex) => (
-                        <div key={catIndex} className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                        <div key={catIndex} className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
                             <div className={`absolute -top-24 -right-24 w-56 h-56 rounded-full blur-3xl opacity-[0.06] bg-gradient-to-br ${category.gradient} pointer-events-none`}></div>
 
                             {/* ---------- Category Header ---------- */}
@@ -188,11 +188,11 @@ const EmployeeDocumentsCom = () => {
 
                                         {/* Actions */}
                                         <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-                                            <button className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-[11px] sm:text-xs font-bold text-slate-600 bg-white border border-slate-200 rounded-xl hover:text-[#0437cc] hover:border-[#0437cc]/30 hover:shadow-sm transition-all">
+                                            <button className="avg-action flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-[11px] sm:text-xs font-bold text-slate-600 bg-white border border-slate-200 rounded-xl hover:text-[#0437cc] hover:border-[#0437cc]/30 hover:shadow-sm transition-all">
                                                 <FaEye className="text-[12px]" />
                                                 <span>View</span>
                                             </button>
-                                            <button className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-[11px] sm:text-xs font-bold text-white bg-gradient-to-r from-[#0437cc] to-[#1f56d6] rounded-xl shadow-md shadow-[#0437cc]/20 hover:shadow-lg hover:shadow-[#0437cc]/30 active:scale-95 transition-all">
+                                            <button className="avg-action flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-[11px] sm:text-xs font-bold text-white bg-gradient-to-r from-[#0437cc] to-[#1f56d6] rounded-xl shadow-md shadow-[#0437cc]/20 hover:shadow-lg hover:shadow-[#0437cc]/30 active:scale-95 transition-all">
                                                 <FaDownload className="text-[12px]" />
                                                 <span>Download</span>
                                             </button>

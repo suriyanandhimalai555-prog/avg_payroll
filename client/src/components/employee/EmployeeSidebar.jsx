@@ -22,11 +22,13 @@ const SidebarItem = memo(function SidebarItem({
         <li className="relative group" onMouseEnter={handleMouseEnter} onMouseLeave={onMouseLeave}>
             <NavLink
                 to={item.path}
+                aria-label={item.title}
+                title={isCollapsed ? item.title : undefined}
                 end={item.path === '/employee'}
                 onClick={onNavClick}
                 className={({ isActive }) =>
                     `relative w-full flex items-center rounded-xl transition-colors duration-150 overflow-hidden ${
-                        isCollapsed ? 'lg:justify-center p-2.5 h-[42px]' : 'px-3 py-2.5'
+                        isCollapsed ? 'lg:justify-center p-2 h-9' : 'px-2.5 py-2'
                     } ${
                         isActive
                             ? 'bg-gradient-to-r from-[#0437cc] to-[#1f56d6] text-white shadow-lg shadow-[#0437cc]/25'
@@ -82,7 +84,7 @@ const FlyoutPanel = memo(
                 onMouseEnter={onKeepOpen}
                 onMouseLeave={onClose}
             >
-                <div className="min-w-[170px] max-w-[230px] bg-white border border-slate-200/90 rounded-xl shadow-2xl shadow-slate-300/50 overflow-hidden">
+                <div className="avg-panel min-w-[170px] max-w-[230px] bg-white border border-slate-200/90 rounded-xl shadow-2xl shadow-slate-300/50 overflow-hidden">
                     <div className="px-3.5 py-2">
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.12em]">
                             Navigate to
@@ -195,7 +197,7 @@ const EmployeeSidebar = ({ isDesktopCollapsed }) => {
 
             <aside
                 className={`hidden lg:flex relative z-40 bg-white border-r border-slate-200/80 flex-col transition-[width] duration-300 ease-in-out shrink-0 ${
-                    isDesktopCollapsed ? 'w-[76px]' : 'w-72'
+                    isDesktopCollapsed ? 'w-[66px]' : 'w-[228px]'
                 }`}
             >
                 <div
@@ -295,7 +297,7 @@ const EmployeeSidebar = ({ isDesktopCollapsed }) => {
                         type="button"
                         onClick={handleLogout}
                         title={isDesktopCollapsed ? 'Logout' : ''}
-                        className={`group flex items-center justify-center gap-2 rounded-xl bg-white border border-slate-200 text-red-600 hover:bg-red-50 hover:border-red-200 active:scale-[0.98] transition-colors duration-200 shadow-sm hover:shadow-md ${
+                        className={`avg-action group flex items-center justify-center gap-2 rounded-xl bg-white border border-slate-200 text-red-600 hover:bg-red-50 hover:border-red-200 active:scale-[0.98] transition-colors duration-200 shadow-sm hover:shadow-md ${
                             isDesktopCollapsed
                                 ? 'w-10 h-10 shrink-0 p-0'
                                 : 'w-full py-2.5 px-4'
@@ -361,7 +363,7 @@ const EmployeeSidebar = ({ isDesktopCollapsed }) => {
                     <button
                         type="button"
                         onClick={() => setIsMoreOpen((prev) => !prev)}
-                        className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-all active:scale-95 ${
+                        className={`avg-action flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-all active:scale-95 ${
                             isMoreOpen || isMoreTabActive ? 'text-[#0437cc]' : 'text-slate-400 hover:text-slate-600'
                         }`}
                     >
@@ -410,7 +412,7 @@ const EmployeeSidebar = ({ isDesktopCollapsed }) => {
                             <button
                                 type="button"
                                 onClick={() => setIsMoreOpen(false)}
-                                className="w-8 h-8 rounded-xl bg-slate-100 text-slate-500 hover:text-red-500 hover:bg-red-50 flex items-center justify-center transition-colors"
+                                className="avg-action w-8 h-8 rounded-xl bg-slate-100 text-slate-500 hover:text-red-500 hover:bg-red-50 flex items-center justify-center transition-colors"
                             >
                                 <FaTimes className="text-sm" />
                             </button>
@@ -471,7 +473,7 @@ const EmployeeSidebar = ({ isDesktopCollapsed }) => {
                         <button
                             type="button"
                             onClick={handleLogout}
-                            className="w-full py-3 rounded-2xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 font-bold text-xs flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+                            className="avg-action w-full py-3 rounded-2xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 font-bold text-xs flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
                         >
                             <FaSignOutAlt className="text-sm" />
                             Logout Account

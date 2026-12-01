@@ -13,6 +13,7 @@ const Input = ({
     icon: Icon,
     className = '',
     disabled = false,
+    accessiblePasswordToggle = false,
 }) => {
     const [showPassword, setShowPassword] = useState(false);
     const isPassword = type === 'password';
@@ -69,7 +70,8 @@ const Input = ({
                 {isPassword && (
                     <button
                         type="button"
-                        tabIndex={-1}
+                        tabIndex={accessiblePasswordToggle ? undefined : -1}
+                        aria-label={accessiblePasswordToggle ? (showPassword ? 'Hide password' : 'Show password') : undefined}
                         onClick={() => setShowPassword(!showPassword)}
                         className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center text-slate-400 hover:text-[#0437cc] hover:bg-blue-50 rounded-lg transition-all"
                     >

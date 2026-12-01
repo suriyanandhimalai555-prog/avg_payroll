@@ -202,8 +202,8 @@ const SuperAdminLeavePoliciesCom = () => {
 
             {/* ==================== VIEW MODAL ==================== */}
             {isViewModalOpen && viewPolicy && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md overflow-y-auto">
-                    <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col my-auto max-h-[90vh]">
+                <div className="avg-dialog-overlay fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md overflow-y-auto">
+                    <div role="dialog" aria-labelledby="superadminleavepoliciescom-dialog-1" className="avg-dialog relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col my-auto max-h-[90vh]">
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0437cc] via-[#1f56d6] to-[#f77704]"></div>
 
                         <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50/40 shrink-0 sticky top-0 z-10 backdrop-blur-sm">
@@ -212,11 +212,11 @@ const SuperAdminLeavePoliciesCom = () => {
                                     <FaCalendarCheck className="text-[#0437cc] text-sm" />
                                 </span>
                                 <div className="min-w-0">
-                                    <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Policy Details</h2>
+                                    <h2 id="superadminleavepoliciescom-dialog-1" className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Policy Details</h2>
                                     <p className="text-[10px] text-slate-500 font-medium truncate">Configuration Rules</p>
                                 </div>
                             </div>
-                            <button onClick={() => setIsViewModalOpen(false)} className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0">
+                            <button aria-label="Close" onClick={() => setIsViewModalOpen(false)} className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0">
                                 <FaTimes className="text-sm" />
                             </button>
                         </div>
@@ -270,7 +270,7 @@ const SuperAdminLeavePoliciesCom = () => {
             )}
 
             {/* Sticky Header */}
-            <div className="sticky top-0 z-30 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/90 backdrop-blur-md p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100">
+            <div className="avg-page-header sticky top-0 z-30 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/90 backdrop-blur-md p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100">
                 <div className="flex items-center gap-3 min-w-0">
                     <span className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-white shadow-lg shrink-0 transition-all duration-300 ${isEditing ? 'bg-gradient-to-br from-[#f77704] to-orange-500 shadow-[#f77704]/25' : 'bg-gradient-to-br from-[#0437cc] to-[#1f56d6] shadow-[#0437cc]/25'}`}>
                         <FaCalendarCheck className="text-lg sm:text-xl" />
@@ -289,11 +289,11 @@ const SuperAdminLeavePoliciesCom = () => {
                 </div>
                 <div className="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto shrink-0">
                     {isEditing ? (
-                        <Button variant="ghost" icon={FaTimes} onClick={handleCancelEdit} className="w-full sm:w-auto text-slate-500 hover:bg-slate-100 rounded-xl text-xs sm:text-sm py-2">Cancel</Button>
+                        <Button variant="ghost" icon={FaTimes} onClick={handleCancelEdit} className="avg-action w-full sm:w-auto text-slate-500 hover:bg-slate-100 rounded-xl text-xs sm:text-sm py-2">Cancel</Button>
                     ) : (
-                        <Button variant="ghost" icon={FaTimes} onClick={() => {setFormData(INITIAL_FORM_STATE); setErrors({}); setApiError('');}} disabled={isLoading} className="w-full sm:w-auto text-slate-500 hover:bg-slate-100 rounded-xl text-xs sm:text-sm py-2">Clear Form</Button>
+                        <Button variant="ghost" icon={FaTimes} onClick={() => {setFormData(INITIAL_FORM_STATE); setErrors({}); setApiError('');}} disabled={isLoading} className="avg-action w-full sm:w-auto text-slate-500 hover:bg-slate-100 rounded-xl text-xs sm:text-sm py-2">Clear Form</Button>
                     )}
-                    <Button variant="primary" icon={FaSave} className={`w-full sm:w-auto shadow-lg rounded-xl text-xs sm:text-sm py-2 ${isEditing ? 'bg-[#f77704] hover:bg-[#d66603] shadow-[#f77704]/25' : 'shadow-[#0437cc]/25'}`} onClick={handleSubmit} disabled={isSubmitting || isLoading}>
+                    <Button variant="primary" icon={FaSave} className={`avg-action w-full sm:w-auto shadow-lg rounded-xl text-xs sm:text-sm py-2 ${isEditing ? 'bg-[#f77704] hover:bg-[#d66603] shadow-[#f77704]/25' : 'shadow-[#0437cc]/25'}`} onClick={handleSubmit} disabled={isSubmitting || isLoading}>
                         {isSubmitting ? 'Saving...' : (isEditing ? 'Update Policy' : 'Create Policy')}
                     </Button>
                 </div>
@@ -328,7 +328,7 @@ const SuperAdminLeavePoliciesCom = () => {
             <form className="space-y-5 sm:space-y-6" onSubmit={handleSubmit}>
 
                 {/* 0. Target Scope Selection */}
-                <div className={`relative bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
+                <div className={`avg-panel relative bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
                     <div className="p-5 border-b border-slate-100 flex items-center gap-3">
                         <span className={`w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0 shadow-md ${isEditing ? 'bg-gradient-to-br from-[#f77704] to-orange-500 shadow-[#f77704]/20' : 'bg-gradient-to-br from-emerald-500 to-teal-500 shadow-teal-500/20'}`}>
                             <FaBuilding className="text-sm" />
@@ -362,7 +362,7 @@ const SuperAdminLeavePoliciesCom = () => {
                 </div>
 
                 {/* 1. Annual Leave Quotas */}
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                     <div className="p-5 border-b border-slate-100 flex items-center gap-3">
                         <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0437cc] to-[#1f56d6] flex items-center justify-center text-white shrink-0 shadow-md shadow-[#0437cc]/20">
                             <FaUmbrellaBeach className="text-sm" />
@@ -379,7 +379,7 @@ const SuperAdminLeavePoliciesCom = () => {
                 </div>
 
                 {/* 2. Limits & Carry Forward */}
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                     <div className="p-5 border-b border-slate-100 flex items-center gap-3">
                         <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#f77704] to-orange-500 flex items-center justify-center text-white shrink-0 shadow-md shadow-[#f77704]/20">
                             <FaShareSquare className="text-sm" />
@@ -400,7 +400,7 @@ const SuperAdminLeavePoliciesCom = () => {
                 </div>
 
                 {/* 3. Approval Workflow */}
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                     <div className="p-5 border-b border-slate-100 flex items-center gap-3">
                         <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center text-white shrink-0 shadow-md shadow-purple-500/20">
                             <FaUserShield className="text-sm" />
@@ -436,7 +436,7 @@ const SuperAdminLeavePoliciesCom = () => {
             </form>
 
             {/* ==================== POLICIES LIST ==================== */}
-            <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mt-8">
+            <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mt-8">
                 <div className="relative p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-3 min-w-0">
                         <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0437cc] to-[#1f56d6] flex items-center justify-center text-white shrink-0 shadow-md shadow-[#0437cc]/20">
@@ -451,7 +451,7 @@ const SuperAdminLeavePoliciesCom = () => {
                     </div>
                 </div>
 
-                <div className="relative overflow-x-auto custom-scrollbar">
+                <div className="avg-table-wrap relative overflow-x-auto custom-scrollbar">
                     {isLoading ? (
                         <div className="p-12 text-center">
                             <div className="w-10 h-10 border-[3px] border-[#0437cc]/20 border-t-[#0437cc] rounded-full animate-spin mx-auto mb-3"></div>
@@ -499,13 +499,13 @@ const SuperAdminLeavePoliciesCom = () => {
                                         </td>
                                         <td className="px-5 py-4 text-right">
                                             <div className="flex gap-1 justify-end">
-                                                <button onClick={() => handleView(pol)} className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50" title="View Policy">
+                                                <button onClick={() => handleView(pol)} className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50" title="View Policy">
                                                     <FaEye className="text-xs" />
                                                 </button>
-                                                <button onClick={() => handleEdit(pol)} className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#f77704] transition-colors rounded-lg hover:bg-orange-50" title="Edit Policy">
+                                                <button onClick={() => handleEdit(pol)} className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#f77704] transition-colors rounded-lg hover:bg-orange-50" title="Edit Policy">
                                                     <FaEdit className="text-xs" />
                                                 </button>
-                                                <button onClick={() => handleDelete(pol.id)} className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50" title="Delete Policy">
+                                                <button onClick={() => handleDelete(pol.id)} className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50" title="Delete Policy">
                                                     <FaTrash className="text-xs" />
                                                 </button>
                                             </div>

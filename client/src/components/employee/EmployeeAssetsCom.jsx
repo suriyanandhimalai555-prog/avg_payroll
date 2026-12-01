@@ -256,7 +256,7 @@ const EmployeeAssetsCom = () => {
     if (isLoading) {
         return (
             <div className="space-y-5 sm:space-y-6 pb-10 w-full overflow-hidden animate-pulse">
-                <div className="bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
+                <div className="avg-panel bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="space-y-2 w-full md:w-1/3">
                             <div className="h-6 md:h-7 bg-slate-200 rounded-md w-3/4"></div>
@@ -266,7 +266,7 @@ const EmployeeAssetsCom = () => {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                     <div className="p-5 border-b border-slate-100 flex justify-between items-center">
                         <div className="flex items-center gap-2.5 w-1/2 md:w-1/3">
                             <div className="w-8 h-8 rounded-lg bg-slate-200 shrink-0"></div>
@@ -298,8 +298,8 @@ const EmployeeAssetsCom = () => {
 
             {/* ==================== VIEW MODAL ==================== */}
             {isViewModalOpen && viewAsset && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
-                    <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto flex flex-col custom-scrollbar">
+                <div className="avg-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
+                    <div role="dialog" aria-label="Asset details" className="avg-dialog relative bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto flex flex-col custom-scrollbar">
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0437cc] via-[#1f56d6] to-[#f77704]"></div>
 
                         <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50/40 sticky top-0 z-10 backdrop-blur-sm">
@@ -312,7 +312,7 @@ const EmployeeAssetsCom = () => {
                                     <p className="text-[10px] text-slate-500 font-medium">Complete record</p>
                                 </div>
                             </div>
-                            <button onClick={() => setIsViewModalOpen(false)} className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                            <button onClick={() => setIsViewModalOpen(false)} className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
                                 <FaTimes className="text-sm" />
                             </button>
                         </div>
@@ -377,7 +377,7 @@ const EmployeeAssetsCom = () => {
             )}
 
             {/* ==================== PAGE HEADER ==================== */}
-            <div className="relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                 <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
@@ -397,7 +397,7 @@ const EmployeeAssetsCom = () => {
                             variant="primary"
                             icon={FaPlusCircle}
                             onClick={() => setIsFormOpen(true)}
-                            className="w-full md:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl shrink-0"
+                            className="avg-action w-full md:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl shrink-0"
                         >
                             Declare New Asset
                         </Button>
@@ -440,7 +440,7 @@ const EmployeeAssetsCom = () => {
                                 <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5">Fill in the details below</p>
                             </div>
                         </div>
-                        <button type="button" onClick={handleCancel} className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors rounded-lg">
+                        <button type="button" onClick={handleCancel} className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors rounded-lg">
                             <FaTimes className="text-sm" />
                         </button>
                     </div>
@@ -461,13 +461,13 @@ const EmployeeAssetsCom = () => {
 
                             <div className="flex flex-wrap gap-3 pt-2">
                                 {formData.assetPhotos.map((photo, idx) => (
-                                    <div key={idx} className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-white relative group shrink-0">
+                                    <div key={idx} className="avg-panel w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-white relative group shrink-0">
                                         <img src={photo} alt={`Asset ${idx + 1}`} className="w-full h-full object-cover" />
                                         <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                                             <button
                                                 type="button"
                                                 onClick={() => removePhoto(idx)}
-                                                className="w-9 h-9 flex items-center justify-center text-white bg-red-500/90 hover:bg-red-500 rounded-xl backdrop-blur-sm transition-colors shadow-lg"
+                                                className="avg-action w-9 h-9 flex items-center justify-center text-white bg-red-500/90 hover:bg-red-500 rounded-xl backdrop-blur-sm transition-colors shadow-lg"
                                             >
                                                 <FaTrash className="text-xs" />
                                             </button>
@@ -572,7 +572,7 @@ const EmployeeAssetsCom = () => {
                     </div>
 
                     <div className="px-5 py-4 border-t border-slate-100 bg-gradient-to-r from-slate-50 to-slate-50/40 flex flex-col sm:flex-row justify-end gap-3">
-                        <Button type="button" variant="ghost" onClick={handleCancel} disabled={isSubmitting} className="w-full sm:w-auto rounded-xl order-2 sm:order-1">
+                        <Button type="button" variant="ghost" onClick={handleCancel} disabled={isSubmitting} className="avg-action w-full sm:w-auto rounded-xl order-2 sm:order-1">
                             Cancel
                         </Button>
                         <Button
@@ -580,7 +580,7 @@ const EmployeeAssetsCom = () => {
                             variant="primary"
                             icon={FaSave}
                             disabled={isSubmitting}
-                            className="w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl order-1 sm:order-2"
+                            className="avg-action w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl order-1 sm:order-2"
                         >
                             {isSubmitting ? 'Saving...' : editId ? 'Update Asset' : 'Save Asset'}
                         </Button>
@@ -589,7 +589,7 @@ const EmployeeAssetsCom = () => {
             )}
 
             {/* ==================== ASSET LIST ==================== */}
-            <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="relative p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                         <span className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
@@ -616,7 +616,7 @@ const EmployeeAssetsCom = () => {
                             <p className="text-xs text-slate-400 mt-1 max-w-xs">Click "Declare New Asset" if you possess company hardware.</p>
                         </div>
                     ) : (
-                        <div className="overflow-x-auto custom-scrollbar w-full">
+                        <div className="avg-table-wrap overflow-x-auto custom-scrollbar w-full">
                             <table className="w-full text-left border-collapse min-w-[700px]">
                                 <thead>
                                     <tr className="border-b border-slate-100 text-[10px] sm:text-[11px] text-slate-400 uppercase tracking-wider bg-slate-50/70">
@@ -639,7 +639,7 @@ const EmployeeAssetsCom = () => {
                                             <td className="px-4 sm:px-6 py-3.5 sm:py-4">
                                                 <div className="flex items-center gap-3 min-w-0">
                                                     {asset.assetPhotos && asset.assetPhotos.length > 0 ? (
-                                                        <div className="relative w-11 h-11 rounded-xl overflow-hidden border border-slate-200 shrink-0 bg-white shadow-sm">
+                                                        <div className="avg-panel relative w-11 h-11 rounded-xl overflow-hidden border border-slate-200 shrink-0 bg-white shadow-sm">
                                                             <img src={asset.assetPhotos[0]} alt="Asset" className="w-full h-full object-cover" />
                                                             {asset.assetPhotos.length > 1 && (
                                                                 <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white text-[10px] font-bold backdrop-blur-sm">
@@ -684,21 +684,21 @@ const EmployeeAssetsCom = () => {
                                                 <div className="flex gap-1 justify-end">
                                                     <button
                                                         onClick={() => handleView(asset)}
-                                                        className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50"
+                                                        className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50"
                                                         title="View Asset"
                                                     >
                                                         <FaEye className="text-xs" />
                                                     </button>
                                                     <button
                                                         onClick={() => handleEdit(asset)}
-                                                        className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-green-600 transition-colors rounded-lg hover:bg-green-50"
+                                                        className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-green-600 transition-colors rounded-lg hover:bg-green-50"
                                                         title="Edit Asset"
                                                     >
                                                         <FaEdit className="text-xs" />
                                                     </button>
                                                     <button
                                                         onClick={() => handleDelete(asset.id)}
-                                                        className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50"
+                                                        className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50"
                                                         title="Remove Asset"
                                                     >
                                                         <FaTrash className="text-xs" />

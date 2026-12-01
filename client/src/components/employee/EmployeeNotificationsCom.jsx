@@ -76,7 +76,7 @@ const EmployeeNotificationsCom = () => {
         <div className="space-y-5 sm:space-y-6 pb-10 w-full overflow-hidden">
 
             {/* ==================== PAGE HEADER ==================== */}
-            <div className="relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                 <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
@@ -108,7 +108,7 @@ const EmployeeNotificationsCom = () => {
                             icon={FaCheckDouble}
                             onClick={markAllAsRead}
                             disabled={unreadCount === 0}
-                            className="w-full sm:w-auto border-[#0437cc] text-[#0437cc] hover:bg-[#0437cc] hover:text-white shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[#0437cc] py-2.5 text-xs sm:text-[13px] rounded-xl transition-all"
+                            className="avg-action w-full sm:w-auto border-[#0437cc] text-[#0437cc] hover:bg-[#0437cc] hover:text-white shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[#0437cc] py-2.5 text-xs sm:text-[13px] rounded-xl transition-all"
                         >
                             Mark all as read
                         </Button>
@@ -117,7 +117,7 @@ const EmployeeNotificationsCom = () => {
             </div>
 
             {/* ==================== NOTIFICATIONS LIST ==================== */}
-            <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+            <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
 
                 {/* ---------- List Header ---------- */}
                 <div className="relative p-5 border-b border-slate-100 flex items-center justify-between gap-3">
@@ -216,7 +216,7 @@ const EmployeeNotificationsCom = () => {
                 {/* ---------- Footer ---------- */}
                 {notifications.length > 0 && (
                     <div className="p-4 border-t border-slate-100 bg-slate-50/50 text-center">
-                        <button className="inline-flex items-center gap-2 text-[11px] sm:text-xs md:text-[13px] font-bold text-[#0437cc] hover:text-[#0437cc]/80 transition-colors group">
+                        <button className="avg-action inline-flex items-center gap-2 text-[11px] sm:text-xs md:text-[13px] font-bold text-[#0437cc] hover:text-[#0437cc]/80 transition-colors group">
                             View Older Notifications
                             <span className="w-5 h-5 rounded-full bg-blue-100 flex items-center justify-center text-[#0437cc] group-hover:bg-[#0437cc] group-hover:text-white transition-colors text-[10px]">
                                 →

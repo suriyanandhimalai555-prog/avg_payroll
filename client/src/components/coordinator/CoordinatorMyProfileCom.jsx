@@ -295,11 +295,11 @@ const CoordinatorMyProfileCom = () => {
     if (loading || !profileData) {
         return (
             <div className="dm-sans-root space-y-5 sm:space-y-6 pb-10 w-full overflow-hidden animate-pulse">
-                <div className="bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 h-28"></div>
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 h-36"></div>
+                <div className="avg-panel bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 h-28"></div>
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-6 h-36"></div>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 h-72"></div>
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 h-72"></div>
+                    <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 h-72"></div>
+                    <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 h-72"></div>
                 </div>
             </div>
         );
@@ -342,7 +342,7 @@ const CoordinatorMyProfileCom = () => {
     );
 
     const InfoTile = ({ label, value, icon, editing, input }) => (
-        <div className={`bg-slate-50/70 border border-slate-100 p-3 rounded-xl min-w-0 transition-colors ${editing ? 'ring-1 ring-[#0437cc]/20 bg-white' : ''}`}>
+        <div className={`avg-panel bg-slate-50/70 border border-slate-100 p-3 rounded-xl min-w-0 transition-colors ${editing ? 'ring-1 ring-[#0437cc]/20 bg-white' : ''}`}>
             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 truncate">{label}</p>
             {editing && input ? input : (
                 <p className="text-[13px] sm:text-sm font-bold text-[#010a1f] flex items-center gap-1.5 min-w-0">
@@ -355,7 +355,7 @@ const CoordinatorMyProfileCom = () => {
 
     return (
         <div className="dm-sans-root space-y-5 sm:space-y-6 pb-10 relative w-full overflow-hidden">
-            <div className="relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                 <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="min-w-0">
@@ -373,7 +373,7 @@ const CoordinatorMyProfileCom = () => {
                 </div>
             </div>
 
-            <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute top-0 right-0 w-80 h-40 bg-gradient-to-br from-[#0437cc]/[0.05] via-[#0437cc]/[0.02] to-transparent pointer-events-none"></div>
                 <div className="absolute bottom-0 left-0 w-64 h-32 bg-gradient-to-tr from-[#f77704]/[0.03] to-transparent pointer-events-none"></div>
 
@@ -386,7 +386,7 @@ const CoordinatorMyProfileCom = () => {
                                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                             />
                         </div>
-                        <button className="absolute -bottom-1 -right-1 w-9 h-9 bg-gradient-to-br from-[#0437cc] to-[#1f56d6] text-white rounded-xl flex items-center justify-center border-4 border-white shadow-lg pointer-events-none">
+                        <button className="avg-action absolute -bottom-1 -right-1 w-9 h-9 bg-gradient-to-br from-[#0437cc] to-[#1f56d6] text-white rounded-xl flex items-center justify-center border-4 border-white shadow-lg pointer-events-none">
                             <FaUserEdit className="text-[11px]" />
                         </button>
                         <input type="file" accept="image/*" ref={fileInputRef} onChange={handlePhotoFileChange} className="hidden" />
@@ -437,7 +437,7 @@ const CoordinatorMyProfileCom = () => {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 flex flex-col h-full transition-shadow hover:shadow-md">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 flex flex-col h-full transition-shadow hover:shadow-md">
                     <SectionHeader
                         icon={FaUserEdit}
                         iconBg="bg-blue-50"
@@ -445,13 +445,13 @@ const CoordinatorMyProfileCom = () => {
                         title="Personal Information"
                         action={
                             !isEditing.personal ? (
-                                <button onClick={() => toggleEdit('personal')} className="text-[11px] sm:text-xs font-bold text-[#0437cc] hover:underline">
+                                <button onClick={() => toggleEdit('personal')} className="avg-action text-[11px] sm:text-xs font-bold text-[#0437cc] hover:underline">
                                     Edit Info
                                 </button>
                             ) : (
                                 <div className="flex gap-3">
-                                    <button onClick={() => handleCancel('personal')} className="text-[11px] sm:text-xs font-bold text-slate-500 hover:underline">Cancel</button>
-                                    <button onClick={() => handleSave('personal')} className="text-[11px] sm:text-xs font-bold text-green-600 hover:underline">Save</button>
+                                    <button onClick={() => handleCancel('personal')} className="avg-action text-[11px] sm:text-xs font-bold text-slate-500 hover:underline">Cancel</button>
+                                    <button onClick={() => handleSave('personal')} className="avg-action text-[11px] sm:text-xs font-bold text-green-600 hover:underline">Save</button>
                                 </div>
                             )
                         }
@@ -511,7 +511,7 @@ const CoordinatorMyProfileCom = () => {
                             </p>
                         </div>
 
-                        <div className={`sm:col-span-2 bg-slate-50/70 border border-slate-100 p-3 rounded-xl min-w-0 ${isEditing.personal ? 'ring-1 ring-[#0437cc]/20 bg-white' : ''}`}>
+                        <div className={`avg-panel sm:col-span-2 bg-slate-50/70 border border-slate-100 p-3 rounded-xl min-w-0 ${isEditing.personal ? 'ring-1 ring-[#0437cc]/20 bg-white' : ''}`}>
                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Address</p>
                             {isEditing.personal ? (
                                 <textarea name="address" rows="2" value={editForm.personal.address} onChange={(e) => handleInputChange('personal', e)} className={inputStyles}></textarea>
@@ -525,7 +525,7 @@ const CoordinatorMyProfileCom = () => {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 flex flex-col h-full relative overflow-hidden transition-shadow hover:shadow-md">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 flex flex-col h-full relative overflow-hidden transition-shadow hover:shadow-md">
                     <div className="absolute -top-20 -right-20 w-48 h-48 bg-[#0437cc]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                     <SectionHeader
@@ -581,7 +581,7 @@ const CoordinatorMyProfileCom = () => {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 relative overflow-hidden lg:col-span-2 transition-shadow hover:shadow-md">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 relative overflow-hidden lg:col-span-2 transition-shadow hover:shadow-md">
                     <div className="absolute -bottom-20 -left-20 w-56 h-56 bg-green-100/30 rounded-full blur-3xl pointer-events-none"></div>
 
                     <SectionHeader
@@ -659,7 +659,7 @@ const CoordinatorMyProfileCom = () => {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 flex flex-col h-full transition-shadow hover:shadow-md">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 flex flex-col h-full transition-shadow hover:shadow-md">
                     <SectionHeader
                         icon={FaUniversity}
                         iconBg="bg-blue-50"
@@ -667,20 +667,20 @@ const CoordinatorMyProfileCom = () => {
                         title="Bank & Statutory Info"
                         action={
                             !isEditing.bank ? (
-                                <button onClick={() => toggleEdit('bank')} className="text-[11px] sm:text-xs font-bold text-[#0437cc] hover:underline">
+                                <button onClick={() => toggleEdit('bank')} className="avg-action text-[11px] sm:text-xs font-bold text-[#0437cc] hover:underline">
                                     Edit
                                 </button>
                             ) : (
                                 <div className="flex gap-3">
-                                    <button onClick={() => handleCancel('bank')} className="text-[11px] sm:text-xs font-bold text-slate-500 hover:underline">Cancel</button>
-                                    <button onClick={() => handleSave('bank')} className="text-[11px] sm:text-xs font-bold text-green-600 hover:underline">Save</button>
+                                    <button onClick={() => handleCancel('bank')} className="avg-action text-[11px] sm:text-xs font-bold text-slate-500 hover:underline">Cancel</button>
+                                    <button onClick={() => handleSave('bank')} className="avg-action text-[11px] sm:text-xs font-bold text-green-600 hover:underline">Save</button>
                                 </div>
                             )
                         }
                     />
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 flex-1">
-                        <div className={`sm:col-span-2 bg-gradient-to-br from-blue-50 to-blue-50/50 border border-blue-100 p-3.5 rounded-xl min-w-0 ${isEditing.bank ? 'ring-1 ring-[#0437cc]/20 bg-white' : ''}`}>
+                        <div className={`avg-panel sm:col-span-2 bg-gradient-to-br from-blue-50 to-blue-50/50 border border-blue-100 p-3.5 rounded-xl min-w-0 ${isEditing.bank ? 'ring-1 ring-[#0437cc]/20 bg-white' : ''}`}>
                             <p className="text-[10px] font-bold text-blue-600 uppercase tracking-wider mb-1.5">UAN No (Universal Account Number)</p>
                             {isEditing.bank ? (
                                 <input type="text" name="uan_no" value={editForm.bank.uan_no} onChange={(e) => handleInputChange('bank', e)} className={inputStyles} placeholder="12-digit UAN" />
@@ -703,7 +703,7 @@ const CoordinatorMyProfileCom = () => {
                             input={<input type="text" name="bank_name" value={editForm.bank.bank_name} onChange={(e) => handleInputChange('bank', e)} className={inputStyles} />}
                         />
 
-                        <div className={`bg-slate-50/70 border border-slate-100 p-3 rounded-xl min-w-0 ${isEditing.bank ? 'ring-1 ring-[#0437cc]/20 bg-white' : ''}`}>
+                        <div className={`avg-panel bg-slate-50/70 border border-slate-100 p-3 rounded-xl min-w-0 ${isEditing.bank ? 'ring-1 ring-[#0437cc]/20 bg-white' : ''}`}>
                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Account Number</p>
                             {isEditing.bank ? (
                                 <input type="text" name="account_number" value={editForm.bank.account_number} onChange={(e) => handleInputChange('bank', e)} className={inputStyles} />
@@ -712,7 +712,7 @@ const CoordinatorMyProfileCom = () => {
                             )}
                         </div>
 
-                        <div className={`bg-slate-50/70 border border-slate-100 p-3 rounded-xl min-w-0 ${isEditing.bank ? 'ring-1 ring-[#0437cc]/20 bg-white' : ''}`}>
+                        <div className={`avg-panel bg-slate-50/70 border border-slate-100 p-3 rounded-xl min-w-0 ${isEditing.bank ? 'ring-1 ring-[#0437cc]/20 bg-white' : ''}`}>
                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">IFSC Code</p>
                             {isEditing.bank ? (
                                 <input type="text" name="ifsc" value={editForm.bank.ifsc} onChange={(e) => handleInputChange('bank', e)} className={inputStyles} />
@@ -723,7 +723,7 @@ const CoordinatorMyProfileCom = () => {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 flex flex-col h-full transition-shadow hover:shadow-md">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 flex flex-col h-full transition-shadow hover:shadow-md">
                     <SectionHeader
                         icon={FaPhoneAlt}
                         iconBg="bg-red-50"
@@ -731,13 +731,13 @@ const CoordinatorMyProfileCom = () => {
                         title="Emergency Contact"
                         action={
                             !isEditing.emergency ? (
-                                <button onClick={() => toggleEdit('emergency')} className="text-[11px] sm:text-xs font-bold text-[#0437cc] hover:underline">
+                                <button onClick={() => toggleEdit('emergency')} className="avg-action text-[11px] sm:text-xs font-bold text-[#0437cc] hover:underline">
                                     Edit
                                 </button>
                             ) : (
                                 <div className="flex gap-3">
-                                    <button onClick={() => handleCancel('emergency')} className="text-[11px] sm:text-xs font-bold text-slate-500 hover:underline">Cancel</button>
-                                    <button onClick={() => handleSave('emergency')} className="text-[11px] sm:text-xs font-bold text-green-600 hover:underline">Save</button>
+                                    <button onClick={() => handleCancel('emergency')} className="avg-action text-[11px] sm:text-xs font-bold text-slate-500 hover:underline">Cancel</button>
+                                    <button onClick={() => handleSave('emergency')} className="avg-action text-[11px] sm:text-xs font-bold text-green-600 hover:underline">Save</button>
                                 </div>
                             )
                         }
@@ -772,13 +772,13 @@ const CoordinatorMyProfileCom = () => {
             </div>
 
             {photoModalOpen && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#010a1f]/80 backdrop-blur-sm p-4">
-                    <div className="relative bg-white rounded-3xl shadow-2xl p-6 sm:p-7 max-w-sm w-full animate-in zoom-in-95 duration-200">
+                <div className="avg-dialog-overlay fixed inset-0 z-[100] flex items-center justify-center bg-[#010a1f]/80 backdrop-blur-sm p-4">
+                    <div role="dialog" aria-label="Crop profile photo" className="avg-dialog relative bg-white rounded-3xl shadow-2xl p-6 sm:p-7 max-w-sm w-full animate-in zoom-in-95 duration-200">
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0437cc] via-[#1f56d6] to-[#f77704] rounded-t-3xl"></div>
 
                         <button
                             onClick={() => setPhotoModalOpen(false)}
-                            className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors rounded-lg z-10"
+                            className="avg-action absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors rounded-lg z-10"
                         >
                             <FaTimes className="text-sm" />
                         </button>
@@ -822,10 +822,10 @@ const CoordinatorMyProfileCom = () => {
                         </div>
 
                         <div className="flex flex-col sm:flex-row gap-3 relative z-10">
-                            <Button variant="ghost" fullWidth onClick={() => setPhotoModalOpen(false)} className="bg-slate-100 hover:bg-slate-200 text-slate-600 order-2 sm:order-1 text-sm py-2 rounded-xl">
+                            <Button variant="ghost" fullWidth onClick={() => setPhotoModalOpen(false)} className="avg-action bg-slate-100 hover:bg-slate-200 text-slate-600 order-2 sm:order-1 text-sm py-2 rounded-xl">
                                 Cancel
                             </Button>
-                            <Button variant="primary" fullWidth onClick={handlePhotoSave} disabled={isUploadingPhoto} className="shadow-lg shadow-[#0437cc]/25 order-1 sm:order-2 text-sm py-2 rounded-xl">
+                            <Button variant="primary" fullWidth onClick={handlePhotoSave} disabled={isUploadingPhoto} className="avg-action shadow-lg shadow-[#0437cc]/25 order-1 sm:order-2 text-sm py-2 rounded-xl">
                                 {isUploadingPhoto ? 'Saving...' : 'Save Photo'}
                             </Button>
                         </div>

@@ -675,7 +675,7 @@ const SuperAdminAttendanceOverviewCom = () => {
     ];
 
     const renderAttendanceTable = (records) => (
-        <div className="overflow-x-auto w-full custom-scrollbar">
+        <div className="avg-table-wrap overflow-x-auto w-full custom-scrollbar">
             <table className="w-full text-left border-collapse min-w-[860px]">
                 <thead>
                     <tr className="border-b border-slate-100 text-[10px] text-slate-400 uppercase tracking-wider bg-slate-50/70">
@@ -759,7 +759,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                                     type="button"
                                     onClick={() => setViewLog(record)}
                                     disabled={!record.daily_logs || record.daily_logs.length === 0}
-                                    className={`w-8 h-8 inline-flex items-center justify-center transition-colors rounded-lg ${
+                                    className={`avg-action w-8 h-8 inline-flex items-center justify-center transition-colors rounded-lg ${
                                         record.daily_logs && record.daily_logs.length > 0
                                             ? 'text-slate-400 hover:text-[#0437cc] hover:bg-blue-50'
                                             : 'text-slate-300 cursor-not-allowed'
@@ -782,7 +782,7 @@ const SuperAdminAttendanceOverviewCom = () => {
         const hasLogs = coord.daily_logs && coord.daily_logs.length > 0;
 
         return (
-            <div key={coordNode.coordKey} className="border border-indigo-100 rounded-xl overflow-hidden bg-white shadow-xs">
+            <div key={coordNode.coordKey} className="avg-panel border border-indigo-100 rounded-xl overflow-hidden bg-white shadow-xs">
                 <div
                     onClick={() => toggleCoord(coordNode.coordKey)}
                     className="w-full px-4 py-3 bg-indigo-50/40 hover:bg-indigo-50/70 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-3 cursor-pointer"
@@ -827,7 +827,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                                     type="button"
                                     disabled={!hasLogs}
                                     onClick={(e) => { e.stopPropagation(); setViewLog(coord); }}
-                                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors ${
+                                    className={`avg-action inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors ${
                                         hasLogs
                                             ? 'bg-white text-[#0437cc] border-blue-200 hover:bg-blue-50'
                                             : 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed'
@@ -862,8 +862,8 @@ const SuperAdminAttendanceOverviewCom = () => {
     return (
         <div className="space-y-5 sm:space-y-6 pb-10 relative w-full overflow-hidden">
             {viewLog && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
-                    <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col my-auto max-h-[90vh]">
+                <div className="avg-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
+                    <div role="dialog" aria-labelledby="superadminattendanceoverviewcom-dialog-1" className="avg-dialog relative bg-white rounded-3xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col my-auto max-h-[90vh]">
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0437cc] via-[#1f56d6] to-[#f77704]"></div>
 
                         <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50/40 shrink-0 sticky top-0 z-10 backdrop-blur-sm">
@@ -873,7 +873,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                                 </span>
                                 <div className="min-w-0">
                                     <div className="flex items-center gap-2">
-                                        <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">
+                                        <h2 id="superadminattendanceoverviewcom-dialog-1" className="text-sm sm:text-base font-bold text-[#010a1f] truncate">
                                             Daily Log: {viewLog.first_name} {viewLog.last_name}
                                         </h2>
                                         <span className="text-[9px] font-bold uppercase px-2 py-0.5 rounded bg-white border border-blue-200 text-[#0437cc] shrink-0">
@@ -885,9 +885,9 @@ const SuperAdminAttendanceOverviewCom = () => {
                                     </p>
                                 </div>
                             </div>
-                            <button
+                            <button aria-label="Close"
                                 onClick={() => setViewLog(null)}
-                                className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0"
+                                className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0"
                             >
                                 <FaTimes className="text-sm" />
                             </button>
@@ -903,7 +903,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                                 </div>
                             ) : (
                                 viewLog.daily_logs.map((log, idx) => (
-                                    <div key={idx} className="relative bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm overflow-hidden">
+                                    <div key={idx} className="avg-panel relative bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm overflow-hidden">
                                         <div className="relative flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
                                             <span className="font-bold text-[#010a1f] bg-slate-100 px-3 py-1 rounded-lg text-[10px] sm:text-xs uppercase tracking-wider">
                                                 Session {idx + 1}
@@ -913,14 +913,14 @@ const SuperAdminAttendanceOverviewCom = () => {
                                                     <button
                                                         onClick={() => handleAction('approve', log.id)}
                                                         disabled={isActionLoading === log.id}
-                                                        className="inline-flex items-center gap-1.5 text-[10px] bg-green-500 hover:bg-green-600 text-white font-bold px-3 py-1 rounded-full shadow-md"
+                                                        className="avg-action inline-flex items-center gap-1.5 text-[10px] bg-green-500 hover:bg-green-600 text-white font-bold px-3 py-1 rounded-full shadow-md"
                                                     >
                                                         <FaCheckCircle /> {isActionLoading === log.id ? '...' : 'Approve Late In'}
                                                     </button>
                                                     <button
                                                         onClick={() => handleAction('reject', log.id)}
                                                         disabled={isActionLoading === log.id}
-                                                        className="inline-flex items-center gap-1.5 text-[10px] bg-red-500 hover:bg-red-600 text-white font-bold px-3 py-1 rounded-full shadow-md"
+                                                        className="avg-action inline-flex items-center gap-1.5 text-[10px] bg-red-500 hover:bg-red-600 text-white font-bold px-3 py-1 rounded-full shadow-md"
                                                     >
                                                         <FaTimesCircle /> {isActionLoading === log.id ? '...' : 'Reject'}
                                                     </button>
@@ -1027,7 +1027,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                 </div>
             )}
 
-            <div className="relative sticky top-0 z-30 bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-page-header relative sticky top-0 z-30 bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                 <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-3 sm:gap-4 min-w-0">
@@ -1050,7 +1050,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                         <Button
                             variant="outline"
                             icon={FaFilter}
-                            className="w-full sm:w-auto border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl text-xs sm:text-sm py-2"
+                            className="avg-action w-full sm:w-auto border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl text-xs sm:text-sm py-2"
                             onClick={fetchAttendanceData}
                         >
                             Refresh Data
@@ -1058,7 +1058,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                         <Button
                             variant="primary"
                             icon={FaFileExcel}
-                            className="w-full sm:w-auto shadow-lg shadow-green-600/25 bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-700 hover:to-emerald-600 rounded-xl text-xs sm:text-sm py-2"
+                            className="avg-action w-full sm:w-auto shadow-lg shadow-green-600/25 bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-700 hover:to-emerald-600 rounded-xl text-xs sm:text-sm py-2"
                             onClick={handleExportExcel}
                             disabled={isLoading || filteredRecords.length === 0}
                         >
@@ -1093,7 +1093,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                         return (
                             <div
                                 key={i}
-                                className="group relative bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
+                                className="avg-panel group relative bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
                             >
                                 <div className="relative min-w-0 pr-2">
                                     <p className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 truncate">{stat.label}</p>
@@ -1108,7 +1108,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                 </div>
             )}
 
-            <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="relative p-5 border-b border-slate-100">
                     <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-4 gap-3">
                         <div className="flex items-center gap-3 min-w-0">
@@ -1128,7 +1128,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                                 <button
                                     type="button"
                                     onClick={handleToggleAll}
-                                    className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#0437cc] hover:bg-blue-50 transition-colors px-3 py-2 rounded-xl border border-blue-200 bg-white flex-1 sm:flex-none"
+                                    className="avg-action inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#0437cc] hover:bg-blue-50 transition-colors px-3 py-2 rounded-xl border border-blue-200 bg-white flex-1 sm:flex-none"
                                 >
                                     {areAllExpanded ? <FaChevronUp className="text-[10px]" /> : <FaChevronDown className="text-[10px]" />}
                                     {areAllExpanded ? 'Collapse All' : 'Expand All'}
@@ -1137,7 +1137,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                             <button
                                 onClick={clearFilters}
                                 disabled={!hasActiveFilter}
-                                className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-slate-500 hover:text-red-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors px-3 py-2 rounded-xl border border-slate-200 hover:bg-red-50 hover:border-red-200 flex-1 sm:flex-none"
+                                className="avg-action inline-flex items-center justify-center gap-1.5 text-xs font-bold text-slate-500 hover:text-red-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors px-3 py-2 rounded-xl border border-slate-200 hover:bg-red-50 hover:border-red-200 flex-1 sm:flex-none"
                             >
                                 <FaTimes className="text-[10px]" /> Clear Filters
                             </button>
@@ -1259,11 +1259,11 @@ const SuperAdminAttendanceOverviewCom = () => {
                             const isCompanyOpen = !!expandedCompanies[companyGroup.companyName];
 
                             return (
-                                <div key={companyGroup.companyName} className="border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-sm">
+                                <div key={companyGroup.companyName} className="avg-panel border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-sm">
                                     <button
                                         type="button"
                                         onClick={() => toggleCompany(companyGroup.companyName)}
-                                        className="w-full px-4 sm:px-5 py-4 bg-gradient-to-r from-slate-50 via-blue-50/30 to-white hover:from-blue-50/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
+                                        className="avg-action w-full px-4 sm:px-5 py-4 bg-gradient-to-r from-slate-50 via-blue-50/30 to-white hover:from-blue-50/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
                                     >
                                         <div className="flex items-center gap-3 min-w-0">
                                             <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0437cc] to-[#1f56d6] text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -1301,11 +1301,11 @@ const SuperAdminAttendanceOverviewCom = () => {
                                                 const isBranchOpen = !!expandedBranches[branchGroup.branchKey];
 
                                                 return (
-                                                    <div key={branchGroup.branchKey} className="border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-xs">
+                                                    <div key={branchGroup.branchKey} className="avg-panel border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-xs">
                                                         <button
                                                             type="button"
                                                             onClick={() => toggleBranch(branchGroup.branchKey)}
-                                                            className="w-full px-4 py-3 bg-white hover:bg-slate-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-left"
+                                                            className="avg-action w-full px-4 py-3 bg-white hover:bg-slate-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-left"
                                                         >
                                                             <div className="flex items-center gap-2.5 min-w-0">
                                                                 <span className="w-8 h-8 rounded-lg bg-orange-50 text-[#f77704] border border-orange-100 flex items-center justify-center shrink-0">
@@ -1346,7 +1346,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                                                                         headNode.coordinators.reduce((sum, co) => sum + co.employees.length, 0);
 
                                                                     return (
-                                                                        <div key={headNode.headKey} className="border border-amber-200/80 rounded-xl overflow-hidden bg-white shadow-xs">
+                                                                        <div key={headNode.headKey} className="avg-panel border border-amber-200/80 rounded-xl overflow-hidden bg-white shadow-xs">
                                                                             <div
                                                                                 onClick={() => toggleHead(headNode.headKey)}
                                                                                 className="w-full px-4 py-3 bg-gradient-to-r from-amber-50/70 to-orange-50/30 hover:from-amber-50 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-3 cursor-pointer"
@@ -1391,7 +1391,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                                                                                                 type="button"
                                                                                                 disabled={!hasHeadLogs}
                                                                                                 onClick={(e) => { e.stopPropagation(); setViewLog(head); }}
-                                                                                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors ${
+                                                                                                className={`avg-action inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors ${
                                                                                                     hasHeadLogs
                                                                                                         ? 'bg-white text-[#0437cc] border-blue-200 hover:bg-blue-50'
                                                                                                         : 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed'
@@ -1413,7 +1413,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                                                                                     {headNode.coordinators.map((coordNode) => renderCoordinatorAttendanceAccordion(coordNode))}
 
                                                                                     {headNode.directEmployees.length > 0 && (
-                                                                                        <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
+                                                                                        <div className="avg-panel border border-slate-200 rounded-xl overflow-hidden bg-white">
                                                                                             <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                                                                                                 Direct Employees Under {head.first_name} ({headNode.directEmployees.length})
                                                                                             </div>
@@ -1435,7 +1435,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                                                                 {branchGroup.standaloneCoordinators.map((coordNode) => renderCoordinatorAttendanceAccordion(coordNode))}
 
                                                                 {branchGroup.generalStaff.length > 0 && (
-                                                                    <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
+                                                                    <div className="avg-panel border border-slate-200 rounded-xl overflow-hidden bg-white">
                                                                         {(branchGroup.coordinatorHeads.length > 0 || branchGroup.standaloneCoordinators.length > 0) && (
                                                                             <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                                                                                 Other Branch Employees ({branchGroup.generalStaff.length})

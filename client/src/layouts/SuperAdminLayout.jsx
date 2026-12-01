@@ -1,3 +1,5 @@
+import WorkspaceShell from '../components/workspace/WorkspaceShell';
+import '../components/superadmin/superAdminWorkspace.css';
 import { useState, useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import SuperAdminNavbar from '../components/superadmin/SuperAdminNavbar';
@@ -30,7 +32,7 @@ const SuperAdminLayout = () => {
     }, [isSidebarOpen]);
 
     return (
-        <div className="flex h-screen bg-slate-50 overflow-hidden">
+        <WorkspaceShell role="superadmin">
             {/* Sidebar Component */}
             <SuperAdminSidebar
                 isOpen={isSidebarOpen}
@@ -49,8 +51,8 @@ const SuperAdminLayout = () => {
                 />
 
                 {/* Dynamic Page Content */}
-                <main className="flex-1 overflow-x-hidden overflow-y-auto p-4 md:p-6 bg-slate-50">
-                    <Outlet />
+                <main className="avg-content">
+                    <div className="avg-column"><Outlet /></div>
                 </main>
             </div>
 
@@ -61,7 +63,7 @@ const SuperAdminLayout = () => {
                     onClick={toggleMobileSidebar}
                 ></div>
             )}
-        </div>
+        </WorkspaceShell>
     );
 };
 

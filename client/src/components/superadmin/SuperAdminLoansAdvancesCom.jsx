@@ -191,7 +191,7 @@ const SuperAdminLoansAdvancesCom = () => {
         <div className="space-y-5 sm:space-y-6 pb-10 relative w-full overflow-hidden">
 
             {/* ==================== STICKY HEADER ==================== */}
-            <div className="relative sticky top-0 z-30 bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-page-header relative sticky top-0 z-30 bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                 <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-emerald-100/40 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -217,14 +217,14 @@ const SuperAdminLoansAdvancesCom = () => {
                             variant="ghost"
                             icon={FaTimes}
                             onClick={() => setFormData(INITIAL_FORM_STATE)}
-                            className="w-full sm:w-auto text-slate-500 hover:bg-slate-100 rounded-xl text-xs sm:text-sm py-2"
+                            className="avg-action w-full sm:w-auto text-slate-500 hover:bg-slate-100 rounded-xl text-xs sm:text-sm py-2"
                         >
                             Clear
                         </Button>
                         <Button
                             variant="primary"
                             icon={FaCheck}
-                            className="w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl text-xs sm:text-sm py-2"
+                            className="avg-action w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl text-xs sm:text-sm py-2"
                             onClick={handleSubmit}
                             disabled={isSubmitting}
                         >
@@ -303,7 +303,7 @@ const SuperAdminLoansAdvancesCom = () => {
                         return (
                             <div
                                 key={i}
-                                className="group relative bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
+                                className="avg-panel group relative bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
                             >
                                 <div className={`absolute -top-8 -right-8 w-24 h-24 rounded-full blur-2xl opacity-10 bg-gradient-to-br ${stat.gradient} pointer-events-none`}></div>
 
@@ -323,7 +323,7 @@ const SuperAdminLoansAdvancesCom = () => {
 
             {/* ==================== FORM ==================== */}
             <form className="space-y-5 sm:space-y-6" onSubmit={handleSubmit}>
-                <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                     <div className="absolute -top-20 -right-20 w-48 h-48 bg-[#0437cc]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                     <div className="relative p-5 border-b border-slate-100 flex items-center gap-3">
@@ -407,7 +407,7 @@ const SuperAdminLoansAdvancesCom = () => {
             </form>
 
             {/* ==================== LOANS LIST ==================== */}
-            <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-24 -right-24 w-56 h-56 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                 <div className="relative p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -427,7 +427,7 @@ const SuperAdminLoansAdvancesCom = () => {
                     </span>
                 </div>
 
-                <div className="relative overflow-x-auto custom-scrollbar">
+                <div className="avg-table-wrap relative overflow-x-auto custom-scrollbar">
                     {isLoading ? (
                         <div className="p-12 text-center">
                             <div className="w-10 h-10 border-[3px] border-[#0437cc]/20 border-t-[#0437cc] rounded-full animate-spin mx-auto mb-3"></div>
@@ -515,14 +515,14 @@ const SuperAdminLoansAdvancesCom = () => {
                                             <td className="px-5 py-4 text-right">
                                                 <div className="flex gap-1 justify-end">
                                                     <button
-                                                        className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50"
+                                                        className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50"
                                                         title="View Ledger"
                                                     >
                                                         <FaEye className="text-xs" />
                                                     </button>
                                                     {loan.status === 'Active' && (
                                                         <button
-                                                            className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#f77704] transition-colors rounded-lg hover:bg-orange-50"
+                                                            className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#f77704] transition-colors rounded-lg hover:bg-orange-50"
                                                             title="Edit EMI"
                                                         >
                                                             <FaEdit className="text-xs" />

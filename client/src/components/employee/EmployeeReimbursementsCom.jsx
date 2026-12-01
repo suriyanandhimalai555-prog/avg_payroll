@@ -215,18 +215,18 @@ const EmployeeReimbursementsCom = () => {
     if (loading) {
         return (
             <div className="space-y-5 sm:space-y-6 pb-10 w-full overflow-hidden animate-pulse">
-                <div className="bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
+                <div className="avg-panel bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
                     <div className="space-y-2 w-full md:w-1/3">
                         <div className="h-6 md:h-7 bg-slate-200 rounded-md w-3/4"></div>
                         <div className="h-3 md:h-4 bg-slate-200 rounded-md w-1/2"></div>
                     </div>
                 </div>
-                <div className="flex overflow-x-auto gap-2 p-1 bg-white rounded-xl shadow-sm border border-slate-100 pb-1">
+                <div className="avg-panel flex overflow-x-auto gap-2 p-1 bg-white rounded-xl shadow-sm border border-slate-100 pb-1">
                     {[1, 2, 3].map(i => <div key={i} className="h-10 w-28 sm:w-36 bg-slate-200 rounded-lg shrink-0"></div>)}
                 </div>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
                     <div className="lg:col-span-2">
-                        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                             <div className="p-5 border-b border-slate-100 flex items-center gap-3">
                                 <div className="w-10 h-10 rounded-xl bg-slate-200 shrink-0"></div>
                                 <div className="space-y-2 w-1/2">
@@ -245,7 +245,7 @@ const EmployeeReimbursementsCom = () => {
                         </div>
                     </div>
                     <div className="space-y-5 sm:space-y-6">
-                        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 h-64">
+                        <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 h-64">
                             <div className="h-5 bg-slate-200 rounded-md w-1/2 mb-4"></div>
                             <div className="space-y-3">{[1, 2, 3].map(i => <div key={i} className="h-16 bg-slate-200 rounded-xl w-full"></div>)}</div>
                         </div>
@@ -268,12 +268,12 @@ const EmployeeReimbursementsCom = () => {
             {/* ==================== FULLSCREEN RECEIPT VIEWER ==================== */}
             {fullScreenReceipt && (
                 <div
-                    className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in duration-200"
+                    className="avg-dialog-overlay fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in duration-200"
                     onClick={() => setFullScreenReceipt(null)}
                 >
                     <button
                         onClick={() => setFullScreenReceipt(null)}
-                        className="absolute top-4 right-4 sm:top-6 sm:right-6 text-white/70 hover:text-white transition-colors bg-black/50 hover:bg-black/80 rounded-full p-2.5 z-10 backdrop-blur-sm"
+                        className="avg-action absolute top-4 right-4 sm:top-6 sm:right-6 text-white/70 hover:text-white transition-colors bg-black/50 hover:bg-black/80 rounded-full p-2.5 z-10 backdrop-blur-sm"
                     >
                         <FaTimes className="text-xl sm:text-2xl" />
                     </button>
@@ -292,8 +292,8 @@ const EmployeeReimbursementsCom = () => {
 
             {/* ==================== VIEW DETAILS MODAL ==================== */}
             {viewRecord && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200">
-                    <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto flex flex-col custom-scrollbar">
+                <div className="avg-dialog-overlay fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200">
+                    <div role="dialog" aria-label="Reimbursement details" className="avg-dialog relative bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto flex flex-col custom-scrollbar">
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0437cc] via-[#1f56d6] to-[#f77704]"></div>
 
                         <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50/40 sticky top-0 z-10 backdrop-blur-sm">
@@ -306,7 +306,7 @@ const EmployeeReimbursementsCom = () => {
                                     <p className="text-[10px] text-slate-500 font-medium">Reimbursement summary</p>
                                 </div>
                             </div>
-                            <button onClick={() => setViewRecord(null)} className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                            <button onClick={() => setViewRecord(null)} className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
                                 <FaTimes className="text-sm" />
                             </button>
                         </div>
@@ -356,7 +356,7 @@ const EmployeeReimbursementsCom = () => {
                                     icon={isPdf(viewRecord.attachment) ? FaFilePdf : FaEye}
                                     onClick={() => { setViewRecord(null); setFullScreenReceipt(viewRecord.attachment); }}
                                     disabled={!viewRecord.attachment}
-                                    className="border-[#0437cc] text-[#0437cc] hover:bg-[#0437cc] hover:text-white rounded-xl py-2.5 text-sm transition-all disabled:opacity-50"
+                                    className="avg-action border-[#0437cc] text-[#0437cc] hover:bg-[#0437cc] hover:text-white rounded-xl py-2.5 text-sm transition-all disabled:opacity-50"
                                 >
                                     {viewRecord.attachment ? 'View Receipt Attachment' : 'No Receipt Attached'}
                                 </Button>
@@ -367,7 +367,7 @@ const EmployeeReimbursementsCom = () => {
             )}
 
             {/* ==================== PAGE HEADER ==================== */}
-            <div className="relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                 <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
@@ -382,7 +382,7 @@ const EmployeeReimbursementsCom = () => {
             </div>
 
             {/* ==================== TABS ==================== */}
-            <div className="flex overflow-x-auto gap-2 p-1 bg-white rounded-xl shadow-sm border border-slate-100 custom-scrollbar pb-1">
+            <div className="avg-panel flex overflow-x-auto gap-2 p-1 bg-white rounded-xl shadow-sm border border-slate-100 custom-scrollbar pb-1">
                 {tabs.map((tab) => (
                     <button
                         key={tab.id}
@@ -390,7 +390,7 @@ const EmployeeReimbursementsCom = () => {
                             setActiveTab(tab.id);
                             if (tab.id !== 'submit') handleCancelEdit();
                         }}
-                        className={`flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-lg text-xs sm:text-[13px] font-semibold transition-all whitespace-nowrap shrink-0 ${activeTab === tab.id
+                        className={`avg-action flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-lg text-xs sm:text-[13px] font-semibold transition-all whitespace-nowrap shrink-0 ${activeTab === tab.id
                             ? 'bg-gradient-to-r from-[#0437cc] to-[#1f56d6] text-white shadow-md shadow-[#0437cc]/20'
                             : 'text-slate-500 hover:bg-slate-50 hover:text-[#010a1f]'
                             }`}
@@ -409,7 +409,7 @@ const EmployeeReimbursementsCom = () => {
 
                     {/* ==================== SUBMIT CLAIM TAB ==================== */}
                     {activeTab === 'submit' && (
-                        <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                             <div className="absolute -top-20 -right-20 w-48 h-48 bg-[#0437cc]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                             {/* Header */}
@@ -424,7 +424,7 @@ const EmployeeReimbursementsCom = () => {
                                     </div>
                                 </div>
                                 {isEditing && (
-                                    <Button variant="ghost" size="sm" onClick={handleCancelEdit} className="text-slate-500 border border-slate-200 hover:bg-slate-100 w-full sm:w-auto shrink-0 rounded-xl">Cancel Edit</Button>
+                                    <Button variant="ghost" size="sm" onClick={handleCancelEdit} className="avg-action text-slate-500 border border-slate-200 hover:bg-slate-100 w-full sm:w-auto shrink-0 rounded-xl">Cancel Edit</Button>
                                 )}
                             </div>
 
@@ -513,7 +513,7 @@ const EmployeeReimbursementsCom = () => {
                                                     </span>
                                                     <span className="text-xs sm:text-sm font-bold text-[#0437cc] truncate">{claimData.fileName}</span>
                                                 </div>
-                                                <button type="button" onClick={removeAttachment} className="w-8 h-8 flex items-center justify-center text-red-500 hover:text-white bg-red-100 hover:bg-red-500 rounded-lg transition-colors shrink-0">
+                                                <button type="button" onClick={removeAttachment} className="avg-action w-8 h-8 flex items-center justify-center text-red-500 hover:text-white bg-red-100 hover:bg-red-500 rounded-lg transition-colors shrink-0">
                                                     <FaTrash size={11} />
                                                 </button>
                                             </div>
@@ -535,7 +535,7 @@ const EmployeeReimbursementsCom = () => {
                                 </FieldWrapper>
 
                                 <div className="pt-3 border-t border-slate-100 flex justify-end">
-                                    <Button type="submit" variant="primary" icon={FaPaperPlane} disabled={isSubmitting} className="w-full sm:w-auto sm:px-6 shadow-lg shadow-[#0437cc]/25 text-sm py-2.5 rounded-xl">
+                                    <Button type="submit" variant="primary" icon={FaPaperPlane} disabled={isSubmitting} className="avg-action w-full sm:w-auto sm:px-6 shadow-lg shadow-[#0437cc]/25 text-sm py-2.5 rounded-xl">
                                         {isSubmitting ? 'Submitting...' : isEditing ? 'Update Claim' : 'Submit Claim'}
                                     </Button>
                                 </div>
@@ -545,7 +545,7 @@ const EmployeeReimbursementsCom = () => {
 
                     {/* ==================== MY CLAIMS & HISTORY TABS ==================== */}
                     {(activeTab === 'my_claims' || activeTab === 'history') && (
-                        <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden h-full flex flex-col">
+                        <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden h-full flex flex-col">
                             <div className="relative p-5 border-b border-slate-100">
                                 <div className="flex items-center gap-3">
                                     <span className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
@@ -560,7 +560,7 @@ const EmployeeReimbursementsCom = () => {
                                 </div>
                             </div>
 
-                            <div className="overflow-x-auto flex-1 w-full custom-scrollbar">
+                            <div className="avg-table-wrap overflow-x-auto flex-1 w-full custom-scrollbar">
                                 {claims.length === 0 ? (
                                     <div className="p-12 text-center">
                                         <div className="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center mx-auto mb-3">
@@ -615,15 +615,15 @@ const EmployeeReimbursementsCom = () => {
                                                         </td>
                                                         <td className="px-4 py-3.5 text-right">
                                                             <div className="flex gap-1 justify-end items-center">
-                                                                <button onClick={() => setViewRecord(claim)} className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50" title="View Details">
+                                                                <button onClick={() => setViewRecord(claim)} className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50" title="View Details">
                                                                     <FaEye className="text-xs" />
                                                                 </button>
                                                                 {claim.status === 'Pending' && (
                                                                     <>
-                                                                        <button onClick={() => handleEditRequest(claim)} className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#f77704] transition-colors rounded-lg hover:bg-orange-50" title="Edit Claim">
+                                                                        <button onClick={() => handleEditRequest(claim)} className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#f77704] transition-colors rounded-lg hover:bg-orange-50" title="Edit Claim">
                                                                             <FaEdit className="text-xs" />
                                                                         </button>
-                                                                        <button onClick={() => handleDeleteRequest(claim.id)} className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50" title="Withdraw Claim">
+                                                                        <button onClick={() => handleDeleteRequest(claim.id)} className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50" title="Withdraw Claim">
                                                                             <FaTrash className="text-xs" />
                                                                         </button>
                                                                     </>
@@ -646,7 +646,7 @@ const EmployeeReimbursementsCom = () => {
                 <div className="space-y-5 sm:space-y-6 flex flex-col h-full">
 
                     {/* Recent Claims */}
-                    <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex-1 flex flex-col overflow-hidden">
+                    <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex-1 flex flex-col overflow-hidden">
                         <div className="absolute -top-20 -right-20 w-48 h-48 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
 
                         <div className="relative flex items-center justify-between mb-5 pb-4 border-b border-slate-100">
@@ -659,7 +659,7 @@ const EmployeeReimbursementsCom = () => {
                                     <p className="text-[10px] text-slate-400 mt-0.5 truncate">Latest activity</p>
                                 </div>
                             </div>
-                            <button onClick={() => setActiveTab('my_claims')} className="text-[10px] sm:text-[11px] font-bold text-[#0437cc] hover:text-[#0437cc]/80 hover:underline shrink-0">View All</button>
+                            <button onClick={() => setActiveTab('my_claims')} className="avg-action text-[10px] sm:text-[11px] font-bold text-[#0437cc] hover:text-[#0437cc]/80 hover:underline shrink-0">View All</button>
                         </div>
 
                         <div className="relative space-y-3 flex-1">
