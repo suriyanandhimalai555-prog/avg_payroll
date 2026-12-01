@@ -45,6 +45,7 @@ import coordAttendanceRoutes from './routes/coordinator/coordAttendanceRoutes.js
 import coordLiveTrackingRoutes from './routes/coordinator/coordLiveTrackingRoutes.js';
 import coordProfileRoutes from './routes/coordinator/coordProfileRoutes.js';
 import coordSettingsRoutes from './routes/coordinator/coordSettingsRoutes.js';
+import coordClientVisitRoutes from './routes/coordinator/coordClientVisitRoutes.js';
 
 import initializeSASuperAdminModel from './models/superadmin/SASuperAdmin.js';
 import initializeSAEmployeeModel from './models/superadmin/SAEmployee.js';
@@ -208,6 +209,7 @@ if (cluster.isPrimary) {
     app.use('/api/coordinator-live-tracking', coordLiveTrackingRoutes);
     app.use('/api/coordinator-profile', coordProfileRoutes);
     app.use('/api/coordinator-settings', coordSettingsRoutes);
+    app.use('/api/coordinator-client-visits', coordClientVisitRoutes);
 
     app.listen(PORT, () => {
         console.log(`Worker ${process.pid} running and listening on port ${PORT}`);

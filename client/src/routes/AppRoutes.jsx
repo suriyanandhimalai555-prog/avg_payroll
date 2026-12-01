@@ -69,10 +69,12 @@ import HRProfile from '../pages/hr/HRProfile';
 import HRVirtualID from '../pages/hr/HRVirtualID';
 import HREmployee from '../pages/hr/HREmployee';
 import HRMyAttendance from '../pages/hr/HRMyAttendance';
+
 // HR Employees Attendance
 import HREmployeesAttendance from '../pages/hr/attendance/HREmployeesAttendance';
 import HRAttendanceCorrections from '../pages/hr/attendance/HRAttendanceCorrections';
 import HROvertimeRequests from '../pages/hr/attendance/HROvertimeRequests';
+
 // HR Leave Management
 import HRMyLeave from '../pages/hr/leave/HRMyLeave';
 import HREmployeeLeaveRequests from '../pages/hr/leave/HREmployeeLeaveRequests';
@@ -89,6 +91,7 @@ import CoordinatorMyCoordinators from '../pages/coordinator/CoordinatorMyCoordin
 import CoordinatorCoordinatorsAttendance from '../pages/coordinator/CoordinatorCoordinatorsAttendance';
 import CoordinatorsStateHeadsOverviews from '../pages/coordinator/CoordinatorsStateHeadsOverviews';
 import CoordinatorLiveTracking from '../pages/coordinator/CoordinatorLiveTracking';
+import CoordinatorClientVisit from '../pages/coordinator/CoordinatorClientVisit';
 import CoordinatorMyProfile from '../pages/coordinator/CoordinatorMyProfile';
 import CoordinatorSettings from '../pages/coordinator/CoordinatorSettings';
 
@@ -239,6 +242,7 @@ const AppRoutes = () => {
                 <Route path='attendance/coordinator-attendance' element={<CoordinatorCoordinatorsAttendance />} />
                 <Route path='attendance/state-heads-overview' element={<CoordinatorsStateHeadsOverviews />} />
                 <Route path='attendance/live-tracking' element={<CoordinatorLiveTracking />} />
+                <Route path='client-visit' element={<CoordinatorClientVisit />} />
                 <Route path='profile' element={<CoordinatorMyProfile />} />
                 <Route path='settings' element={<CoordinatorSettings />} />
                 
