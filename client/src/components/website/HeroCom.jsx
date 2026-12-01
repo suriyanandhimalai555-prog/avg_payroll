@@ -111,7 +111,7 @@ const HeroCom = () => {
                     Welcome to{' '}
                     <span className="relative inline-block">
                         <span className="relative z-10 text-[#0437cc]">AVG</span>{' '}
-                        <span className="relative z-10 text-[#f77704]">Payroll</span>
+                        <span className="relative z-10 text-[#984409]">Payroll</span>
                         <span className="absolute -bottom-1 sm:-bottom-2 left-0 right-0 h-1.5 sm:h-2 bg-gradient-to-r from-[#0437cc]/30 via-[#f77704]/30 to-transparent rounded-full blur-sm"></span>
                     </span>
                 </h1>
@@ -144,7 +144,7 @@ const HeroCom = () => {
                                     <span className="text-[15px] sm:text-base font-bold text-[#010a1f] group-hover:text-[#0437cc] transition-colors duration-300 truncate">
                                         {role.label}
                                     </span>
-                                    <span className="text-[11px] sm:text-xs font-semibold text-slate-400 mt-0.5 truncate">
+                                    <span className="text-[11px] sm:text-xs font-semibold text-slate-600 mt-0.5 truncate">
                                         {role.tagline}
                                     </span>
                                 </span>
@@ -159,7 +159,7 @@ const HeroCom = () => {
 
                 <div className="flex items-center justify-center gap-3 mt-10 sm:mt-14 animate-in fade-in duration-1000">
                     <span className="h-px w-8 sm:w-12 bg-slate-200"></span>
-                    <p className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-[0.15em] text-center">
+                    <p className="text-[10px] sm:text-[11px] font-bold text-slate-600 uppercase tracking-[0.15em] text-center">
                         © {new Date().getFullYear()} AVG Prime Tech
                     </p>
                     <span className="h-px w-8 sm:w-12 bg-slate-200"></span>

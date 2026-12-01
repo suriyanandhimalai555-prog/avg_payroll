@@ -387,7 +387,7 @@ const EmployeeSidebar = ({ isDesktopCollapsed }) => {
                     onClick={() => setIsMoreOpen(false)}
                 >
                     <div
-                        className="w-full max-w-xl bg-white rounded-t-3xl shadow-2xl border-t border-slate-200 p-5 pb-7 space-y-5 animate-in slide-in-from-bottom-6 duration-200"
+                        className="avg-mobile-sheet w-full max-w-xl bg-white rounded-t-3xl shadow-2xl border-t border-slate-200 p-5 pb-7 space-y-5 animate-in slide-in-from-bottom-6 duration-200"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="w-12 h-1.5 bg-slate-200 rounded-full mx-auto -mt-1"></div>

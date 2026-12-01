@@ -266,7 +266,7 @@ const SuperAdminWorkShiftsCom = () => {
             setSuccessMsg('Shift deleted successfully.');
             setTimeout(() => setSuccessMsg(''), 3000);
         } catch (error) {
-            alert('Failed to delete shift. Ensure you are authorized.');
+            alert(error.response?.data?.message || 'Failed to delete shift.');
         }
     };
 

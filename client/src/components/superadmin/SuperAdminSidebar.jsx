@@ -49,6 +49,7 @@ const menuItems = [
             { name: 'Work Shifts', path: '/superadmin/attendance/shifts' },
             { name: 'Attendance Logs', path: '/superadmin/attendance/logs' },
             { name: 'Live Tracking', path: '/superadmin/attendance/live-tracking' },
+            { name: 'Client Visit Logs', path: '/superadmin/attendance/client-visit-logs' },
         ]
     },
     {

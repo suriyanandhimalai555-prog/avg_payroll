@@ -811,7 +811,7 @@ const HRVirtualIDCom = () => {
                                     Front Side
                                 </span>
 
-                                <div className="avg-panel relative w-full aspect-[54/86] bg-white rounded-2xl overflow-hidden shadow-[0_20px_60px_rgba(1,10,31,0.18)] border border-slate-200/80 select-none">
+                                <div className="avg-panel avg-id-artwork relative w-full aspect-[54/86] bg-white rounded-2xl overflow-hidden shadow-[0_20px_60px_rgba(1,10,31,0.18)] border border-slate-200/80 select-none">
                                     <svg className="absolute top-0 right-0 w-32 h-32 pointer-events-none" viewBox="0 0 200 200">
                                         <path d="M95,0 L200,0 L200,115 C165,65 135,28 95,0 Z" fill="#0d47a1" />
                                         <path d="M55,0 L125,0 C165,40 185,82 200,145 L200,175 C168,98 122,42 55,0 Z" fill="#eab308" />
@@ -883,7 +883,7 @@ const HRVirtualIDCom = () => {
                                     Back Side
                                 </span>
 
-                                <div className="avg-panel relative w-full aspect-[54/86] bg-white rounded-2xl overflow-hidden shadow-[0_20px_60px_rgba(1,10,31,0.18)] border border-slate-200/80 flex flex-col justify-between select-none p-5">
+                                <div className="avg-panel avg-id-artwork relative w-full aspect-[54/86] bg-white rounded-2xl overflow-hidden shadow-[0_20px_60px_rgba(1,10,31,0.18)] border border-slate-200/80 flex flex-col justify-between select-none p-5">
                                     <svg className="absolute top-0 right-0 w-32 h-32 pointer-events-none" viewBox="0 0 200 200">
                                         <path d="M105,0 L200,0 L200,105 C168,60 140,25 105,0 Z" fill="#0d47a1" />
                                         <path d="M60,0 L130,0 C168,38 188,80 200,140 L200,170 C170,95 125,40 60,0 Z" fill="#eab308" />

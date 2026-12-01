@@ -10,6 +10,8 @@ if (!process.env.JWT_SECRET) {
     process.exit(1);
 }
 
+import saClientVisitRoutes from './routes/superadmin/saClientVisitRoutes.js';
+import initializeCoordClientVisitModel from './models/coordinator/CoordClientVisit.js';
 import authRoutes from './routes/authRoutes.js';
 import saEmployeeRoutes from './routes/superadmin/saEmployeeRoutes.js';
 import saCompanyProfileRoutes from './routes/superadmin/saCompanyProfileRoutes.js';
@@ -96,10 +98,11 @@ const initializeDatabase = async () => {
         await initializeReimbursementModels();
         await initializeEmpAssetModel();
         await initializeEmpClientVisitModel();
+        await initializeCoordClientVisitModel();
 
         console.log('All database models initialized and patched sequentially.');
     } catch (error) {
-        console.error('Database initialization failed:', error);
+        throw error;
     }
 };
 
@@ -122,7 +125,11 @@ if (cluster.isPrimary) {
     };
 
     console.log('Executing database schema initializers...');
-    initializeDatabase().then(startWorkers);
+    initializeDatabase().then(startWorkers).catch(async (error) => {
+        console.error('Database initialization failed:', error);
+        process.exitCode = 1;
+        await pool.end();
+    });
 
 } else {
     const app = express();
@@ -175,6 +182,7 @@ if (cluster.isPrimary) {
     });
 
     app.use('/api/auth', authRoutes);
+    app.use('/api/sa-client-visits', saClientVisitRoutes);
     app.use('/api/sa-company-profile', saCompanyProfileRoutes);
     app.use('/api/sa-branches', saBranchRoutes);
     app.use('/api/sa-departments', saDepartmentRoutes);
@@ -200,6 +208,7 @@ if (cluster.isPrimary) {
     app.use('/api/employee-profile', employeeProfileRoutes);
     app.use('/api/attendance', empAttendanceRoutes);
     app.use('/api/leave', empLeaveRoutes);
+    app.use('/api/hr-leave', empLeaveRoutes);
     app.use('/api/payroll', empPayrollRoutes);
     app.use('/api/reimbursements', empReimbursementRoutes);
     app.use('/api/assets', empAssetRoutes);

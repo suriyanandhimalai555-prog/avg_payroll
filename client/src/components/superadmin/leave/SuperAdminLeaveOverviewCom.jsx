@@ -1,3 +1,5 @@
+import LeaveOverviewDetails from './LeaveOverviewDetails';
+import { LeavePaymentBadge } from '../../leave/LeavePayment';
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import {
@@ -19,6 +21,7 @@ const getAuthConfig = () => {
 
 const SuperAdminLeaveOverviewCom = () => {
     const [loading, setLoading] = useState(true);
+    const [selectedRequestId, setSelectedRequestId] = useState(null);
     const [stats, setStats] = useState({ onLeaveToday: 0, pendingGlobal: 0, upcomingLeaves: 0, activePolicies: 0 });
     const [todayLeaves, setTodayLeaves] = useState([]);
     const [departmentStats, setDepartmentStats] = useState([]);
@@ -78,16 +81,17 @@ const SuperAdminLeaveOverviewCom = () => {
             });
 
             const mappedRequests = allRequests.map(req => {
-                const empInfo = empLookup.get(String(req.employee_id)) || {};
+                const empInfo = (req.applicant_role === 'employee' ? empLookup.get(String(req.employee_id)) : null) || {};
                 return {
                     id: req.id,
                     emp_id: req.employee_id,
                     name: `${req.first_name || empInfo.first_name || ''} ${req.last_name || empInfo.last_name || ''}`.trim() || 'Employee',
-                    role: req.designation || empInfo.designation || 'Employee',
+                    role: req.role || 'Employee',
                     company: req.company || empInfo.company || 'Unassigned Company',
                     branch: req.branch || empInfo.branch || 'Unassigned Branch',
                     dept: req.department || empInfo.department || 'Not Assigned',
                     type: req.leave_type,
+                    paid_status: req.paid_status,
                     dates: `${new Date(req.from_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${new Date(req.to_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`,
                     duration: `${req.total_days} Day(s)`,
                     status: req.status,
@@ -827,6 +831,7 @@ const SuperAdminLeaveOverviewCom = () => {
                                                                                         <span className={`w-1.5 h-1.5 rounded-full ${getStatusDot(record.status)}`}></span>
                                                                                         {record.status}
                                                                                     </span>
+                                                                                    <div className="mt-1"><LeavePaymentBadge status={record.status} payment={record.paid_status} /></div>
                                                                                 </td>
 
                                                                                 <td className="px-5 py-4 text-right">
@@ -836,9 +841,11 @@ const SuperAdminLeaveOverviewCom = () => {
                                                                                                 ? 'text-[#0437cc] bg-blue-50 hover:bg-[#0437cc] hover:text-white border border-blue-100'
                                                                                                 : 'text-slate-500 bg-white hover:bg-slate-50 border border-slate-200 hover:text-[#010a1f]'
                                                                                         }`}
+                                                                                        type="button"
+                                                                                        onClick={() => setSelectedRequestId(record.id)}
                                                                                         title="View Detailed Request"
                                                                                     >
-                                                                                        {record.status === 'Pending' ? 'Review' : 'View'}
+                                                                                        View
                                                                                     </button>
                                                                                 </td>
                                                                             </tr>
@@ -858,6 +865,10 @@ const SuperAdminLeaveOverviewCom = () => {
                     )}
                 </div>
             </div>
+            {selectedRequestId !== null && (
+                <LeaveOverviewDetails key={selectedRequestId} requestId={selectedRequestId}
+                    onClose={() => setSelectedRequestId(null)} />
+            )}
         </div>
     );
 };

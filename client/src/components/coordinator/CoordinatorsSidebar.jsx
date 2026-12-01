@@ -177,6 +177,11 @@ const CoordinatorsSidebar = ({ isDesktopCollapsed }) => {
         { title: 'Settings', shortTitle: 'Settings', icon: FaCogs, path: '/coordinator/settings' }
     ];
 
+    const leaveItems = [
+        { title: 'My Leave', shortTitle: 'Leave', icon: FaCalendarCheck, path: '/coordinator/leave' },
+        ...(isHead ? [{ title: 'Team Leave', shortTitle: 'Team Leave', icon: FaClipboardCheck, path: '/coordinator/leave/team' }] : [])
+    ];
+
     const primaryBottomTabs = isHead
         ? [
               { title: 'Dashboard', shortTitle: 'Home', icon: FaTachometerAlt, path: '/coordinator' },
@@ -197,12 +202,14 @@ const CoordinatorsSidebar = ({ isDesktopCollapsed }) => {
               attendanceSubItems[2],
               attendanceSubItems[3],
               bottomItems[1],
-              bottomItems[2]
+              bottomItems[2],
+              ...leaveItems
           ]
         : [
               attendanceSubItems[1],
               bottomItems[1],
-              bottomItems[2]
+              bottomItems[2],
+              ...leaveItems
           ];
 
     const isMoreTabActive = moreSheetItems.some((item) => location.pathname === item.path);
@@ -394,7 +401,7 @@ const CoordinatorsSidebar = ({ isDesktopCollapsed }) => {
                             )}
                         </li>
 
-                        {bottomItems.map((item) => (
+                        {[...bottomItems, ...leaveItems].map((item) => (
                             <SidebarItem
                                 key={item.path}
                                 item={item}
@@ -508,7 +515,7 @@ const CoordinatorsSidebar = ({ isDesktopCollapsed }) => {
                     onClick={() => setIsMoreOpen(false)}
                 >
                     <div
-                        className="w-full max-w-xl bg-white rounded-t-3xl shadow-2xl border-t border-slate-200 p-5 pb-7 space-y-5 animate-in slide-in-from-bottom-6 duration-200"
+                        className="avg-mobile-sheet w-full max-w-xl bg-white rounded-t-3xl shadow-2xl border-t border-slate-200 p-5 pb-7 space-y-5 animate-in slide-in-from-bottom-6 duration-200"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="w-12 h-1.5 bg-slate-200 rounded-full mx-auto -mt-1"></div>

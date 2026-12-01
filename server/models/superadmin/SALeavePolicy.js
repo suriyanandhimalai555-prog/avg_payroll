@@ -6,9 +6,9 @@ const initializeSALeavePolicyModel = async () => {
             id SERIAL PRIMARY KEY,
             company_id INT REFERENCES sa_company_profiles(id) ON DELETE CASCADE,
             branch_id INT REFERENCES sa_branches(id) ON DELETE CASCADE,
+            work_shift_id INT CONSTRAINT sa_leave_policies_work_shift_fk REFERENCES sa_work_shifts(id),
             casual_leave INT DEFAULT 0,
             sick_leave INT DEFAULT 0,
-            earned_leave INT DEFAULT 0,
             carry_forward_status VARCHAR(50) DEFAULT 'Disabled',
             max_carry_forward INT DEFAULT 0,
             maximum_leave_per_month INT DEFAULT 0,
@@ -20,9 +20,9 @@ const initializeSALeavePolicyModel = async () => {
     const alterColumns = [
         "ADD COLUMN IF NOT EXISTS company_id INT REFERENCES sa_company_profiles(id) ON DELETE CASCADE",
         "ADD COLUMN IF NOT EXISTS branch_id INT REFERENCES sa_branches(id) ON DELETE CASCADE",
+        "ADD COLUMN IF NOT EXISTS work_shift_id INT CONSTRAINT sa_leave_policies_work_shift_fk REFERENCES sa_work_shifts(id)",
         "ADD COLUMN IF NOT EXISTS casual_leave INT DEFAULT 0",
         "ADD COLUMN IF NOT EXISTS sick_leave INT DEFAULT 0",
-        "ADD COLUMN IF NOT EXISTS earned_leave INT DEFAULT 0",
         "ADD COLUMN IF NOT EXISTS carry_forward_status VARCHAR(50) DEFAULT 'Disabled'",
         "ADD COLUMN IF NOT EXISTS max_carry_forward INT DEFAULT 0",
         "ADD COLUMN IF NOT EXISTS maximum_leave_per_month INT DEFAULT 0",
@@ -32,58 +32,13 @@ const initializeSALeavePolicyModel = async () => {
         "ALTER COLUMN carry_forward_status TYPE VARCHAR(50)"
     ];
 
-    // ============================================================================
-    // THE BULLETPROOF LEGACY PURGE
-    // Forcefully drops deprecated columns that are throwing 23502 NOT NULL errors
-    // ============================================================================
-    const dropLegacyColumns = [
-        "DROP COLUMN IF EXISTS leave_name CASCADE",
-        "DROP COLUMN IF EXISTS description CASCADE",
-        "DROP COLUMN IF EXISTS allocated_days CASCADE",
-        "DROP COLUMN IF EXISTS paid_status CASCADE",
-        "DROP COLUMN IF EXISTS status CASCADE",
-        "DROP COLUMN IF EXISTS days CASCADE"
-    ];
 
-    const dropProblematicConstraintsQuery = `
-        DO $$ 
-        BEGIN
-            ALTER TABLE sa_leave_policies DROP CONSTRAINT IF EXISTS unique_policy_per_branch;
-        END $$;
-    `;
-
-    try {
-        await pool.query(createTableQuery);
-        
-        for (const alterQuery of alterColumns) {
-            try {
-                await pool.query(`ALTER TABLE sa_leave_policies ${alterQuery};`);
-            } catch (colErr) {
-                if (colErr.code !== '42710') {
-                    console.warn(`Warning mapping SALeavePolicy column: ${alterQuery}`, colErr.message);
-                }
-            }
-        }
-
-        // Execute the legacy column purge to resolve the 500 error
-        for (const dropQuery of dropLegacyColumns) {
-            try {
-                await pool.query(`ALTER TABLE sa_leave_policies ${dropQuery};`);
-            } catch (dropErr) {
-                console.warn(`Warning dropping legacy column: ${dropQuery}`, dropErr.message);
-            }
-        }
-
-        try {
-            await pool.query(dropProblematicConstraintsQuery);
-        } catch (constraintErr) {
-            console.warn(`Warning dropping legacy constraints:`, constraintErr.message);
-        }
-        
-        console.log('SALeavePolicy table constraints and legacy columns purged successfully.');
-    } catch (error) {
-        console.error('Error updating SALeavePolicy table:', error);
+    await pool.query(createTableQuery);
+    for (const alteration of alterColumns) {
+        await pool.query(`ALTER TABLE sa_leave_policies ${alteration};`);
     }
+    await pool.query(`CREATE INDEX IF NOT EXISTS sa_leave_policies_work_shift_idx
+        ON sa_leave_policies(work_shift_id) WHERE work_shift_id IS NOT NULL`);
 };
 
 export default initializeSALeavePolicyModel;

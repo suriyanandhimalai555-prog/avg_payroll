@@ -1,3 +1,4 @@
+import { leavePaymentLabel } from '../leave/leavePaymentLabel.js';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -659,7 +660,7 @@ const EmployeeAttendanceCom = () => {
                 status = sStatus;
             } else if (approvedLeave) {
                 status = 'Leave';
-                leaveName = approvedLeave.leave_type;
+                leaveName = `${approvedLeave.leave_type} · ${leavePaymentLabel('Approved', approvedLeave.paid_status)}`;
             } else if (holidayRecord) {
                 status = 'Holiday';
             } else {

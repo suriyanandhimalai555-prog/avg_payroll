@@ -301,7 +301,9 @@ const EmployeePayrollCom = () => {
             const tableStartY = infoY + leftRows.length * 6.5 + 8;
 
             const combinedDeductions = [
-                { label: 'LOP (Leave Deductions)', amount: record.deductions.totalAttendanceDeduction },
+                { label: 'Unpaid Leave Deduction', amount: record.deductions.unpaidLeaveDeduction },
+                { label: 'Absence Deduction', amount: record.deductions.absenceDeduction },
+                { label: 'Configured Leave Deduction', amount: record.deductions.leaves },
                 { label: 'EPF Deduction', amount: record.deductions.epf },
                 { label: 'ESI Deduction', amount: record.deductions.esi },
                 { label: 'Professional Tax', amount: record.deductions.pt },
@@ -675,7 +677,7 @@ const EmployeePayrollCom = () => {
                                                 
                                                 {/* PAID SECTION */}
                                                 <tr className="bg-slate-50/40">
-                                                    <td className="px-4 py-2 text-[10px] font-bold text-slate-400 uppercase" colSpan="4">Earned / Paid Days</td>
+                                                    <td className="px-4 py-2 text-[10px] font-bold text-slate-400 uppercase" colSpan="4">Payable Days</td>
                                                 </tr>
                                                 <tr className="hover:bg-slate-50/60">
                                                     <td className="px-4 py-3 text-xs font-bold text-green-700 flex items-center gap-2"><FaCheckCircle className="text-green-500" /> Present Days</td>
@@ -690,9 +692,9 @@ const EmployeePayrollCom = () => {
                                                     <td className="px-4 py-3 text-xs font-bold text-green-600 text-right tabular-nums">+ ₹{formatCurrency(currentPayroll.holidayDays * currentPayroll.dailyRate)}</td>
                                                 </tr>
                                                 <tr className="hover:bg-slate-50/60">
-                                                    <td className="px-4 py-3 text-xs font-bold text-green-700 flex items-center gap-2"><FaCheckCircle className="text-green-500" /> Paid Leaves</td>
+                                                    <td className="px-4 py-3 text-xs font-bold text-green-700 flex items-center gap-2"><FaCheckCircle className="text-green-500" /> Approved Paid Leave</td>
                                                     <td className="px-4 py-3 text-sm font-bold text-[#010a1f] text-center tabular-nums">{currentPayroll.paidLeaveDays}</td>
-                                                    <td className="px-4 py-3 text-[11px] font-medium text-slate-500">Approved Paid Quota</td>
+                                                    <td className="px-4 py-3 text-[11px] font-medium text-slate-500">Payable workdays</td>
                                                     <td className="px-4 py-3 text-xs font-bold text-green-600 text-right tabular-nums">+ ₹{formatCurrency(currentPayroll.paidLeaveDays * currentPayroll.dailyRate)}</td>
                                                 </tr>
                                                 {currentPayroll.forgivenDays > 0 && (
@@ -712,14 +714,29 @@ const EmployeePayrollCom = () => {
 
                                                 {/* UNPAID / DEDUCTED SECTION */}
                                                 <tr className="bg-red-50/30">
-                                                    <td className="px-4 py-2 text-[10px] font-bold text-red-400 uppercase" colSpan="4">Deducted (LOP) Days</td>
+                                                    <td className="px-4 py-2 text-[10px] font-bold text-red-400 uppercase" colSpan="4">Loss of Pay</td>
                                                 </tr>
                                                 <tr className="hover:bg-red-50/30">
-                                                    <td className="px-4 py-3 text-xs font-bold text-red-700 flex items-center gap-2"><FaTimesCircle className="text-red-500" /> Deductible Absences</td>
-                                                    <td className="px-4 py-3 text-sm font-bold text-red-600 text-center tabular-nums">{currentPayroll.deductibleMissingDays}</td>
-                                                    <td className="px-4 py-3 text-[11px] font-medium text-slate-600">Total missing minus forgiven days</td>
-                                                    <td className="px-4 py-3 text-xs font-bold text-red-600 text-right tabular-nums">- ₹{formatCurrency(currentPayroll.deductions.totalAttendanceDeduction)}</td>
+                                                    <td className="px-4 py-3 text-xs font-bold text-red-700 flex items-center gap-2"><FaTimesCircle className="text-red-500" /> Unexcused Absences</td>
+                                                    <td className="px-4 py-3 text-sm font-bold text-red-600 text-center tabular-nums">{currentPayroll.absentDays}</td>
+                                                    <td className="px-4 py-3 text-[11px] font-medium text-slate-600">After applicable grace</td>
+                                                    <td className="px-4 py-3 text-xs font-bold text-red-600 text-right tabular-nums">- ₹{formatCurrency(currentPayroll.deductions.absenceDeduction)}</td>
                                                 </tr>
+
+                                                <tr className="hover:bg-red-50/30">
+                                                    <td className="px-4 py-3 text-xs font-bold text-red-700">Approved Unpaid Leave</td>
+                                                    <td className="px-4 py-3 text-sm font-bold text-red-600 text-center">{currentPayroll.unpaidLeaveDays}</td>
+                                                    <td className="px-4 py-3 text-[11px] font-medium text-slate-600">After applicable grace</td>
+                                                    <td className="px-4 py-3 text-xs font-bold text-red-600 text-right">- ₹{formatCurrency(currentPayroll.deductions.unpaidLeaveDeduction)}</td>
+                                                </tr>
+                                                {currentPayroll.unclassifiedLeaveDays > 0 && (
+                                                    <tr>
+                                                        <td className="px-4 py-3 text-xs font-bold text-slate-700">Approved Leave · Payment Unassigned</td>
+                                                        <td className="px-4 py-3 text-sm font-bold text-center">{currentPayroll.unclassifiedLeaveDays}</td>
+                                                        <td className="px-4 py-3 text-[11px] text-slate-500">Historical classification unavailable</td>
+                                                        <td className="px-4 py-3 text-xs text-right">—</td>
+                                                    </tr>
+                                                )}
 
                                                 {/* NON-COUNTABLE SECTION */}
                                                 <tr className="bg-slate-50/40">
@@ -760,17 +777,17 @@ const EmployeePayrollCom = () => {
                                         </div>
                                         <span className="text-slate-300 font-black hidden md:block">-</span>
                                         <div className="flex flex-col items-center flex-1 bg-red-50/50 p-2 rounded-lg border border-red-100">
-                                            <span className="text-[10px] sm:text-xs text-red-500 font-bold">LOP (Leave Deductions)</span>
+                                            <span className="text-[10px] sm:text-xs text-red-500 font-bold">Total Loss of Pay</span>
                                             <span className="text-sm font-black text-red-600">₹{formatCurrency(currentPayroll.deductions.totalAttendanceDeduction)}</span>
                                             <span className="text-[9px] text-red-400 font-bold mt-0.5">({currentPayroll.deductibleMissingDays} Days)</span>
                                         </div>
                                         <span className="text-slate-300 font-black hidden md:block">-</span>
                                         <div className="flex flex-col items-center flex-1 bg-orange-50/50 p-2 rounded-lg border border-orange-100">
-                                            <span className="text-[10px] sm:text-xs text-orange-500 font-bold">EPF, Tax & Statutory</span>
+                                            <span className="text-[10px] sm:text-xs text-orange-500 font-bold">Other Deductions</span>
                                             <span className="text-sm font-black text-orange-600">
-                                                ₹{formatCurrency(currentPayroll.deductions.epf + currentPayroll.deductions.esi + currentPayroll.deductions.healthInsurance + currentPayroll.deductions.pt + currentPayroll.deductions.tds)}
+                                                ₹{formatCurrency(currentPayroll.otherDeductions)}
                                             </span>
-                                            <span className="text-[9px] text-orange-400 font-bold mt-0.5">(Deducted via Basic)</span>
+                                            <span className="text-[9px] text-orange-400 font-bold mt-0.5">(Statutory and configured)</span>
                                         </div>
                                         <span className="text-slate-300 font-black hidden md:block">=</span>
                                         <div className="flex flex-col items-center bg-green-50 px-5 py-3 rounded-lg border border-green-200 shadow-sm flex-1">

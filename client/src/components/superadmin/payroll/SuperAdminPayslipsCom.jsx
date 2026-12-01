@@ -895,7 +895,9 @@ const SuperAdminPayslipsCom = () => {
         ].filter((e) => e.amount > 0);
 
         const combinedDeductions = [
-            { label: 'LOP (Leave Deductions)', amount: record.deductions?.totalAttendanceDeduction || 0 },
+            { label: 'Unpaid Leave Deduction', amount: record.deductions?.unpaidLeaveDeduction || 0 },
+            { label: 'Absence Deduction', amount: record.deductions?.absenceDeduction ?? record.deductions?.totalAttendanceDeduction ?? 0 },
+            { label: 'Configured Leave Deduction', amount: record.deductions?.leaves || 0 },
             { label: 'EPF Deduction', amount: record.deductions?.epf || 0 },
             { label: 'ESI Deduction', amount: record.deductions?.esi || 0 },
             { label: 'Professional Tax', amount: record.deductions?.pt || 0 },
@@ -1205,6 +1207,12 @@ const SuperAdminPayslipsCom = () => {
                                 </td>
                                 <td className="px-5 py-4">
                                     <p className="text-xs sm:text-sm font-bold text-red-600 tabular-nums whitespace-nowrap">-{formatCurrency(record.totalDeductions)}</p>
+                                    {record.unpaidLeaveDays !== undefined && (
+                                        <p className="mt-0.5 text-[10px] text-slate-500 whitespace-nowrap">
+                                            {record.paidLeaveDays} paid / {record.unpaidLeaveDays} unpaid · LOP {record.deductibleMissingDays} days
+                                            <br />Unpaid leave deduction ₹{formatCurrency(record.deductions.unpaidLeaveDeduction)}
+                                        </p>
+                                    )}
                                 </td>
                                 <td className="px-5 py-4">
                                     <p className="text-xs sm:text-sm font-black text-green-700 tabular-nums whitespace-nowrap">{formatCurrency(record.netSalary)}</p>

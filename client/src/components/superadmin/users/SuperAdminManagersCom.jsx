@@ -553,7 +553,7 @@ const SuperAdminManagersCom = () => {
             <div className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className={`absolute -top-16 -right-16 w-56 h-56 rounded-full blur-3xl pointer-events-none transition-colors duration-300 ${isEditing ? 'bg-[#0437cc]/[0.05]' : 'bg-[#f77704]/[0.06]'}`}></div>
 
-                <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                         <span className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-white shadow-lg shrink-0 transition-all duration-300 ${isEditing
                             ? 'bg-gradient-to-br from-[#0437cc] to-[#1f56d6] shadow-[#0437cc]/25'
@@ -578,7 +578,7 @@ const SuperAdminManagersCom = () => {
                         </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto shrink-0">
+                    <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 w-full lg:w-auto shrink-0">
                         <Button
                             variant="outline"
                             icon={FaTable}

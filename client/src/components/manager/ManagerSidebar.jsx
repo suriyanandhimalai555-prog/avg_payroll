@@ -271,6 +271,7 @@ const ManagerSidebar = ({ isOpen, toggleMobileSidebar, isDesktopCollapsed, setIs
                 { name: 'Directory Log', path: '/manager/attendance/directory', show: p.teamAttendance?.directory }
             ]
         },
+        { title: 'My Leave', icon: FaPlaneDeparture, path: '/manager/leave', show: true },
         {
             title: 'Leave Approvals', icon: FaPlaneDeparture, show: p.leaveApprovals?.pending || p.leaveApprovals?.approved || p.leaveApprovals?.calendar,
             subItems: [

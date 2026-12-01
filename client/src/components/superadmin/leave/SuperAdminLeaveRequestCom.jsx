@@ -1,3 +1,6 @@
+import { Link } from 'react-router-dom';
+import { LeavePaymentBadge, LeavePaymentSelect } from '../../leave/LeavePayment';
+import { leavePaymentLabel } from '../../leave/leavePaymentLabel.js';
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import {
@@ -18,12 +21,11 @@ const getAuthConfig = () => ({
     }
 });
 
-const SuperAdminLeaveRequestCom = () => {
+const SuperAdminLeaveRequestCom = ({ showPoliciesLink = false }) => {
     const { user } = useAuth();
 
     const [loading, setLoading] = useState(true);
     const [requests, setRequests] = useState([]);
-    const [stats, setStats] = useState({ total: 0, pending: 0, approved: 0, rejected: 0 });
     const [toastMsg, setToastMsg] = useState({ text: '', type: '' });
 
     const [companies, setCompanies] = useState([]);
@@ -31,7 +33,11 @@ const SuperAdminLeaveRequestCom = () => {
     const [departments, setDepartments] = useState([]);
 
     const [searchTerm, setSearchTerm] = useState('');
+    const [reviewRemarks, setReviewRemarks] = useState('');
+    const [applicantBalances, setApplicantBalances] = useState(null);
     const [statusFilter, setStatusFilter] = useState('Pending');
+    const [paymentFilter, setPaymentFilter] = useState('All');
+    const [payment, setPayment] = useState('');
     const [roleFilter, setRoleFilter] = useState('All');
     const [companyFilter, setCompanyFilter] = useState('All');
     const [branchFilter, setBranchFilter] = useState('All');
@@ -80,7 +86,7 @@ const SuperAdminLeaveRequestCom = () => {
             });
 
             const liveData = (leaveRes.data || []).map(req => {
-                const empInfo = empLookup.get(String(req.employee_id)) || {};
+                const empInfo = (req.applicant_role === 'employee' ? empLookup.get(String(req.employee_id)) : null) || {};
                 return {
                     id: req.id,
                     emp_id: req.employee_id,
@@ -91,23 +97,20 @@ const SuperAdminLeaveRequestCom = () => {
                     company: req.company || empInfo.company || 'Unassigned Company',
                     branch: req.branch || empInfo.branch || 'Unassigned Branch',
                     department: req.department || empInfo.department || 'Not Assigned',
+                    designation: req.designation || empInfo.designation || '—',
                     leave_type: req.leave_type,
                     from_date: req.from_date,
                     to_date: req.to_date,
                     total_days: req.total_days,
                     reason: req.reason,
                     status: req.status,
+                    paid_status: req.paid_status,
+                    review_remarks: req.review_remarks,
                     submitted_on: req.applied_on
                 };
             });
 
             setRequests(liveData);
-            setStats({
-                total: liveData.length,
-                pending: liveData.filter(r => r.status === 'Pending').length,
-                approved: liveData.filter(r => r.status === 'Approved').length,
-                rejected: liveData.filter(r => r.status === 'Rejected').length
-            });
         } catch (error) {
             console.error('Failed to fetch leave requests:', error);
         } finally {
@@ -132,10 +135,18 @@ const SuperAdminLeaveRequestCom = () => {
         return Array.from(set).sort((a, b) => a.localeCompare(b));
     }, [departments, requests]);
 
+    const stats = useMemo(() => ({
+        total: requests.length,
+        pending: requests.filter(record => record.status === 'Pending').length,
+        paid: requests.filter(record => record.status === 'Approved' && record.paid_status === 'Paid').length,
+        unpaid: requests.filter(record => record.status === 'Approved' && record.paid_status === 'Unpaid').length
+    }), [requests]);
+
     const filteredRequests = useMemo(() => {
         return requests.filter(record => {
             const matchesSearch = `${record.first_name} ${record.last_name} ${record.emp_id} ${record.department} ${record.company} ${record.branch}`.toLowerCase().includes(searchTerm.toLowerCase());
             const matchesStatus = statusFilter === 'All' || record.status === statusFilter;
+            const matchesPayment = paymentFilter === 'All' || (record.status === 'Approved' && record.paid_status === paymentFilter);
             const matchesRole = roleFilter === 'All' || record.role === roleFilter;
             const matchesCompany = companyFilter === 'All' || record.company === companyFilter;
             const matchesBranch = branchFilter === 'All' || record.branch === branchFilter;
@@ -148,9 +159,9 @@ const SuperAdminLeaveRequestCom = () => {
                 matchesMonth = recordMonthYear === monthFilter;
             }
 
-            return matchesSearch && matchesStatus && matchesRole && matchesCompany && matchesBranch && matchesDept && matchesMonth;
+            return matchesSearch && matchesStatus && matchesPayment && matchesRole && matchesCompany && matchesBranch && matchesDept && matchesMonth;
         });
-    }, [requests, searchTerm, statusFilter, roleFilter, companyFilter, branchFilter, deptFilter, monthFilter]);
+    }, [requests, searchTerm, statusFilter, paymentFilter, roleFilter, companyFilter, branchFilter, deptFilter, monthFilter]);
 
     const groupedRequests = useMemo(() => {
         const companyMap = new Map();
@@ -213,7 +224,8 @@ const SuperAdminLeaveRequestCom = () => {
             branchFilter !== 'All' ||
             deptFilter !== 'All' ||
             roleFilter !== 'All' ||
-            monthFilter !== 'All';
+            monthFilter !== 'All' ||
+            paymentFilter !== 'All';
 
         if (hasActiveFilter) {
             const nextComps = {};
@@ -232,7 +244,7 @@ const SuperAdminLeaveRequestCom = () => {
             setExpandedCompanies(prev => (Object.keys(prev).length === 0 && firstComp ? { [firstComp.companyName]: true } : prev));
             setExpandedBranches(prev => (Object.keys(prev).length === 0 && firstBranch ? { [firstBranch.branchKey]: true } : prev));
         }
-    }, [groupedRequests, searchTerm, companyFilter, branchFilter, deptFilter, roleFilter, monthFilter]);
+    }, [groupedRequests, searchTerm, companyFilter, branchFilter, deptFilter, roleFilter, monthFilter, paymentFilter]);
 
     const toggleCompany = (companyName) => {
         setExpandedCompanies(prev => ({ ...prev, [companyName]: !prev[companyName] }));
@@ -270,7 +282,7 @@ const SuperAdminLeaveRequestCom = () => {
     const handleExportExcel = () => {
         if (filteredRequests.length === 0) return alert('No records to export.');
 
-        let csvContent = 'Employee ID,First Name,Last Name,Company,Branch,Department,Leave Type,From Date,To Date,Total Days,Status,Reason,Submitted On\n';
+        let csvContent = 'Employee ID,First Name,Last Name,Company,Branch,Department,Leave Type,From Date,To Date,Total Days,Status,Leave Payment Type,Reason,Submitted On\n';
 
         filteredRequests.forEach(req => {
             const empId = req.emp_id || 'N/A';
@@ -287,7 +299,7 @@ const SuperAdminLeaveRequestCom = () => {
             const reason = (req.reason || '').replace(/(\r\n|\n|\r|,)/gm, ' ');
             const submitted = new Date(req.submitted_on).toISOString();
 
-            csvContent += `${empId},${fName},${lName},${comp},${br},${dept},${lType},${fDate},${tDate},${tDays},${stat},"${reason}",${submitted}\n`;
+            csvContent += `${empId},${fName},${lName},${comp},${br},${dept},${lType},${fDate},${tDate},${tDays},${stat},${leavePaymentLabel(req.status, req.paid_status)},"${reason}",${submitted}\n`;
         });
 
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -303,22 +315,18 @@ const SuperAdminLeaveRequestCom = () => {
     const handleAction = async (id, action) => {
         setIsActionLoading(true);
         try {
-            await axios.put(`${import.meta.env.VITE_API_URL}/api/leave/status/${id}`, { status: action }, getAuthConfig());
-
-            setRequests(prev => prev.map(req => req.id === id ? { ...req, status: action } : req));
-            setStats(prev => ({
-                ...prev,
-                pending: prev.pending - 1,
-                approved: action === 'Approved' ? prev.approved + 1 : prev.approved,
-                rejected: action === 'Rejected' ? prev.rejected + 1 : prev.rejected,
-            }));
+            const { data } = await axios.put(`${import.meta.env.VITE_API_URL}/api/leave/status/${id}`, {
+                status: action, paid_status: action === 'Approved' ? payment : null, remarks: reviewRemarks
+            }, getAuthConfig());
+            const { status, paid_status, review_remarks } = data.request;
+            setRequests(prev => prev.map(req => req.id === id ? { ...req, status, paid_status, review_remarks } : req));
             setViewRecord(null);
 
             setToastMsg({ text: `Leave request ${action.toLowerCase()} successfully.`, type: 'success' });
             setTimeout(() => setToastMsg({ text: '', type: '' }), 4000);
         } catch (error) {
             console.error('Action Failed:', error);
-            setToastMsg({ text: 'Failed to process request. Check connection.', type: 'error' });
+            setToastMsg({ text: error.response?.data?.message || 'Failed to process request.', type: 'error' });
             setTimeout(() => setToastMsg({ text: '', type: '' }), 4000);
         } finally {
             setIsActionLoading(false);
@@ -418,7 +426,7 @@ const SuperAdminLeaveRequestCom = () => {
 
             {viewRecord && (
                 <div className="avg-dialog-overlay dm-sans-root fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200">
-                    <div role="dialog" aria-labelledby="superadminleaverequestcom-dialog-1" className="avg-dialog relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto flex flex-col custom-scrollbar">
+                    <div role="dialog" aria-modal="true" aria-labelledby="superadminleaverequestcom-dialog-1" className="avg-dialog relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto flex flex-col custom-scrollbar">
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-teal-500 via-[#0437cc] to-blue-500"></div>
 
                         <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50/40 sticky top-0 z-10 backdrop-blur-sm">
@@ -500,13 +508,37 @@ const SuperAdminLeaveRequestCom = () => {
                                 <p className="text-xs sm:text-sm font-medium text-slate-700 leading-relaxed italic relative z-10">
                                     "{viewRecord.reason}"
                                 </p>
+                                <div className="mt-2"><LeavePaymentBadge status={viewRecord.status} payment={viewRecord.paid_status} /></div>
+                                {viewRecord.review_remarks && <p className="text-sm mt-2">Review remarks · {viewRecord.review_remarks}</p>}
+                                {viewRecord.status === 'Pending' && (
+                                    <label className="block text-sm mt-3">
+                                        Review remarks (optional)
+                                        <textarea className="block w-full border p-2" value={reviewRemarks}
+                                            maxLength={2000} onChange={event => setReviewRemarks(event.target.value)} />
+                                    </label>
+                                )}
+                                <Button variant="outline" className="avg-action mt-3" onClick={async () => {
+                                    try {
+                                        const { data } = await axios.get(`${import.meta.env.VITE_API_URL}/api/leave/applicant-balances/${viewRecord.id}`, getAuthConfig());
+                                        setApplicantBalances({ id: viewRecord.id, values: data });
+                                    } catch (error) {
+                                        setApplicantBalances({ id: viewRecord.id, error: error.response?.data?.message || 'Unable to load leave balances.' });
+                                    }
+                                }}>View applicant balances</Button>
+                                {applicantBalances?.id === viewRecord.id && (
+                                    applicantBalances.error ? <p role="alert" className="text-red-700 mt-2">{applicantBalances.error}</p>
+                                        : <ul className="mt-2 text-sm">{applicantBalances.values.map(item =>
+                                            <li key={item.leave_type}>{item.leave_type} · {item.remaining_days} of {item.total_days} days remaining</li>
+                                        )}</ul>
+                                )}
                             </div>
 
                             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between text-[10px] text-slate-400 font-medium px-2 gap-2">
                                 <span>Submitted on: {new Date(viewRecord.submitted_on).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</span>
-                                <span>{viewRecord.company} • {viewRecord.branch} • {viewRecord.department}</span>
+                                <span>{viewRecord.company} • {viewRecord.branch} • {viewRecord.department} • {viewRecord.designation}</span>
                             </div>
 
+                            {viewRecord.status === 'Pending' && <LeavePaymentSelect value={payment} onChange={setPayment} />}
                             {viewRecord.status === 'Pending' && (
                                 <div className="pt-4 flex gap-3 border-t border-slate-100">
                                     <Button
@@ -521,7 +553,7 @@ const SuperAdminLeaveRequestCom = () => {
                                     <Button
                                         variant="primary"
                                         fullWidth
-                                        disabled={isActionLoading}
+                                        disabled={isActionLoading || !payment}
                                         onClick={() => handleAction(viewRecord.id, 'Approved')}
                                         className="avg-action bg-green-600 hover:bg-green-700 focus:ring-green-600 border-none shadow-lg shadow-green-500/25 py-3 rounded-xl"
                                     >
@@ -545,6 +577,7 @@ const SuperAdminLeaveRequestCom = () => {
                         </div>
                         <h1 className="text-xl sm:text-2xl font-bold text-[#010a1f] tracking-tight truncate">Global Leave Requests</h1>
                         <p className="text-xs sm:text-sm text-slate-500 mt-1 truncate">Oversee, approve, or reject time-off applications across the entire organization.</p>
+                        {showPoliciesLink && <Link className="mt-2 inline-block text-xs font-semibold text-blue-600" to="../../leave/policies" relative="path">Manage leave policies</Link>}
                     </div>
                     <div className="flex items-center shrink-0 w-full md:w-auto">
                         <Button
@@ -563,8 +596,8 @@ const SuperAdminLeaveRequestCom = () => {
                 {[
                     { label: 'Total Requests', value: stats.total, icon: FaClipboardCheck, color: 'text-[#0437cc]', bg: 'bg-blue-50', border: 'border-l-[#0437cc]' },
                     { label: 'Pending Review', value: stats.pending, icon: FaClock, color: 'text-orange-600', bg: 'bg-orange-50', border: 'border-l-orange-500' },
-                    { label: 'Approved', value: stats.approved, icon: FaCheckCircle, color: 'text-green-600', bg: 'bg-green-50', border: 'border-l-green-500' },
-                    { label: 'Rejected', value: stats.rejected, icon: FaTimesCircle, color: 'text-red-600', bg: 'bg-red-50', border: 'border-l-red-500' }
+                    { label: 'Approved Paid Leave', value: stats.paid, icon: FaCheckCircle, color: 'text-green-600', bg: 'bg-green-50', border: 'border-l-green-500' },
+                    { label: 'Approved Unpaid Leave', value: stats.unpaid, icon: FaTimesCircle, color: 'text-red-600', bg: 'bg-red-50', border: 'border-l-red-500' }
                 ].map((stat, index) => (
                     <div key={index} className={`avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex flex-col gap-3 border-l-4 transition-all hover:shadow-md hover:-translate-y-0.5 ${stat.border}`}>
                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${stat.bg}`}>
@@ -681,6 +714,8 @@ const SuperAdminLeaveRequestCom = () => {
                                 <option value="All">All Roles</option>
                                 <option value="Employee">Employees</option>
                                 <option value="Manager">Managers</option>
+                                <option value="Coordinator Head">Coordinator Heads</option>
+                                <option value="Coordinator">Coordinators</option>
                                 <option value="HR">HR Personnel</option>
                             </select>
                         </div>
@@ -688,14 +723,28 @@ const SuperAdminLeaveRequestCom = () => {
                         <div className="avg-panel flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
                             <FaFilter className="text-slate-400 text-[10px] shrink-0" />
                             <select
+                                aria-label="Request status"
                                 value={statusFilter}
-                                onChange={(e) => setStatusFilter(e.target.value)}
+                                onChange={(e) => { setStatusFilter(e.target.value); if (e.target.value !== 'Approved') setPaymentFilter('All'); }}
                                 className="text-[11px] sm:text-xs font-bold text-[#010a1f] pl-2 pr-3 py-2 outline-none cursor-pointer appearance-none bg-transparent w-full"
                             >
                                 <option value="All">All Statuses</option>
                                 <option value="Pending">Pending</option>
                                 <option value="Approved">Approved</option>
                                 <option value="Rejected">Rejected</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                        <div className="avg-panel rounded-xl border border-slate-200 bg-white shadow-sm">
+                            <select aria-label="Payment filter" value={paymentFilter}
+                                onChange={event => {
+                                    setPaymentFilter(event.target.value);
+                                    if (event.target.value !== 'All') setStatusFilter('Approved');
+                                }}
+                                className="w-full rounded-xl bg-transparent px-3 py-2 text-xs font-bold">
+                                <option value="All">All Payment Types</option>
+                                <option value="Paid">Paid Leave</option>
+                                <option value="Unpaid">Unpaid Leave</option>
                             </select>
                         </div>
                     </div>
@@ -878,11 +927,12 @@ const SuperAdminLeaveRequestCom = () => {
                                                                                         }`}></span>
                                                                                         {record.status}
                                                                                     </span>
+                                                                                    <div className="mt-1"><LeavePaymentBadge status={record.status} payment={record.paid_status} /></div>
                                                                                 </td>
 
                                                                                 <td className="px-5 py-4 text-right">
                                                                                     <button
-                                                                                        onClick={() => setViewRecord(record)}
+                                                                                        onClick={() => { setViewRecord(record); setReviewRemarks(''); setPayment(''); setApplicantBalances(null); }}
                                                                                         className={`avg-action w-auto h-8 px-3 inline-flex items-center gap-2 justify-center transition-all rounded-lg shadow-sm text-[11px] font-bold ${
                                                                                             record.status === 'Pending'
                                                                                                 ? 'text-[#0437cc] bg-blue-50 hover:bg-[#0437cc] hover:text-white border border-blue-100'

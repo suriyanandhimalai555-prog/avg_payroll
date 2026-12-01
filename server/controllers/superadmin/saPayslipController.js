@@ -1,3 +1,5 @@
+import { calculateEmployeePayroll, payrollEmployeeQuery, payrollInputs, payrollPeriods } from '../../services/employeePayrollService.js';
+import { workDate } from '../../utils/workDate.js';
 import pool from '../../config/db.js';
 import { sendMicrosoftEmail, isMicrosoftGraphConfigured } from '../../services/microsoftGraphService.js';
 import dotenv from 'dotenv';
@@ -11,108 +13,27 @@ const formatCurrency = (amount) => {
 // 1. Fetch all employees and calculate REAL-TIME current month payslip records
 export const getAllPayslips = async (req, res) => {
     try {
-        const employeesRes = await pool.query(`SELECT * FROM sa_employees WHERE status = 'Active' ORDER BY company ASC, branch ASC, first_name ASC;`);
-        
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = now.getMonth();
-        const monthLabel = now.toLocaleString('default', { month: 'long', year: 'numeric' });
-        
-        // Fetch all attendance for the current month
-        const firstDay = new Date(year, month, 1).toLocaleDateString('en-CA');
-        const lastDay = new Date(year, month + 1, 0).toLocaleDateString('en-CA');
-        const totalDaysInMonth = new Date(year, month + 1, 0).getDate();
-        
-        const attRes = await pool.query(`SELECT employee_id, status FROM emp_attendance WHERE date >= $1 AND date <= $2`, [firstDay, lastDay]);
-        
-        // Calculate total countable working days in the month (Excluding Sundays & 2nd/4th Saturdays)
-        let countableDays = 0;
-        for (let d = 1; d <= totalDaysInMonth; d++) {
-            const date = new Date(year, month, d);
-            const day = date.getDay();
-            const weekOfMonth = Math.ceil(d / 7);
-            if (!(day === 0 || (day === 6 && (weekOfMonth === 2 || weekOfMonth === 4)))) {
-                countableDays++;
-            }
-        }
-        if (countableDays === 0) countableDays = 1; // Safety fallback
-        
-        // Calculate elapsed working days for live mid-month LOP projection
-        const todayDate = now.getDate();
-        let passedCountableDays = 0;
-        for (let d = 1; d <= todayDate; d++) {
-            const date = new Date(year, month, d);
-            const day = date.getDay();
-            const weekOfMonth = Math.ceil(d / 7);
-            if (!(day === 0 || (day === 6 && (weekOfMonth === 2 || weekOfMonth === 4)))) {
-                passedCountableDays++;
-            }
-        }
-
-        const payslips = employeesRes.rows.map(emp => {
-            const empId = emp.employee_id;
-            const empAtt = attRes.rows.filter(a => a.employee_id === empId);
-            
-            const presentDays = empAtt.filter(a => a.status === 'Present').length;
-            const holidayDays = empAtt.filter(a => a.status === 'Holiday').length;
-            const paidLeaveDays = empAtt.filter(a => a.status === 'Leave').length;
-            const totalPaidDays = presentDays + holidayDays + paidLeaveDays;
-            
-            const grossSalary = Number(emp.monthly_salary) || 0;
-            const dailyRate = grossSalary / countableDays;
-            
-            let missingDays = passedCountableDays - totalPaidDays;
-            if (missingDays < 0) missingDays = 0;
-            
-            const totalAttendanceDeduction = missingDays * dailyRate;
-            
-            const epf = Number(emp.epf) || 0;
-            const esi = Number(emp.esi) || 0;
-            const healthInsurance = Number(emp.health_insurance) || 0;
-            const pt = Number(emp.pt) || 0;
-            const tds = Number(emp.tds) || 0;
-            const explicitLeaves = Number(emp.leaves) || 0;
-            
-            const totalDeductions = epf + esi + healthInsurance + pt + tds + explicitLeaves + totalAttendanceDeduction;
-            const netSalary = grossSalary - totalDeductions;
-
-            return {
-                id: emp.id,
-                employee_name: `${emp.first_name || ''} ${emp.last_name || ''}`.trim(),
-                employee_id: emp.employee_id,
-                email: emp.email,
-                designation: emp.designation,
-                department: emp.department,
-                company: emp.company || 'Unassigned',
-                branch: emp.branch || 'Unassigned',
-                monthLabel: monthLabel,
-                doj: emp.joining_date,
-                grossSalary: grossSalary,
-                totalDeductions: totalDeductions,
-                netSalary: netSalary,
-                status: 'Generated', // Default status
-                account_number: emp.account_number,
-                ifsc_code: emp.ifsc,
-                bank_name: emp.bank_name,
-                earnings: {
-                    basic: Number(emp.basic_salary) || 0,
-                    hra: Number(emp.hra) || 0,
-                    conveyance: Number(emp.conveyance) || 0,
-                    medical: Number(emp.medical) || 0,
-                    specialAllowance: Number(emp.special_allowance) || 0,
-                    otherAllowances: Number(emp.other_allowances) || 0,
-                },
-                deductions: {
-                    epf,
-                    esi,
-                    healthInsurance,
-                    pt,
-                    tds,
-                    leaves: explicitLeaves,
-                    totalAttendanceDeduction
-                }
-            };
-        });
+        const { rows: employees } = await pool.query(`${payrollEmployeeQuery}
+            WHERE e.status='Active' ORDER BY e.company, e.branch, e.first_name`);
+        const today = workDate();
+        const periods = payrollPeriods(1, today);
+        const inputs = await payrollInputs(employees, periods);
+        const payslips = employees.map(emp => ({
+            ...calculateEmployeePayroll(emp, periods[0], inputs.get(emp.employee_id), today),
+            id: emp.id,
+            employee_name: `${emp.first_name || ''} ${emp.last_name || ''}`.trim(),
+            employee_id: emp.employee_id,
+            email: emp.email,
+            designation: emp.designation,
+            department: emp.department,
+            company: emp.company || 'Unassigned',
+            branch: emp.branch || 'Unassigned',
+            doj: emp.joining_date,
+            status: 'Generated', // Default status
+            account_number: emp.account_number,
+            ifsc_code: emp.ifsc,
+            bank_name: emp.bank_name
+        }));
 
         res.status(200).json(payslips);
     } catch (error) {
@@ -236,6 +157,12 @@ const generatePayslipEmailHtml = (record) => {
                                     </tr>
                                 </table>
 
+                                ${record.unpaidLeaveDays !== undefined ? `
+                                <p style="color: #475569; font-size: 13px; text-align: center;">
+                                    Approved paid leave: ${Number(record.paidLeaveDays) || 0} day(s) &nbsp;·&nbsp;
+                                    Approved unpaid leave: ${Number(record.unpaidLeaveDays) || 0} day(s)
+                                    <br />Unpaid leave deduction: ₹${formatCurrency(record.deductions?.unpaidLeaveDeduction)}
+                                </p>` : ''}
                                 <p style="color: #475569; font-size: 14px; line-height: 1.6; margin: 0 0 25px 0; text-align: center; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">
                                     Please find your official payslip attached to this email. For a full breakdown of your earnings and deductions, you can also log in to your employee portal.
                                 </p>

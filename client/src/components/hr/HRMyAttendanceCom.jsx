@@ -1,3 +1,5 @@
+import { leavePaymentLabel } from '../leave/leavePaymentLabel.js';
+import { leaveOnDate } from '../leave/leaveCalendar';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import axios from 'axios';
 import Countdown from 'react-countdown';
@@ -32,6 +34,7 @@ const HRMyAttendanceCom = () => {
 
     // Filter States
     const [selectedMonthYear, setSelectedMonthYear] = useState('');
+    const [approvedLeaves, setApprovedLeaves] = useState([]);
     const [historyFilterStatus, setHistoryFilterStatus] = useState('All');
     const [historyFilterMonth, setHistoryFilterMonth] = useState('All');
 
@@ -54,18 +57,19 @@ const HRMyAttendanceCom = () => {
             return;
         }
         try {
-            const [attRes, hrListRes, shiftRes] = await Promise.all([
+            const [attRes, hrListRes, shiftRes, holRes] = await Promise.all([
                 axios.get(
                     `${import.meta.env.VITE_API_URL}/api/hr-attendance/${hrIdentifier}`,
                     { headers: { Authorization: `Bearer ${sessionStorage.getItem('token')}` } }
                 ),
                 axios.get(`${import.meta.env.VITE_API_URL}/api/sa-hr-users`).catch(() => ({ data: [] })),
                 axios.get(`${import.meta.env.VITE_API_URL}/api/sa-shifts`).catch(() => ({ data: [] })),
-                axios.get(`${import.meta.env.VITE_API_URL}/api/sa-holidays`).catch(() => ({ data: [] }))
+                axios.get(`${import.meta.env.VITE_API_URL}/api/leave/holidays`).catch(() => ({ data: [] }))
             ]);
 
             const fetchedHistory = attRes.data?.history || (Array.isArray(attRes.data) ? attRes.data : []);
             setFullHistory(fetchedHistory);
+            setApprovedLeaves(attRes.data?.approved_leaves || []);
             setHolidays(holRes.data || []);
 
             // Establish HR Joining Date for Calendar Boundary
@@ -370,6 +374,7 @@ const HRMyAttendanceCom = () => {
             }
 
             // Core Status Evaluation Logic
+            const leave = leaveOnDate(approvedLeaves, dateStr);
             let status = 'Absent';
             if (sessions.length > 0) {
                 status = late_minutes > 0 ? 'Late' : 'Present';
@@ -377,6 +382,8 @@ const HRMyAttendanceCom = () => {
                 status = (holidayRecord.type === 'WEEKLY_OFF' || holidayRecord.type === 'Weekend Holiday') ? 'Week Off' : 'Holiday';
             } else if (dateObj.getDay() === 0 || dateObj.getDay() === 6) {
                 status = 'Week Off'; // Fallback if weekend generation was not run
+            } else if (leave) {
+                status = 'On Leave';
             }
 
             return {
@@ -389,6 +396,7 @@ const HRMyAttendanceCom = () => {
                 late_minutes,
                 total_hours_sum,
                 status,
+                leaveName: status === 'On Leave' ? `${leave.leave_type} · ${leavePaymentLabel('Approved', leave.paid_status)}` : null,
                 holidayName: holidayRecord ? holidayRecord.holiday_name : null
             };
         });
@@ -421,6 +429,7 @@ const HRMyAttendanceCom = () => {
         if (status === 'Late') return 'text-orange-700 bg-orange-50 border-orange-200';
         if (status === 'Absent') return 'text-red-700 bg-red-50 border-red-200';
         if (status === 'Week Off') return 'text-purple-700 bg-purple-50 border-purple-200';
+        if (status === 'On Leave') return 'text-[#0437cc] bg-blue-50 border-blue-200';
         if (status === 'Holiday') return 'text-[#0437cc] bg-blue-50 border-blue-200';
         return 'text-slate-600 bg-slate-50 border-slate-200';
     };
@@ -960,6 +969,7 @@ const HRMyAttendanceCom = () => {
                                             <option value="Present">Present</option>
                                             <option value="Late">Late</option>
                                             <option value="Absent">Absent</option>
+                                            <option value="On Leave">On Leave</option>
                                             <option value="Week Off">Week Off</option>
                                             <option value="Holiday">Holiday</option>
                                         </select>
@@ -1061,7 +1071,7 @@ const HRMyAttendanceCom = () => {
                                                                 ) : (
                                                                     <div className="text-center py-4">
                                                                         <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center mx-auto mb-2 border border-slate-100">
-                                                                            {group.status === 'Holiday' || group.status === 'Week Off' ? (
+                                                                            {group.status === 'On Leave' ? <p className="text-sm text-slate-500">{group.leaveName}</p> : group.status === 'Holiday' || group.status === 'Week Off' ? (
                                                                                 <FaUmbrellaBeach className="text-purple-400" />
                                                                             ) : (
                                                                                 <FaTimes className="text-red-400" />
@@ -1220,7 +1230,7 @@ const HRMyAttendanceCom = () => {
                                                                     ) : (
                                                                         <div className="col-span-2 text-center py-6">
                                                                             <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center mx-auto mb-2 border border-slate-100">
-                                                                                {group.status === 'Holiday' || group.status === 'Week Off' ? (
+                                                                                {group.status === 'On Leave' ? <p className="text-sm text-slate-500">{group.leaveName}</p> : group.status === 'Holiday' || group.status === 'Week Off' ? (
                                                                                     <FaUmbrellaBeach className="text-purple-400" />
                                                                                 ) : (
                                                                                     <FaTimes className="text-red-400" />

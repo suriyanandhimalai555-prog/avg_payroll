@@ -149,8 +149,8 @@ const CoordinatorsDashboardCom = () => {
             const requests = [
                 axios.get(`${import.meta.env.VITE_API_URL}/api/attendance/${idStr}`, getAuthConfig()).catch(() => ({ data: { history: [] } })),
                 axios.get(`${import.meta.env.VITE_API_URL}/api/attendance/shift/${idStr}`, getAuthConfig()).catch(() => ({ data: null })),
-                axios.get(`${import.meta.env.VITE_API_URL}/api/leave/balances/${idStr}`, getAuthConfig()).catch(() => ({ data: [] })),
-                axios.get(`${import.meta.env.VITE_API_URL}/api/leave/requests/${idStr}`, getAuthConfig()).catch(() => ({ data: [] }))
+                axios.get(`${import.meta.env.VITE_API_URL}/api/leave/balances`, getAuthConfig()).catch(() => ({ data: [] })),
+                axios.get(`${import.meta.env.VITE_API_URL}/api/leave/requests`, getAuthConfig()).catch(() => ({ data: [] }))
             ];
 
             if (isHead) {

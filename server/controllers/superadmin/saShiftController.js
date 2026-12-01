@@ -1,4 +1,5 @@
 import pool from '../../config/db.js';
+import { positiveId, sendRequestError } from '../../utils/requestError.js';
 
 export const createShift = async (req, res) => {
     try {
@@ -35,8 +36,9 @@ export const createShift = async (req, res) => {
 
 export const getAllShifts = async (req, res) => {
     try {
+        const companyId = req.query.companyId === undefined ? null : positiveId(req.query.companyId);
         const query = `
-            SELECT s.*, 
+            SELECT s.*, d.branch_id AS department_branch_id,
                    COALESCE(d.department_name, 'All Departments') AS department_name, 
                    COALESCE(b.branch_name, 'All Branches') AS branch_name, 
                    COALESCE(c.company_name, 'Unassigned Company') AS company_name 
@@ -44,13 +46,13 @@ export const getAllShifts = async (req, res) => {
             LEFT JOIN sa_departments d ON s.department_id = d.id
             LEFT JOIN sa_branches b ON s.branch_id = b.id
             LEFT JOIN sa_company_profiles c ON s.company_id = c.id
+            WHERE ($1::int IS NULL OR s.company_id=$1)
             ORDER BY s.id DESC;
         `;
-        const result = await pool.query(query);
+        const result = await pool.query(query, [companyId]);
         res.status(200).json(result.rows);
     } catch (error) {
-        console.error('Fetch Shifts Error:', error);
-        res.status(500).json({ message: 'Error fetching shifts', error: error.message });
+        return sendRequestError(res, error, 'Unable to load work shifts.');
     }
 };
 
@@ -97,6 +99,9 @@ export const deleteShift = async (req, res) => {
         
         res.status(200).json({ message: 'Shift deleted successfully.' });
     } catch (error) {
+        if (error.code === '23503' && error.constraint === 'sa_leave_policies_work_shift_fk') {
+            return res.status(409).json({ message: 'A leave policy references this shift. Mark the shift inactive to keep its policy history.' });
+        }
         console.error('Delete Error:', error);
         res.status(500).json({ message: 'Error deleting shift', error: error.message });
     }

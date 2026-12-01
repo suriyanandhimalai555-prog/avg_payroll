@@ -1,3 +1,4 @@
+import TeamLeaveRequests from '../components/leave/TeamLeaveRequests';
 import { Routes, Route } from 'react-router-dom';
 
 // Website & Auth
@@ -35,6 +36,7 @@ import SuperAdminWorkShifts from '../pages/superadmin/attendance/SuperAdminWorkS
 import SuperAdminAttendanceLogs from '../pages/superadmin/attendance/SuperAdminAttendanceLogs';
 import SuperAdminLeaveManagement from '../pages/superadmin/attendance/SuperAdminLeaveManagement';
 import SuperAdminLiveTracking from '../pages/superadmin/attendance/SuperAdminLiveTracking';
+import SuperAdminClientVisitLogs from '../pages/superadmin/attendance/SuperAdminClientVisitLogs';
 // Super Admin Leave Policies
 import SuperAdminLeaveOverview from '../pages/superadmin/leave/SuperAdminLeaveOverview';
 import SuperAdminLeavePolicies from '../pages/superadmin/leave/SuperAdminLeavePolicies';
@@ -167,6 +169,7 @@ const AppRoutes = () => {
                 <Route path="attendance/logs" element={<SuperAdminAttendanceLogs />} />
                 <Route path="attendance/leave" element={<SuperAdminLeaveManagement />} />
                 <Route path="attendance/live-tracking" element={<SuperAdminLiveTracking />} />
+                <Route path="attendance/client-visit-logs" element={<SuperAdminClientVisitLogs />} />
 
                 {/* Leave Policies */}
                 <Route path="leave/overview" element={<SuperAdminLeaveOverview />} />
@@ -243,6 +246,8 @@ const AppRoutes = () => {
                 <Route path='attendance/state-heads-overview' element={<CoordinatorsStateHeadsOverviews />} />
                 <Route path='attendance/live-tracking' element={<CoordinatorLiveTracking />} />
                 <Route path='client-visit' element={<CoordinatorClientVisit />} />
+                <Route path="leave" element={<EmployeeLeaveManagement />} />
+                <Route path="leave/team" element={<TeamLeaveRequests />} />
                 <Route path='profile' element={<CoordinatorMyProfile />} />
                 <Route path='settings' element={<CoordinatorSettings />} />
                 
@@ -259,6 +264,10 @@ const AppRoutes = () => {
             >
                 <Route index element={<ManagerDashboard />} />
                 <Route path='*' element={<ManagerDashboard />} />
+                <Route path="leave" element={<EmployeeLeaveManagement />} />
+                <Route path="leave/pending" element={<TeamLeaveRequests key="pending" initialStatus="Pending" />} />
+                <Route path="leave/approved" element={<TeamLeaveRequests key="approved" initialStatus="Approved" />} />
+                <Route path="leave/calendar" element={<TeamLeaveRequests key="calendar" initialStatus="Approved" />} />
             </Route>
 
             {/* Employee Protected Routes */}
