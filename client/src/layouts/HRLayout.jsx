@@ -1,3 +1,4 @@
+import WorkspaceShell from '../components/workspace/WorkspaceShell';
 import { useState, useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import HRNavbar from '../components/hr/HRNavbar';
@@ -21,7 +22,7 @@ const HRLayout = () => {
     }, [isSidebarOpen]);
 
     return (
-        <div className="flex h-screen bg-slate-50 overflow-hidden">
+        <WorkspaceShell role="hr">
             <HRSidebar
                 isOpen={isSidebarOpen}
                 toggleMobileSidebar={toggleMobileSidebar}
@@ -36,8 +37,8 @@ const HRLayout = () => {
                     isDesktopCollapsed={isDesktopCollapsed}
                 />
 
-                <main className="flex-1 overflow-x-hidden overflow-y-auto p-4 md:p-6 bg-slate-50">
-                    <Outlet />
+                <main id="workspace-content" className="avg-content">
+                    <div className="avg-column"><Outlet /></div>
                 </main>
             </div>
 
@@ -47,7 +48,7 @@ const HRLayout = () => {
                     onClick={toggleMobileSidebar}
                 ></div>
             )}
-        </div>
+        </WorkspaceShell>
     );
 };
 

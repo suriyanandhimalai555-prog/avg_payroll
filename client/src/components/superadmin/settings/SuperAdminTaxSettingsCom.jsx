@@ -170,7 +170,7 @@ const SuperAdminTaxSettingsCom = () => {
     return (
         <div className="space-y-8 pb-8">
             {/* Sticky Header */}
-            <div className="sticky top-0 z-30 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-sm border border-slate-100">
+            <div className="avg-page-header sticky top-0 z-30 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-sm border border-slate-100">
                 <div>
                     <h1 className="text-2xl font-bold text-[#010a1f] tracking-tight flex items-center gap-2">
                         <FaLandmark className="text-[#0437cc]" /> Tax & Statutory Settings
@@ -178,7 +178,7 @@ const SuperAdminTaxSettingsCom = () => {
                 </div>
                 <div className="flex gap-3">
                     <Button variant="ghost" icon={FaTimes} onClick={fetchSettings} className="text-slate-500 hover:bg-slate-100">Discard Changes</Button>
-                    <Button variant="primary" icon={FaSave} className="shadow-md shadow-[#0437cc]/20" onClick={handleSubmit} disabled={isSubmitting || isLoading}>
+                    <Button variant="primary" icon={FaSave} className="avg-action shadow-md shadow-[#0437cc]/20" onClick={handleSubmit} disabled={isSubmitting || isLoading}>
                         {isSubmitting ? 'Saving Configuration...' : 'Save Settings'}
                     </Button>
                 </div>
@@ -209,14 +209,14 @@ const SuperAdminTaxSettingsCom = () => {
             )}
 
             {isLoading ? (
-                <div className="p-12 text-center text-sm font-semibold text-slate-500 bg-white rounded-2xl border border-slate-100">
+                <div className="avg-panel p-12 text-center text-sm font-semibold text-slate-500 bg-white rounded-2xl border border-slate-100">
                     Loading tax configuration...
                 </div>
             ) : (
                 <form className="space-y-6" onSubmit={handleSubmit}>
 
                     {/* 1. General Tax Configuration */}
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                         <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
                             <FaFileInvoiceDollar className="text-[#0437cc] text-lg" />
                             <h2 className="text-base font-bold text-[#010a1f]">General Tax Configuration</h2>
@@ -266,7 +266,7 @@ const SuperAdminTaxSettingsCom = () => {
                     </div>
 
                     {/* 2. PF Configuration */}
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                         <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
                             <FaShieldAlt className="text-green-600 text-lg" />
                             <h2 className="text-base font-bold text-[#010a1f]">Provident Fund (PF) Settings</h2>
@@ -330,7 +330,7 @@ const SuperAdminTaxSettingsCom = () => {
                     </div>
 
                     {/* 3. ESI Configuration */}
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                         <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
                             <FaHeartbeat className="text-red-500 text-lg" />
                             <h2 className="text-base font-bold text-[#010a1f]">ESI Configuration</h2>
@@ -394,7 +394,7 @@ const SuperAdminTaxSettingsCom = () => {
                     </div>
 
                     {/* 4. Professional Tax (PT) */}
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                         <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
                             <FaBriefcase className="text-purple-600 text-lg" />
                             <h2 className="text-base font-bold text-[#010a1f]">Professional Tax (PT)</h2>

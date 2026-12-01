@@ -1,0 +1,95 @@
+.avg-workspace[data-workspace-role="superadmin"] .avg-content { padding-block: 16px 24px; }
+.avg-workspace[data-workspace-role="superadmin"] .avg-column > div { min-width: 0; }
+.avg-workspace[data-workspace-role="superadmin"] .avg-page-header { border-radius: 0; }
+.avg-workspace[data-workspace-role="superadmin"] .avg-toolbar :is(button, [role="button"]) { border-radius: 7px; }
+.avg-workspace[data-workspace-role="superadmin"] .avg-admin-notifications {
+    width: min(360px, calc(100vw - 30px));
+    background: var(--avg-elevated);
+    border-color: var(--avg-border);
+    border-radius: 8px;
+    box-shadow: var(--avg-shadow);
+}
+.avg-workspace[data-workspace-role="superadmin"] > aside nav button[aria-expanded="true"] {
+    background: var(--avg-selected);
+    color: var(--avg-active);
+}
+.avg-workspace[data-workspace-role="superadmin"] > aside nav button[aria-expanded="true"] svg { color: currentColor; }
+
+.avg-workspace[data-workspace-role="superadmin"] .avg-admin-dashboard > div { margin-block-start: 0; }
+.avg-workspace[data-workspace-role="superadmin"] .avg-admin-sample {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--avg-info);
+    background: var(--avg-info-bg);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+.avg-workspace[data-workspace-role="superadmin"] .avg-admin-metrics > div {
+    min-height: 88px;
+    padding: 10px 14px;
+}
+.avg-workspace[data-workspace-role="superadmin"] .avg-admin-metrics h3 { font-size: clamp(17px, 2vw, 25px); font-weight: 670; }
+.avg-workspace[data-workspace-role="superadmin"] .avg-admin-metrics > div > .pointer-events-none { display: none; }
+.avg-workspace[data-workspace-role="superadmin"] .avg-admin-operations h3 { color: var(--avg-active); }
+.avg-workspace[data-workspace-role="superadmin"] .avg-admin-pending h3 { color: var(--avg-warning); }
+.avg-workspace[data-workspace-role="superadmin"] .avg-admin-insights > div { min-width: 0; }
+.avg-workspace[data-workspace-role="superadmin"] .avg-panel:not(.avg-dialog) { min-width: 0; }
+.avg-workspace[data-workspace-role="superadmin"] .avg-admin-dashboard .avg-panel > .pointer-events-none { display: none; }
+
+.avg-workspace[data-workspace-role="superadmin"] .avg-content label { font-size: 12px; text-transform: none; letter-spacing: 0; }
+.avg-workspace[data-workspace-role="superadmin"] .avg-content :is(input, select, textarea) { box-shadow: none; }
+.avg-workspace[data-workspace-role="superadmin"] .avg-content input:is([type="checkbox"],[type="radio"]) { width: 15px; height: 15px; }
+.avg-workspace[data-workspace-role="superadmin"] .avg-dialog {
+    max-height: calc(100dvh - 28px);
+    overscroll-behavior: contain;
+}
+.avg-workspace[data-workspace-role="superadmin"] .avg-table-wrap table { min-width: max-content; }
+.avg-workspace[data-workspace-role="superadmin"] .avg-table-wrap th { white-space: nowrap; }
+.avg-workspace[data-workspace-role="superadmin"] .avg-table-wrap td { max-width: 48ch; }
+.avg-workspace[data-workspace-role="superadmin"] .avg-table-wrap :is(th, td).tabular-nums { text-align: end; }
+.avg-workspace[data-workspace-role="superadmin"] .avg-table-wrap :is(th, td).text-center { text-align: center; }
+.avg-workspace[data-workspace-role="superadmin"] .avg-table-wrap [type="checkbox"] { vertical-align: middle; }
+.avg-workspace[data-workspace-role="superadmin"] .avg-live-map { min-height: clamp(360px, 60vh, 760px); }
+.avg-workspace[data-workspace-role="superadmin"] .avg-live-map > .leaflet-container { min-height: inherit; border-radius: 0 0 8px 8px; }
+.avg-workspace[data-workspace-role="superadmin"] :where([class~="bg-indigo-50"],[class~="bg-purple-50"],[class~="bg-violet-50"],[class~="bg-indigo-100"],[class~="bg-purple-100"]) { background-color: var(--avg-info-bg); }
+.avg-workspace[data-workspace-role="superadmin"] :where([class~="text-purple-600"],[class~="text-purple-700"],[class~="text-indigo-700"],[class~="text-violet-600"]) { color: var(--avg-info); }
+.avg-workspace[data-workspace-role="superadmin"][data-theme="dark"] :where([class~="bg-slate-50/70"],[class~="bg-slate-50/60"],[class~="bg-blue-50/30"],[class~="bg-blue-50/20"],[class~="bg-white/95"]) { background-color: var(--avg-hover); }
+.avg-workspace[data-workspace-role="superadmin"][data-theme="dark"] :where([class~="text-slate-300"],[class~="text-gray-300"]) { color: var(--avg-muted); }
+.avg-workspace[data-workspace-role="superadmin"][data-theme="dark"] :where([class~="bg-slate-200"],[class~="bg-slate-200/60"],[class~="bg-gray-200"]) { background-color: var(--avg-border); }
+.avg-workspace[data-workspace-role="superadmin"][data-theme="dark"] :where([class~="bg-emerald-50/30"],[class~="bg-green-50/50"]) { background-color: var(--avg-success-bg); }
+
+@media (max-width: 767px) {
+    .avg-workspace[data-workspace-role="superadmin"] .avg-admin-breadcrumb-section { display: none; }
+    .avg-workspace[data-workspace-role="superadmin"] .avg-admin-notifications { position: fixed; inset: 54px 12px auto auto; margin-top: 8px; }
+    .avg-workspace[data-workspace-role="superadmin"] .avg-admin-metrics > div { padding: 9px 10px; }
+}
+
+.avg-workspace[data-workspace-role="superadmin"] .avg-admin-icon {
+    display: grid;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border-radius: 6px;
+    background: var(--avg-info-bg);
+    color: var(--avg-info);
+}
+.avg-workspace[data-workspace-role="superadmin"] .avg-admin-icon svg { font-size: 14px; }
+.avg-workspace[data-workspace-role="superadmin"] .avg-admin-icon-warning { background: var(--avg-warning-bg); color: var(--avg-warning); }
+.avg-workspace[data-workspace-role="superadmin"] > aside nav a[aria-label] span[class*="text-left"] {
+    white-space: normal;
+    line-height: 1.25;
+    padding-inline-start: 9px;
+}
+.avg-workspace[data-workspace-role="superadmin"] .avg-content [role="button"]:focus-visible,
+.avg-workspace[data-workspace-role="superadmin"] .avg-toolbar [role="button"]:focus-visible {
+    outline: 2px solid var(--avg-focus);
+    outline-offset: 2px;
+}
+
+.avg-workspace[data-workspace-role="superadmin"] .avg-admin-payslips :is(th, td):nth-child(n+3):nth-child(-n+5) {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}

@@ -339,7 +339,7 @@ const SuperAdminLeaveRequestCom = () => {
     if (loading) {
         return (
             <div className="space-y-5 sm:space-y-6 pb-10 w-full overflow-hidden animate-pulse">
-                <div className="bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
+                <div className="avg-panel bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
                     <div className="space-y-2 w-full md:w-1/3">
                         <div className="h-6 md:h-7 bg-slate-200 rounded-md w-3/4"></div>
                         <div className="h-3 md:h-4 bg-slate-200 rounded-md w-1/2"></div>
@@ -348,7 +348,7 @@ const SuperAdminLeaveRequestCom = () => {
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
                     {[1, 2, 3, 4].map((i) => (
-                        <div key={i} className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex flex-col gap-3">
+                        <div key={i} className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex flex-col gap-3">
                             <div className="w-10 h-10 rounded-xl bg-slate-200 shrink-0"></div>
                             <div className="space-y-2">
                                 <div className="h-6 sm:h-7 bg-slate-200 rounded-md w-1/2"></div>
@@ -358,7 +358,7 @@ const SuperAdminLeaveRequestCom = () => {
                     ))}
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                     <div className="p-5 border-b border-slate-100 flex justify-between items-center gap-4">
                         <div className="h-10 w-full max-w-xs bg-slate-200 rounded-xl"></div>
                         <div className="h-10 w-32 bg-slate-200 rounded-xl"></div>
@@ -401,7 +401,7 @@ const SuperAdminLeaveRequestCom = () => {
 
             {toastMsg.text && (
                 <div className="fixed top-6 right-6 z-[200] animate-in slide-in-from-top-5 fade-in duration-300">
-                    <div className="bg-white border border-slate-100 shadow-xl shadow-slate-200/50 rounded-2xl p-4 flex items-center gap-3 min-w-[280px]">
+                    <div className="avg-panel bg-white border border-slate-100 shadow-xl shadow-slate-200/50 rounded-2xl p-4 flex items-center gap-3 min-w-[280px]">
                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${toastMsg.type === 'success' ? 'bg-green-50' : 'bg-red-50'}`}>
                             {toastMsg.type === 'success' ? <FaCheckCircle className="text-green-500 text-lg" /> : <FaTimesCircle className="text-red-500 text-lg" />}
                         </div>
@@ -409,7 +409,7 @@ const SuperAdminLeaveRequestCom = () => {
                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{toastMsg.type === 'success' ? 'Success' : 'Error'}</p>
                             <p className={`text-sm font-bold truncate ${toastMsg.type === 'success' ? 'text-[#010a1f]' : 'text-red-700'}`}>{toastMsg.text}</p>
                         </div>
-                        <button onClick={() => setToastMsg({ text: '', type: '' })} className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-50 rounded-lg transition-colors shrink-0">
+                        <button aria-label="Close" onClick={() => setToastMsg({ text: '', type: '' })} className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-50 rounded-lg transition-colors shrink-0">
                             <FaTimes className="text-sm" />
                         </button>
                     </div>
@@ -417,8 +417,8 @@ const SuperAdminLeaveRequestCom = () => {
             )}
 
             {viewRecord && (
-                <div className="dm-sans-root fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200">
-                    <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto flex flex-col custom-scrollbar">
+                <div className="avg-dialog-overlay dm-sans-root fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200">
+                    <div role="dialog" aria-labelledby="superadminleaverequestcom-dialog-1" className="avg-dialog relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto flex flex-col custom-scrollbar">
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-teal-500 via-[#0437cc] to-blue-500"></div>
 
                         <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50/40 sticky top-0 z-10 backdrop-blur-sm">
@@ -427,7 +427,7 @@ const SuperAdminLeaveRequestCom = () => {
                                     {viewRecord.first_name.charAt(0)}{viewRecord.last_name.charAt(0)}
                                 </div>
                                 <div className="min-w-0">
-                                    <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Master Leave Authorization</h2>
+                                    <h2 id="superadminleaverequestcom-dialog-1" className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Master Leave Authorization</h2>
                                     <p className="text-[10px] font-bold text-[#0437cc] truncate flex items-center gap-1.5">
                                         {viewRecord.first_name} {viewRecord.last_name} • {viewRecord.emp_id}
                                         <span className={`px-1.5 py-0.5 rounded text-[8px] uppercase tracking-wider border ${getRoleBadgeColor(viewRecord.role)}`}>
@@ -436,7 +436,7 @@ const SuperAdminLeaveRequestCom = () => {
                                     </p>
                                 </div>
                             </div>
-                            <button onClick={() => setViewRecord(null)} className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0">
+                            <button aria-label="Close" onClick={() => setViewRecord(null)} className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0">
                                 <FaTimes className="text-sm" />
                             </button>
                         </div>
@@ -474,7 +474,7 @@ const SuperAdminLeaveRequestCom = () => {
                                 </div>
                             </div>
 
-                            <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row gap-4 items-center justify-between">
+                            <div className="avg-panel bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row gap-4 items-center justify-between">
                                 <div className="text-center sm:text-left w-full sm:w-auto">
                                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">From Date</p>
                                     <p className="text-sm font-bold text-slate-700">{formatDate(viewRecord.from_date)}</p>
@@ -514,7 +514,7 @@ const SuperAdminLeaveRequestCom = () => {
                                         fullWidth
                                         disabled={isActionLoading}
                                         onClick={() => handleAction(viewRecord.id, 'Rejected')}
-                                        className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 py-3 rounded-xl shadow-sm"
+                                        className="avg-action border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 py-3 rounded-xl shadow-sm"
                                     >
                                         {isActionLoading ? 'Processing...' : 'Reject Request'}
                                     </Button>
@@ -523,7 +523,7 @@ const SuperAdminLeaveRequestCom = () => {
                                         fullWidth
                                         disabled={isActionLoading}
                                         onClick={() => handleAction(viewRecord.id, 'Approved')}
-                                        className="bg-green-600 hover:bg-green-700 focus:ring-green-600 border-none shadow-lg shadow-green-500/25 py-3 rounded-xl"
+                                        className="avg-action bg-green-600 hover:bg-green-700 focus:ring-green-600 border-none shadow-lg shadow-green-500/25 py-3 rounded-xl"
                                     >
                                         {isActionLoading ? 'Processing...' : 'Approve Leave'}
                                     </Button>
@@ -534,7 +534,7 @@ const SuperAdminLeaveRequestCom = () => {
                 </div>
             )}
 
-            <div className="dm-sans-root relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header dm-sans-root relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
 
                 <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -551,7 +551,7 @@ const SuperAdminLeaveRequestCom = () => {
                             variant="outline"
                             icon={FaDownload}
                             onClick={handleExportExcel}
-                            className="w-full md:w-auto border-[#0437cc] text-[#0437cc] hover:bg-[#0437cc] hover:text-white shadow-sm text-sm py-2 rounded-xl"
+                            className="avg-action w-full md:w-auto border-[#0437cc] text-[#0437cc] hover:bg-[#0437cc] hover:text-white shadow-sm text-sm py-2 rounded-xl"
                         >
                             Export Log
                         </Button>
@@ -566,7 +566,7 @@ const SuperAdminLeaveRequestCom = () => {
                     { label: 'Approved', value: stats.approved, icon: FaCheckCircle, color: 'text-green-600', bg: 'bg-green-50', border: 'border-l-green-500' },
                     { label: 'Rejected', value: stats.rejected, icon: FaTimesCircle, color: 'text-red-600', bg: 'bg-red-50', border: 'border-l-red-500' }
                 ].map((stat, index) => (
-                    <div key={index} className={`bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex flex-col gap-3 border-l-4 transition-all hover:shadow-md hover:-translate-y-0.5 ${stat.border}`}>
+                    <div key={index} className={`avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex flex-col gap-3 border-l-4 transition-all hover:shadow-md hover:-translate-y-0.5 ${stat.border}`}>
                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${stat.bg}`}>
                             <stat.icon className={`text-base ${stat.color}`} />
                         </div>
@@ -578,7 +578,7 @@ const SuperAdminLeaveRequestCom = () => {
                 ))}
             </div>
 
-            <div className="dm-sans-root bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+            <div className="avg-panel dm-sans-root bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
 
                 <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col gap-3 bg-slate-50/50">
                     <div className="flex flex-col md:flex-row gap-3 justify-between items-start md:items-center">
@@ -592,7 +592,7 @@ const SuperAdminLeaveRequestCom = () => {
                             <button
                                 type="button"
                                 onClick={handleToggleAll}
-                                className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#0437cc] hover:bg-blue-50 transition-colors px-3.5 py-2 rounded-xl border border-blue-200 bg-white w-full md:w-auto shrink-0"
+                                className="avg-action inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#0437cc] hover:bg-blue-50 transition-colors px-3.5 py-2 rounded-xl border border-blue-200 bg-white w-full md:w-auto shrink-0"
                             >
                                 {areAllExpanded ? <FaChevronUp className="text-[10px]" /> : <FaChevronDown className="text-[10px]" />}
                                 {areAllExpanded ? 'Collapse All' : 'Expand All'}
@@ -612,7 +612,7 @@ const SuperAdminLeaveRequestCom = () => {
                             />
                         </div>
 
-                        <div className="flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
+                        <div className="avg-panel flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
                             <FaBuilding className="text-slate-400 text-[10px] shrink-0" />
                             <select
                                 value={companyFilter}
@@ -626,7 +626,7 @@ const SuperAdminLeaveRequestCom = () => {
                             </select>
                         </div>
 
-                        <div className="flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
+                        <div className="avg-panel flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
                             <FaCodeBranch className="text-slate-400 text-[10px] shrink-0" />
                             <select
                                 value={branchFilter}
@@ -643,7 +643,7 @@ const SuperAdminLeaveRequestCom = () => {
                             </select>
                         </div>
 
-                        <div className="flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
+                        <div className="avg-panel flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
                             <FaSitemap className="text-slate-400 text-[10px] shrink-0" />
                             <select
                                 value={deptFilter}
@@ -657,7 +657,7 @@ const SuperAdminLeaveRequestCom = () => {
                             </select>
                         </div>
 
-                        <div className="flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
+                        <div className="avg-panel flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
                             <FaCalendarAlt className="text-slate-400 text-[10px] shrink-0" />
                             <select
                                 value={monthFilter}
@@ -671,7 +671,7 @@ const SuperAdminLeaveRequestCom = () => {
                             </select>
                         </div>
 
-                        <div className="flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
+                        <div className="avg-panel flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
                             <FaUserTie className="text-slate-400 text-[10px] shrink-0" />
                             <select
                                 value={roleFilter}
@@ -685,7 +685,7 @@ const SuperAdminLeaveRequestCom = () => {
                             </select>
                         </div>
 
-                        <div className="flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
+                        <div className="avg-panel flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
                             <FaFilter className="text-slate-400 text-[10px] shrink-0" />
                             <select
                                 value={statusFilter}
@@ -716,12 +716,12 @@ const SuperAdminLeaveRequestCom = () => {
                             return (
                                 <div
                                     key={companyGroup.companyName}
-                                    className="border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-sm"
+                                    className="avg-panel border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-sm"
                                 >
                                     <button
                                         type="button"
                                         onClick={() => toggleCompany(companyGroup.companyName)}
-                                        className="w-full px-4 sm:px-5 py-4 bg-gradient-to-r from-slate-50 via-blue-50/30 to-white hover:from-blue-50/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
+                                        className="avg-action w-full px-4 sm:px-5 py-4 bg-gradient-to-r from-slate-50 via-blue-50/30 to-white hover:from-blue-50/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
                                     >
                                         <div className="flex items-center gap-3 min-w-0">
                                             <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0437cc] to-[#1f56d6] text-white flex items-center justify-center shrink-0 shadow-sm shadow-[#0437cc]/20">
@@ -767,12 +767,12 @@ const SuperAdminLeaveRequestCom = () => {
                                                 return (
                                                     <div
                                                         key={branchGroup.branchKey}
-                                                        className="border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-xs"
+                                                        className="avg-panel border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-xs"
                                                     >
                                                         <button
                                                             type="button"
                                                             onClick={() => toggleBranch(branchGroup.branchKey)}
-                                                            className="w-full px-4 py-3 bg-white hover:bg-slate-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-left"
+                                                            className="avg-action w-full px-4 py-3 bg-white hover:bg-slate-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-left"
                                                         >
                                                             <div className="flex items-center gap-2.5 min-w-0">
                                                                 <span className="w-8 h-8 rounded-lg bg-orange-50 text-[#f77704] border border-orange-100 flex items-center justify-center shrink-0">
@@ -811,7 +811,7 @@ const SuperAdminLeaveRequestCom = () => {
                                                         </button>
 
                                                         {isBranchOpen && (
-                                                            <div className="border-t border-slate-100 overflow-x-auto custom-scrollbar">
+                                                            <div className="avg-table-wrap border-t border-slate-100 overflow-x-auto custom-scrollbar">
                                                                 <table className="w-full text-left border-collapse min-w-[900px]">
                                                                     <thead>
                                                                         <tr className="border-b border-slate-100 text-[10px] text-slate-400 uppercase tracking-wider bg-slate-50/70">
@@ -883,7 +883,7 @@ const SuperAdminLeaveRequestCom = () => {
                                                                                 <td className="px-5 py-4 text-right">
                                                                                     <button
                                                                                         onClick={() => setViewRecord(record)}
-                                                                                        className={`w-auto h-8 px-3 inline-flex items-center gap-2 justify-center transition-all rounded-lg shadow-sm text-[11px] font-bold ${
+                                                                                        className={`avg-action w-auto h-8 px-3 inline-flex items-center gap-2 justify-center transition-all rounded-lg shadow-sm text-[11px] font-bold ${
                                                                                             record.status === 'Pending'
                                                                                                 ? 'text-[#0437cc] bg-blue-50 hover:bg-[#0437cc] hover:text-white border border-blue-100'
                                                                                                 : 'text-slate-500 bg-white hover:bg-slate-50 border border-slate-200 hover:text-[#010a1f]'

@@ -223,7 +223,7 @@ const SuperAdminProfileCom = () => {
         <div className="space-y-5 sm:space-y-6 pb-10 relative w-full overflow-hidden">
 
             {/* ==================== STICKY HEADER ==================== */}
-            <div className="relative sticky top-0 z-30 bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-page-header relative sticky top-0 z-30 bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                 <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-purple-100/40 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -287,7 +287,7 @@ const SuperAdminProfileCom = () => {
 
             {/* ==================== MAIN CONTENT ==================== */}
             {isLoading ? (
-                <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden p-12 text-center">
+                <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden p-12 text-center">
                     <div className="w-10 h-10 border-[3px] border-[#0437cc]/20 border-t-[#0437cc] rounded-full animate-spin mx-auto mb-3"></div>
                     <p className="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-wider">Loading profile data…</p>
                 </div>
@@ -320,7 +320,7 @@ const SuperAdminProfileCom = () => {
                                     variant="primary"
                                     size="sm"
                                     icon={FaSave}
-                                    className="w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl text-xs sm:text-sm py-2 shrink-0"
+                                    className="avg-action w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl text-xs sm:text-sm py-2 shrink-0"
                                     disabled={isSubmittingProfile}
                                 >
                                     {isSubmittingProfile ? (
@@ -383,7 +383,7 @@ const SuperAdminProfileCom = () => {
                                             <button
                                                 type="button"
                                                 onClick={() => fileInputRef.current.click()}
-                                                className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-[#0437cc] bg-white border border-blue-200 hover:bg-blue-50 hover:border-blue-300 px-3 py-1.5 rounded-lg transition-colors"
+                                                className="avg-action inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-[#0437cc] bg-white border border-blue-200 hover:bg-blue-50 hover:border-blue-300 px-3 py-1.5 rounded-lg transition-colors"
                                             >
                                                 <FaCamera className="text-[10px]" />
                                                 Change Photo
@@ -441,7 +441,7 @@ const SuperAdminProfileCom = () => {
                     </div>
 
                     {/* ==================== RIGHT: ACTIVE SESSIONS ==================== */}
-                    <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden h-fit">
+                    <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden h-fit">
                         <div className="absolute -top-20 -right-20 w-48 h-48 bg-teal-100/40 rounded-full blur-3xl pointer-events-none"></div>
 
                         <div className="relative p-5 border-b border-slate-100 flex items-center justify-between gap-3">
@@ -518,7 +518,7 @@ const SuperAdminProfileCom = () => {
                                                     <button
                                                         type="button"
                                                         onClick={() => handleRevokeSession(session.id)}
-                                                        className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 px-3 py-1.5 rounded-lg transition-colors shrink-0"
+                                                        className="avg-action inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 px-3 py-1.5 rounded-lg transition-colors shrink-0"
                                                         title="Revoke Session"
                                                     >
                                                         <FaSignOutAlt className="text-[9px]" />
@@ -537,14 +537,14 @@ const SuperAdminProfileCom = () => {
 
             {/* ==================== PHOTO CROP MODAL ==================== */}
             {photoModalOpen && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#010a1f]/80 backdrop-blur-md p-4">
-                    <div className="relative bg-white rounded-3xl shadow-2xl p-6 sm:p-7 max-w-sm w-full overflow-hidden animate-in zoom-in-95 duration-200">
+                <div className="avg-dialog-overlay fixed inset-0 z-[100] flex items-center justify-center bg-[#010a1f]/80 backdrop-blur-md p-4">
+                    <div role="dialog" aria-labelledby="superadminprofilecom-dialog-1" className="avg-dialog relative bg-white rounded-3xl shadow-2xl p-6 sm:p-7 max-w-sm w-full overflow-hidden animate-in zoom-in-95 duration-200">
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0437cc] via-[#1f56d6] to-[#f77704] rounded-t-3xl"></div>
 
-                        <button
+                        <button aria-label="Close"
                             type="button"
                             onClick={() => setPhotoModalOpen(false)}
-                            className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors rounded-lg z-10"
+                            className="avg-action absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors rounded-lg z-10"
                         >
                             <FaTimes className="text-sm" />
                         </button>
@@ -553,7 +553,7 @@ const SuperAdminProfileCom = () => {
                             <div className="inline-flex w-12 h-12 rounded-2xl bg-blue-50 items-center justify-center mb-3">
                                 <FaCamera className="text-[#0437cc] text-lg" />
                             </div>
-                            <h2 className="text-lg sm:text-xl font-bold text-[#010a1f] mb-1">Adjust Profile Photo</h2>
+                            <h2 id="superadminprofilecom-dialog-1" className="text-lg sm:text-xl font-bold text-[#010a1f] mb-1">Adjust Profile Photo</h2>
                             <p className="text-[11px] sm:text-xs text-slate-500">Drag and zoom to perfectly frame your avatar.</p>
                         </div>
 
@@ -593,7 +593,7 @@ const SuperAdminProfileCom = () => {
                                 variant="ghost"
                                 fullWidth
                                 onClick={() => setPhotoModalOpen(false)}
-                                className="bg-slate-100 hover:bg-slate-200 text-slate-600 order-2 sm:order-1 text-sm py-2 rounded-xl"
+                                className="avg-action bg-slate-100 hover:bg-slate-200 text-slate-600 order-2 sm:order-1 text-sm py-2 rounded-xl"
                             >
                                 Cancel
                             </Button>
@@ -602,7 +602,7 @@ const SuperAdminProfileCom = () => {
                                 variant="primary"
                                 fullWidth
                                 onClick={handlePhotoCropSave}
-                                className="shadow-lg shadow-[#0437cc]/25 order-1 sm:order-2 text-sm py-2 rounded-xl"
+                                className="avg-action shadow-lg shadow-[#0437cc]/25 order-1 sm:order-2 text-sm py-2 rounded-xl"
                             >
                                 Apply Photo
                             </Button>

@@ -111,9 +111,12 @@ const SidebarItem = memo(function SidebarItem({
         return (
             <li className="relative group" onMouseEnter={handleMouseEnter} onMouseLeave={onMouseLeave}>
                 <button
+                    aria-label={item.title}
+                    aria-expanded={isExpandedSubmenu}
+                    title={isCollapsed ? item.title : undefined}
                     onClick={() => onToggleSubmenu(item.title)}
-                    className={`relative w-full flex items-center rounded-xl transition-colors duration-150 overflow-hidden ${
-                        isCollapsed ? 'md:justify-center p-2.5 h-[42px]' : 'px-3 py-2.5'
+                    className={`avg-action relative w-full flex items-center rounded-xl transition-colors duration-150 overflow-hidden ${
+                        isCollapsed ? 'md:justify-center p-2 h-9' : 'px-2.5 py-2'
                     } ${
                         parentHighlighted && !isCollapsed
                             ? 'bg-gradient-to-r from-[#0437cc] to-[#1f56d6] text-white shadow-lg shadow-[#0437cc]/25 font-semibold'
@@ -191,11 +194,13 @@ const SidebarItem = memo(function SidebarItem({
         <li className="relative group" onMouseEnter={handleMouseEnter} onMouseLeave={onMouseLeave}>
             <NavLink
                 to={item.path}
+                aria-label={item.title}
+                title={isCollapsed ? item.title : undefined}
                 end={item.path === '/superadmin'}
                 onClick={onNavClick}
                 className={({ isActive }) =>
                     `relative w-full flex items-center rounded-xl transition-colors duration-150 overflow-hidden ${
-                        isCollapsed ? 'md:justify-center p-2.5 h-[42px]' : 'px-3 py-2.5'
+                        isCollapsed ? 'md:justify-center p-2 h-9' : 'px-2.5 py-2'
                     } ${
                         isActive
                             ? 'bg-gradient-to-r from-[#0437cc] to-[#1f56d6] text-white shadow-lg shadow-[#0437cc]/25'
@@ -249,7 +254,7 @@ const FlyoutPanel = memo(
                 onMouseEnter={onKeepOpen}
                 onMouseLeave={onClose}
             >
-                <div className="min-w-[230px] max-w-[280px] bg-white border border-slate-200/90 rounded-2xl shadow-2xl shadow-slate-300/50 overflow-hidden">
+                <div className="avg-panel min-w-[230px] max-w-[258px] bg-white border border-slate-200/90 rounded-2xl shadow-2xl shadow-slate-300/50 overflow-hidden">
                     <div className="px-4 py-2.5 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white">
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.12em]">
                             {flyout.subItems ? 'Section' : 'Navigate to'}
@@ -420,8 +425,8 @@ const SuperAdminSidebar = ({ isOpen, toggleMobileSidebar, isDesktopCollapsed, se
                     isOpen ? 'translate-x-0 shadow-2xl md:shadow-none' : '-translate-x-full'
                 } ${
                     isDesktopCollapsed
-                        ? 'w-[280px] max-w-[85vw] md:w-[76px]'
-                        : 'w-[280px] max-w-[85vw] md:w-72'
+                        ? 'w-[258px] max-w-[85vw] md:w-[66px]'
+                        : 'w-[258px] max-w-[85vw] md:w-[228px]'
                 }`}
             >
                 <div
@@ -456,7 +461,7 @@ const SuperAdminSidebar = ({ isOpen, toggleMobileSidebar, isDesktopCollapsed, se
 
                     <button
                         onClick={toggleMobileSidebar}
-                        className="md:hidden absolute right-4 p-2 text-slate-500 hover:text-red-500 bg-slate-100 hover:bg-red-50 rounded-xl transition-colors active:scale-95"
+                        className="avg-action md:hidden absolute right-4 p-2 text-slate-500 hover:text-red-500 bg-slate-100 hover:bg-red-50 rounded-xl transition-colors active:scale-95"
                         aria-label="Close menu"
                     >
                         <FaTimes className="text-base" />
@@ -545,7 +550,7 @@ const SuperAdminSidebar = ({ isOpen, toggleMobileSidebar, isDesktopCollapsed, se
                     <button
                         onClick={handleLogout}
                         title={isDesktopCollapsed ? 'Logout' : ''}
-                        className={`group flex items-center justify-center rounded-xl bg-white border border-slate-200 text-red-600 hover:bg-red-50 hover:border-red-200 active:scale-[0.98] transition-colors duration-200 shadow-sm hover:shadow-md ${
+                        className={`avg-action group flex items-center justify-center rounded-xl bg-white border border-slate-200 text-red-600 hover:bg-red-50 hover:border-red-200 active:scale-[0.98] transition-colors duration-200 shadow-sm hover:shadow-md ${
                             isDesktopCollapsed
                                 ? 'md:w-10 md:h-10 md:shrink-0 md:p-0 w-full py-2.5 px-4 gap-2'
                                 : 'w-full py-2.5 px-4 gap-2'

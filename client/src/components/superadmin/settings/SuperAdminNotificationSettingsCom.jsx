@@ -130,7 +130,7 @@ const SuperAdminNotificationSettingsCom = () => {
     return (
         <div className="space-y-8 pb-8">
             {/* Sticky Header */}
-            <div className="sticky top-0 z-30 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-sm border border-slate-100">
+            <div className="avg-page-header sticky top-0 z-30 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-sm border border-slate-100">
                 <div>
                     <h1 className="text-2xl font-bold text-[#010a1f] tracking-tight flex items-center gap-2">
                         <FaBell className="text-[#0437cc]" /> Notification Settings
@@ -138,7 +138,7 @@ const SuperAdminNotificationSettingsCom = () => {
                 </div>
                 <div className="flex gap-3">
                     <Button variant="ghost" icon={FaTimes} onClick={fetchSettings} className="text-slate-500 hover:bg-slate-100">Discard Changes</Button>
-                    <Button variant="primary" icon={FaSave} className="shadow-md shadow-[#0437cc]/20" onClick={handleSubmit} disabled={isSubmitting || isLoading}>
+                    <Button variant="primary" icon={FaSave} className="avg-action shadow-md shadow-[#0437cc]/20" onClick={handleSubmit} disabled={isSubmitting || isLoading}>
                         {isSubmitting ? 'Saving Configuration...' : 'Save Settings'}
                     </Button>
                 </div>
@@ -169,14 +169,14 @@ const SuperAdminNotificationSettingsCom = () => {
             )}
 
             {isLoading ? (
-                <div className="p-12 text-center text-sm font-semibold text-slate-500 bg-white rounded-2xl border border-slate-100">
+                <div className="avg-panel p-12 text-center text-sm font-semibold text-slate-500 bg-white rounded-2xl border border-slate-100">
                     Loading notification configuration...
                 </div>
             ) : (
                 <form className="space-y-6" onSubmit={handleSubmit}>
 
                     {/* 1. Global Settings */}
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                         <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
                             <FaEnvelope className="text-[#0437cc] text-lg" />
                             <h2 className="text-base font-bold text-[#010a1f]">Global Configuration</h2>
@@ -199,7 +199,7 @@ const SuperAdminNotificationSettingsCom = () => {
                     </div>
 
                     {/* 2. Module-Specific Settings */}
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                         <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
                             <FaCogs className="text-[#f77704] text-lg" />
                             <h2 className="text-base font-bold text-[#010a1f]">Module-Specific Alerts</h2>

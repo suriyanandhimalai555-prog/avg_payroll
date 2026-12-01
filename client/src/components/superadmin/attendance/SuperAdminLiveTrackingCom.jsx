@@ -840,7 +840,7 @@ const SuperAdminLiveTrackingCom = () => {
                     setSelectedEmpId(emp.employee_id);
                     setViewMode(isActiveTab ? 'live' : 'history');
                 }}
-                className={`p-3 rounded-xl border cursor-pointer transition-all ${
+                className={`avg-panel p-3 rounded-xl border cursor-pointer transition-all ${
                     isSelected
                         ? 'border-[#0437cc] bg-blue-50/60 shadow-sm'
                         : 'border-slate-200 hover:border-slate-300 bg-white'
@@ -899,11 +899,11 @@ const SuperAdminLiveTrackingCom = () => {
     const renderCoordinatorNode = (coordNode) => {
         const isCoordOpen = !!expandedCoords[coordNode.coordKey];
         return (
-            <div key={coordNode.coordKey} className="border border-indigo-100 rounded-xl overflow-hidden bg-white">
+            <div key={coordNode.coordKey} className="avg-panel border border-indigo-100 rounded-xl overflow-hidden bg-white">
                 <button
                     type="button"
                     onClick={() => toggleCoord(coordNode.coordKey)}
-                    className="w-full px-3 py-2 bg-indigo-50/40 hover:bg-indigo-50/70 transition-colors flex items-center justify-between gap-2 text-left"
+                    className="avg-action w-full px-3 py-2 bg-indigo-50/40 hover:bg-indigo-50/70 transition-colors flex items-center justify-between gap-2 text-left"
                 >
                     <div className="flex items-center gap-2 min-w-0">
                         <span className="w-6 h-6 rounded-md bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
@@ -934,7 +934,7 @@ const SuperAdminLiveTrackingCom = () => {
 
     return (
         <div className="space-y-5 sm:space-y-6 pb-10 relative w-full overflow-hidden">
-            <div className="relative bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-3.5 min-w-0">
                         <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0437cc] to-[#1f56d6] flex items-center justify-center text-white shadow-lg shadow-[#0437cc]/25 shrink-0">
@@ -963,7 +963,7 @@ const SuperAdminLiveTrackingCom = () => {
                             icon={FaSyncAlt}
                             onClick={() => fetchLiveTracking(true)}
                             disabled={isRefreshing}
-                            className="border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl text-xs py-2"
+                            className="avg-action border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl text-xs py-2"
                         >
                             {isRefreshing ? 'Syncing...' : 'Refresh Now'}
                         </Button>
@@ -980,7 +980,7 @@ const SuperAdminLiveTrackingCom = () => {
                 ].map((card, i) => {
                     const Icon = card.icon;
                     return (
-                        <div key={i} className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div key={i} className="avg-panel bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
                             <div className="min-w-0 pr-2">
                                 <p className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">{card.label}</p>
                                 <p className="text-2xl sm:text-3xl font-black text-[#010a1f] mt-1 tabular-nums">{card.value}</p>
@@ -1000,12 +1000,12 @@ const SuperAdminLiveTrackingCom = () => {
             )}
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div className="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col overflow-hidden max-h-[760px]">
+                <div className="avg-panel lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col overflow-hidden max-h-[760px]">
                     <div className="grid grid-cols-2 p-2 gap-1.5 bg-slate-100/80 border-b border-slate-200/70">
                         <button
                             type="button"
                             onClick={() => setListTab('active')}
-                            className={`py-2 rounded-xl text-xs font-bold transition-all ${
+                            className={`avg-action py-2 rounded-xl text-xs font-bold transition-all ${
                                 listTab === 'active'
                                     ? 'bg-white text-[#0437cc] shadow-sm'
                                     : 'text-slate-500 hover:text-slate-700'
@@ -1016,7 +1016,7 @@ const SuperAdminLiveTrackingCom = () => {
                         <button
                             type="button"
                             onClick={() => setListTab('all')}
-                            className={`py-2 rounded-xl text-xs font-bold transition-all ${
+                            className={`avg-action py-2 rounded-xl text-xs font-bold transition-all ${
                                 listTab === 'all'
                                     ? 'bg-white text-[#0437cc] shadow-sm'
                                     : 'text-slate-500 hover:text-slate-700'
@@ -1042,7 +1042,7 @@ const SuperAdminLiveTrackingCom = () => {
                                 <button
                                     type="button"
                                     onClick={clearFilters}
-                                    className="p-2 rounded-xl border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 shrink-0"
+                                    className="avg-action p-2 rounded-xl border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 shrink-0"
                                     title="Clear Filters"
                                 >
                                     <FaTimes className="text-xs" />
@@ -1146,11 +1146,11 @@ const SuperAdminLiveTrackingCom = () => {
                             groupedDirectory.map((compGroup) => {
                                 const isCompOpen = !!expandedCompanies[compGroup.companyName];
                                 return (
-                                    <div key={compGroup.companyName} className="border border-slate-200 rounded-xl overflow-hidden bg-white">
+                                    <div key={compGroup.companyName} className="avg-panel border border-slate-200 rounded-xl overflow-hidden bg-white">
                                         <button
                                             type="button"
                                             onClick={() => toggleCompany(compGroup.companyName)}
-                                            className="w-full px-3 py-2.5 bg-slate-50 hover:bg-blue-50/50 transition-colors flex items-center justify-between gap-2 text-left"
+                                            className="avg-action w-full px-3 py-2.5 bg-slate-50 hover:bg-blue-50/50 transition-colors flex items-center justify-between gap-2 text-left"
                                         >
                                             <div className="flex items-center gap-2 min-w-0">
                                                 <span className="w-7 h-7 rounded-lg bg-[#0437cc] text-white flex items-center justify-center shrink-0">
@@ -1171,11 +1171,11 @@ const SuperAdminLiveTrackingCom = () => {
                                                 {compGroup.branches.map((branchGroup) => {
                                                     const isBranchOpen = !!expandedBranches[branchGroup.branchKey];
                                                     return (
-                                                        <div key={branchGroup.branchKey} className="border border-slate-200/80 rounded-xl overflow-hidden bg-white">
+                                                        <div key={branchGroup.branchKey} className="avg-panel border border-slate-200/80 rounded-xl overflow-hidden bg-white">
                                                             <button
                                                                 type="button"
                                                                 onClick={() => toggleBranch(branchGroup.branchKey)}
-                                                                className="w-full px-3 py-2 bg-white hover:bg-slate-50 transition-colors flex items-center justify-between gap-2 text-left"
+                                                                className="avg-action w-full px-3 py-2 bg-white hover:bg-slate-50 transition-colors flex items-center justify-between gap-2 text-left"
                                                             >
                                                                 <div className="flex items-center gap-2 min-w-0">
                                                                     <span className="w-6 h-6 rounded-md bg-orange-50 text-[#f77704] border border-orange-100 flex items-center justify-center shrink-0">
@@ -1201,11 +1201,11 @@ const SuperAdminLiveTrackingCom = () => {
                                                                             headNode.coordinators.reduce((sum, co) => sum + (co.selfRecord ? 1 : 0) + co.employees.length, 0);
 
                                                                         return (
-                                                                            <div key={headNode.headKey} className="border border-amber-200/80 rounded-xl overflow-hidden bg-white">
+                                                                            <div key={headNode.headKey} className="avg-panel border border-amber-200/80 rounded-xl overflow-hidden bg-white">
                                                                                 <button
                                                                                     type="button"
                                                                                     onClick={() => toggleHead(headNode.headKey)}
-                                                                                    className="w-full px-3 py-2 bg-amber-50/60 hover:bg-amber-50 transition-colors flex items-center justify-between gap-2 text-left"
+                                                                                    className="avg-action w-full px-3 py-2 bg-amber-50/60 hover:bg-amber-50 transition-colors flex items-center justify-between gap-2 text-left"
                                                                                 >
                                                                                     <div className="flex items-center gap-2 min-w-0">
                                                                                         <span className="w-6 h-6 rounded-md bg-gradient-to-br from-[#f77704] to-amber-500 text-white flex items-center justify-center shrink-0">
@@ -1259,13 +1259,13 @@ const SuperAdminLiveTrackingCom = () => {
                     </div>
                 </div>
 
-                <div className="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col overflow-hidden min-h-[580px] max-h-[760px]">
+                <div className="avg-panel lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col overflow-hidden min-h-[580px] max-h-[760px]">
                     <div className="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
                         <div className="flex items-center gap-2">
                             <button
                                 type="button"
                                 onClick={() => setViewMode('live')}
-                                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                                className={`avg-action px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                                     viewMode === 'live' ? 'bg-[#0437cc] text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'
                                 }`}
                             >
@@ -1275,7 +1275,7 @@ const SuperAdminLiveTrackingCom = () => {
                                 type="button"
                                 onClick={() => setViewMode('history')}
                                 disabled={!selectedEmpId}
-                                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all disabled:opacity-50 ${
+                                className={`avg-action px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all disabled:opacity-50 ${
                                     viewMode === 'history' ? 'bg-[#0437cc] text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'
                                 }`}
                             >
@@ -1286,7 +1286,7 @@ const SuperAdminLiveTrackingCom = () => {
                                 type="button"
                                 onClick={handleCaptureScreenshot}
                                 disabled={isCapturing}
-                                className="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all disabled:opacity-60"
+                                className="avg-action px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all disabled:opacity-60"
                                 title="Download Detailed GPS Audit Report PNG"
                             >
                                 <FaCamera className="text-[11px]" />
@@ -1322,7 +1322,7 @@ const SuperAdminLiveTrackingCom = () => {
                                     <button
                                         type="button"
                                         onClick={() => setShowTimeline((prev) => !prev)}
-                                        className="px-2.5 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center gap-1"
+                                        className="avg-action px-2.5 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center gap-1"
                                     >
                                         <FaListUl className="text-[10px]" /> {showTimeline ? 'Hide Log' : 'Show Log'}
                                     </button>
@@ -1353,7 +1353,7 @@ const SuperAdminLiveTrackingCom = () => {
                         </div>
                     )}
 
-                    <div ref={liveMapBoxRef} className="flex-1 relative z-10 min-h-[360px]">
+                    <div ref={liveMapBoxRef} className="avg-live-map flex-1 relative z-10 min-h-[360px]">
                         <MapContainer
                             center={defaultCenter}
                             zoom={12}
@@ -1457,7 +1457,7 @@ const SuperAdminLiveTrackingCom = () => {
                         <div className="border-t border-slate-200 bg-slate-50/70 max-h-[175px] overflow-y-auto p-3 custom-scrollbar">
                             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
                                 {routeData.logs.map((pt, idx) => (
-                                    <div key={pt.id || idx} className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-[10px] flex items-center justify-between gap-2">
+                                    <div key={pt.id || idx} className="avg-panel bg-white border border-slate-200 rounded-xl px-3 py-2 text-[10px] flex items-center justify-between gap-2">
                                         <div className="min-w-0">
                                             <p className="font-bold text-[#010a1f] flex items-center gap-1.5">
                                                 <span className={`w-2 h-2 rounded-full shrink-0 ${

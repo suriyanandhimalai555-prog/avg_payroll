@@ -127,7 +127,7 @@ const SuperAdminAuditLogsCom = () => {
     return (
         <div className="space-y-8 pb-8">
             {/* Sticky Header */}
-            <div className="sticky top-0 z-30 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-sm border border-slate-100">
+            <div className="avg-page-header sticky top-0 z-30 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-sm border border-slate-100">
                 <div>
                     <h1 className="text-2xl font-bold text-[#010a1f] tracking-tight flex items-center gap-2">
                         <FaUserShield className="text-[#0437cc]" /> System Audit Logs
@@ -137,7 +137,7 @@ const SuperAdminAuditLogsCom = () => {
                     <Button variant="outline" icon={FaFilter} onClick={fetchAuditLogs} className="border-slate-200 text-slate-600 hover:bg-slate-50">
                         Refresh Logs
                     </Button>
-                    <Button variant="primary" icon={FaDownload} className="shadow-md shadow-[#0437cc]/20">
+                    <Button variant="primary" icon={FaDownload} className="avg-action shadow-md shadow-[#0437cc]/20">
                         Export Audit Trail
                     </Button>
                 </div>
@@ -162,7 +162,7 @@ const SuperAdminAuditLogsCom = () => {
             )}
 
             {/* Main Data View */}
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
 
                 {/* Advanced Filters */}
                 <div className="p-5 border-b border-slate-100 bg-slate-50/50">
@@ -214,7 +214,7 @@ const SuperAdminAuditLogsCom = () => {
                 </div>
 
                 {/* Data Table Area */}
-                <div className="overflow-x-auto">
+                <div className="avg-table-wrap overflow-x-auto">
                     {isLoading ? (
                         <div className="p-12 text-center text-sm font-semibold text-slate-500">Loading audit records...</div>
                     ) : filteredLogs.length === 0 ? (
@@ -294,7 +294,7 @@ const SuperAdminAuditLogsCom = () => {
 
                                             {/* Details Button */}
                                             <td className="px-6 py-4 text-right">
-                                                <button className="p-2 text-slate-400 hover:text-[#0437cc] transition-colors rounded hover:bg-[#0437cc]/10" title="View Raw JSON">
+                                                <button className="avg-action p-2 text-slate-400 hover:text-[#0437cc] transition-colors rounded hover:bg-[#0437cc]/10" title="View Raw JSON">
                                                     <FaEye className="text-sm" />
                                                 </button>
                                             </td>

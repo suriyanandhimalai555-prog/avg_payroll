@@ -1,11 +1,8 @@
-import React from 'react'
+const HRPayrollCom = () => (
+    <section className="avg-placeholder">
+        <h1>Payroll</h1>
+        <p>HR payroll is unavailable in this workspace.</p>
+    </section>
+);
 
-const HRPayrollCom = () => {
-  return (
-    <div>
-      HRPayrollCom
-    </div>
-  )
-}
-
-export default HRPayrollCom
+export default HRPayrollCom;

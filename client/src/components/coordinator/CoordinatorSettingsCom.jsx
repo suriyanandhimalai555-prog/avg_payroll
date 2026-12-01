@@ -238,7 +238,7 @@ const CoordinatorSettingsCom = () => {
 
     return (
         <div className="dm-sans-root space-y-5 sm:space-y-6 pb-10 relative w-full overflow-hidden">
-            <div className="relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                 <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="min-w-0">
@@ -258,7 +258,7 @@ const CoordinatorSettingsCom = () => {
                             variant="outline"
                             icon={FaSignOutAlt}
                             onClick={handleLogout}
-                            className="border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 rounded-xl text-xs sm:text-sm py-2"
+                            className="avg-action border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 rounded-xl text-xs sm:text-sm py-2"
                         >
                             Sign Out
                         </Button>
@@ -284,13 +284,13 @@ const CoordinatorSettingsCom = () => {
                 </div>
             )}
 
-            <div className="flex overflow-x-auto gap-2 p-1 bg-white rounded-xl shadow-sm border border-slate-100 custom-scrollbar pb-1">
+            <div className="avg-panel flex overflow-x-auto gap-2 p-1 bg-white rounded-xl shadow-sm border border-slate-100 custom-scrollbar pb-1">
                 {tabsNav.map((tab) => (
                     <button
                         key={tab.id}
                         type="button"
                         onClick={() => setActiveTab(tab.id)}
-                        className={`flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-lg text-xs sm:text-[13px] font-semibold transition-all whitespace-nowrap shrink-0 ${
+                        className={`avg-action flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-lg text-xs sm:text-[13px] font-semibold transition-all whitespace-nowrap shrink-0 ${
                             activeTab === tab.id
                                 ? 'bg-gradient-to-r from-[#0437cc] to-[#1f56d6] text-white shadow-md shadow-[#0437cc]/20'
                                 : 'text-slate-500 hover:bg-slate-50 hover:text-[#010a1f]'
@@ -305,7 +305,7 @@ const CoordinatorSettingsCom = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
                 <div className="lg:col-span-2">
                     {activeTab === 'security' && (
-                        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 transition-shadow hover:shadow-md">
+                        <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 transition-shadow hover:shadow-md">
                             <SectionHeader
                                 icon={FaLock}
                                 iconBg="bg-blue-50"
@@ -336,7 +336,7 @@ const CoordinatorSettingsCom = () => {
                                             <button
                                                 type="button"
                                                 onClick={() => setShowPasswords((prev) => ({ ...prev, [field.toggleKey]: !prev[field.toggleKey] }))}
-                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0437cc] transition-colors"
+                                                className="avg-action absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0437cc] transition-colors"
                                             >
                                                 {showPasswords[field.toggleKey] ? <FaEyeSlash className="text-sm" /> : <FaEye className="text-sm" />}
                                             </button>
@@ -350,7 +350,7 @@ const CoordinatorSettingsCom = () => {
                                         variant="primary"
                                         icon={FaCheck}
                                         disabled={isUpdatingPassword}
-                                        className="w-full sm:w-auto rounded-xl shadow-lg shadow-[#0437cc]/20"
+                                        className="avg-action w-full sm:w-auto rounded-xl shadow-lg shadow-[#0437cc]/20"
                                     >
                                         {isUpdatingPassword ? 'Updating Password...' : 'Update Password'}
                                     </Button>
@@ -360,7 +360,7 @@ const CoordinatorSettingsCom = () => {
                     )}
 
                     {activeTab === 'notifications' && (
-                        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 transition-shadow hover:shadow-md">
+                        <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 transition-shadow hover:shadow-md">
                             <SectionHeader
                                 icon={FaBell}
                                 iconBg="bg-orange-50"
@@ -397,7 +397,7 @@ const CoordinatorSettingsCom = () => {
                                                     type="button"
                                                     disabled={isSavingPrefs}
                                                     onClick={() => handleTogglePreference(item.key)}
-                                                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 ${
+                                                    className={`avg-action relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 ${
                                                         isEnabled ? 'bg-[#0437cc]' : 'bg-slate-300'
                                                     }`}
                                                 >
@@ -416,7 +416,7 @@ const CoordinatorSettingsCom = () => {
                     )}
 
                     {activeTab === 'session' && (
-                        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 transition-shadow hover:shadow-md">
+                        <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 transition-shadow hover:shadow-md">
                             <SectionHeader
                                 icon={FaShieldAlt}
                                 iconBg="bg-emerald-50"
@@ -448,7 +448,7 @@ const CoordinatorSettingsCom = () => {
                                         variant="danger"
                                         icon={FaSignOutAlt}
                                         onClick={handleLogout}
-                                        className="w-full sm:w-auto rounded-xl shadow-md shadow-red-500/20"
+                                        className="avg-action w-full sm:w-auto rounded-xl shadow-md shadow-red-500/20"
                                     >
                                         Sign Out of Account
                                     </Button>
@@ -459,7 +459,7 @@ const CoordinatorSettingsCom = () => {
                 </div>
 
                 <div className="lg:col-span-1">
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 space-y-4">
+                    <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 space-y-4">
                         <SectionHeader
                             icon={FaCog}
                             iconBg="bg-blue-50"

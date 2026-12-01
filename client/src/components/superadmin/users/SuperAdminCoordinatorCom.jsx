@@ -659,11 +659,11 @@ const SuperAdminCoordinatorCom = () => {
 
             {transferCoord && (
                 <div
-                    className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200"
+                    className="avg-dialog-overlay fixed inset-0 z-[110] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200"
                     onClick={() => !isTransferring && setTransferCoord(null)}
                 >
-                    <div
-                        className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden"
+                    <div role="dialog" aria-labelledby="superadmincoordinatorcom-dialog-1"
+                        className="avg-dialog relative bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0437cc] via-[#1f56d6] to-[#f77704]"></div>
@@ -674,15 +674,15 @@ const SuperAdminCoordinatorCom = () => {
                                     <FaExchangeAlt className="text-[#0437cc] text-sm" />
                                 </span>
                                 <div className="min-w-0">
-                                    <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Transfer Coordinator</h2>
+                                    <h2 id="superadmincoordinatorcom-dialog-1" className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Transfer Coordinator</h2>
                                     <p className="text-[10px] text-slate-500 font-medium">Reassign to another Coordinator Head</p>
                                 </div>
                             </div>
-                            <button
+                            <button aria-label="Close"
                                 type="button"
                                 disabled={isTransferring}
                                 onClick={() => setTransferCoord(null)}
-                                className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0"
+                                className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0"
                             >
                                 <FaTimes className="text-sm" />
                             </button>
@@ -730,7 +730,7 @@ const SuperAdminCoordinatorCom = () => {
                                     fullWidth
                                     disabled={isTransferring}
                                     onClick={() => setTransferCoord(null)}
-                                    className="text-slate-500 hover:bg-slate-100 rounded-xl"
+                                    className="avg-action text-slate-500 hover:bg-slate-100 rounded-xl"
                                 >
                                     Cancel
                                 </Button>
@@ -740,7 +740,7 @@ const SuperAdminCoordinatorCom = () => {
                                     fullWidth
                                     icon={FaExchangeAlt}
                                     disabled={isTransferring || !targetHeadId}
-                                    className="shadow-lg shadow-[#0437cc]/25 rounded-xl"
+                                    className="avg-action shadow-lg shadow-[#0437cc]/25 rounded-xl"
                                 >
                                     {isTransferring ? 'Transferring...' : 'Confirm Transfer'}
                                 </Button>
@@ -752,11 +752,11 @@ const SuperAdminCoordinatorCom = () => {
 
             {isViewModalOpen && viewCoordinator && (
                 <div
-                    className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200"
+                    className="avg-dialog-overlay fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200"
                     onClick={() => setIsViewModalOpen(false)}
                 >
-                    <div
-                        className="relative bg-white rounded-3xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]"
+                    <div role="dialog" aria-labelledby="superadmincoordinatorcom-dialog-2"
+                        className="avg-dialog relative bg-white rounded-3xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0437cc] via-[#1f56d6] to-[#f77704]"></div>
@@ -767,13 +767,13 @@ const SuperAdminCoordinatorCom = () => {
                                     {viewCoordinator.coordinator_level === 'Coordinator Head' ? <FaCrown className="text-[#f77704] text-sm" /> : <FaUserTie className="text-[#0437cc] text-sm" />}
                                 </span>
                                 <div className="min-w-0">
-                                    <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Coordinator Dossier</h2>
+                                    <h2 id="superadmincoordinatorcom-dialog-2" className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Coordinator Dossier</h2>
                                     <p className="text-[10px] text-slate-500 font-medium">{viewCoordinator.coordinator_level || 'Coordinator'}</p>
                                 </div>
                             </div>
-                            <button
+                            <button aria-label="Close"
                                 onClick={() => setIsViewModalOpen(false)}
-                                className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0"
+                                className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0"
                             >
                                 <FaTimes className="text-sm" />
                             </button>
@@ -893,7 +893,7 @@ const SuperAdminCoordinatorCom = () => {
                 </div>
             )}
 
-            <div className="relative bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-page-header relative bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className={`absolute -top-16 -right-16 w-56 h-56 rounded-full blur-3xl pointer-events-none transition-colors duration-300 ${isEditing ? 'bg-[#f77704]/[0.06]' : 'bg-[#0437cc]/[0.04]'}`}></div>
 
                 <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -925,14 +925,14 @@ const SuperAdminCoordinatorCom = () => {
                             variant="ghost"
                             icon={FaTimes}
                             onClick={() => resetForm(coordinators, formData.coordinatorLevel)}
-                            className="flex-1 md:flex-none text-slate-500 hover:bg-slate-100 rounded-xl"
+                            className="avg-action flex-1 md:flex-none text-slate-500 hover:bg-slate-100 rounded-xl"
                         >
                             {isEditing ? 'Cancel' : 'Clear'}
                         </Button>
                         <Button
                             variant="primary"
                             icon={FaCheck}
-                            className="flex-1 md:flex-none shadow-lg shadow-[#0437cc]/25 rounded-xl"
+                            className="avg-action flex-1 md:flex-none shadow-lg shadow-[#0437cc]/25 rounded-xl"
                             onClick={handleSubmit}
                             disabled={isSubmitting}
                         >
@@ -961,7 +961,7 @@ const SuperAdminCoordinatorCom = () => {
             )}
 
             <form className="space-y-5 sm:space-y-6" onSubmit={handleSubmit}>
-                <div className={`relative bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
+                <div className={`avg-panel relative bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
                     <div className="relative p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                             <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0437cc] to-[#1f56d6] flex items-center justify-center text-white shrink-0 shadow-md shadow-[#0437cc]/20">
@@ -979,7 +979,7 @@ const SuperAdminCoordinatorCom = () => {
                                     key={lvl}
                                     type="button"
                                     onClick={() => handleInputChange({ target: { name: 'coordinatorLevel', value: lvl } })}
-                                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${formData.coordinatorLevel === lvl
+                                    className={`avg-action px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${formData.coordinatorLevel === lvl
                                         ? 'bg-white text-[#0437cc] shadow-sm'
                                         : 'text-slate-500 hover:text-slate-700'
                                         }`}
@@ -1044,7 +1044,7 @@ const SuperAdminCoordinatorCom = () => {
                     </div>
                 </div>
 
-                <div className={`relative bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
+                <div className={`avg-panel relative bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
                     <div className="relative p-5 border-b border-slate-100 flex items-center gap-3">
                         <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#f77704] to-orange-500 flex items-center justify-center text-white shrink-0 shadow-md shadow-[#f77704]/20">
                             <FaBuilding className="text-sm" />
@@ -1184,7 +1184,7 @@ const SuperAdminCoordinatorCom = () => {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                         <div className="p-5 border-b border-slate-100 flex items-center gap-3">
                             <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center text-white shrink-0 shadow-md">
                                 <FaUniversity className="text-sm" />
@@ -1202,7 +1202,7 @@ const SuperAdminCoordinatorCom = () => {
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                         <div className="p-5 border-b border-slate-100 flex items-center gap-3">
                             <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-rose-500 flex items-center justify-center text-white shrink-0 shadow-md">
                                 <FaPhoneAlt className="text-sm" />
@@ -1222,7 +1222,7 @@ const SuperAdminCoordinatorCom = () => {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                     <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
                             <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white shrink-0 shadow-md">
@@ -1274,7 +1274,7 @@ const SuperAdminCoordinatorCom = () => {
                 </div>
             </form>
 
-            <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="relative p-5 border-b border-slate-100 flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-slate-50/40">
                     <div className="flex items-center gap-3 min-w-0">
                         <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0437cc] to-[#1f56d6] flex items-center justify-center text-white shrink-0 shadow-md shadow-[#0437cc]/20">
@@ -1325,7 +1325,7 @@ const SuperAdminCoordinatorCom = () => {
                             <button
                                 type="button"
                                 onClick={handleToggleAll}
-                                className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#0437cc] hover:bg-blue-50 transition-colors px-3.5 py-2.5 rounded-xl border border-blue-200 bg-white shrink-0"
+                                className="avg-action inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#0437cc] hover:bg-blue-50 transition-colors px-3.5 py-2.5 rounded-xl border border-blue-200 bg-white shrink-0"
                             >
                                 {areAllExpanded ? <FaChevronUp className="text-[10px]" /> : <FaChevronDown className="text-[10px]" />}
                                 {areAllExpanded ? 'Collapse All' : 'Expand All'}
@@ -1356,14 +1356,14 @@ const SuperAdminCoordinatorCom = () => {
                             const isCompanyOpen = !!expandedCompanies[companyGroup.companyName];
 
                             return (
-                                <div key={companyGroup.companyName} className="border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-sm">
+                                <div key={companyGroup.companyName} className="avg-panel border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-sm">
                                     <button
                                         type="button"
                                         onClick={() => toggleCompany(companyGroup.companyName)}
-                                        className="w-full px-4 sm:px-5 py-4 bg-gradient-to-r from-slate-50 via-blue-50/30 to-white hover:from-blue-50/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
+                                        className="avg-action w-full px-4 sm:px-5 py-4 bg-gradient-to-r from-slate-50 via-blue-50/30 to-white hover:from-blue-50/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
                                     >
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <div className="w-10 h-10 rounded-xl border border-slate-200 bg-white flex items-center justify-center p-1.5 shrink-0 overflow-hidden shadow-sm">
+                                            <div className="avg-panel w-10 h-10 rounded-xl border border-slate-200 bg-white flex items-center justify-center p-1.5 shrink-0 overflow-hidden shadow-sm">
                                                 {companyGroup.logo ? (
                                                     <img src={companyGroup.logo} alt={companyGroup.companyName} className="w-full h-full object-contain" />
                                                 ) : (
@@ -1397,11 +1397,11 @@ const SuperAdminCoordinatorCom = () => {
                                                 const isBranchOpen = !!expandedBranches[branchGroup.branchKey];
 
                                                 return (
-                                                    <div key={branchGroup.branchKey} className="border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-xs">
+                                                    <div key={branchGroup.branchKey} className="avg-panel border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-xs">
                                                         <button
                                                             type="button"
                                                             onClick={() => toggleBranch(branchGroup.branchKey)}
-                                                            className="w-full px-4 py-3 bg-white hover:bg-slate-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-left"
+                                                            className="avg-action w-full px-4 py-3 bg-white hover:bg-slate-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-left"
                                                         >
                                                             <div className="flex items-center gap-2.5 min-w-0">
                                                                 <span className="w-8 h-8 rounded-lg bg-orange-50 text-[#f77704] border border-orange-100 flex items-center justify-center shrink-0">
@@ -1427,7 +1427,7 @@ const SuperAdminCoordinatorCom = () => {
                                                         </button>
 
                                                         {isBranchOpen && (
-                                                            <div className="border-t border-slate-100 overflow-x-auto custom-scrollbar">
+                                                            <div className="avg-table-wrap border-t border-slate-100 overflow-x-auto custom-scrollbar">
                                                                 <table className="w-full text-left border-collapse min-w-[860px]">
                                                                     <thead>
                                                                         <tr className="border-b border-slate-100 text-[10px] text-slate-400 uppercase tracking-wider bg-slate-50/70">
@@ -1501,7 +1501,7 @@ const SuperAdminCoordinatorCom = () => {
                                                                                         <div className="flex gap-1 justify-end">
                                                                                             <button
                                                                                                 onClick={() => handleView(coord)}
-                                                                                                className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50"
+                                                                                                className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50"
                                                                                                 title="View Dossier"
                                                                                             >
                                                                                                 <FaEye className="text-xs" />
@@ -1509,7 +1509,7 @@ const SuperAdminCoordinatorCom = () => {
                                                                                             {!isHead && (
                                                                                                 <button
                                                                                                     onClick={() => handleOpenTransfer(coord)}
-                                                                                                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-purple-600 transition-colors rounded-lg hover:bg-purple-50"
+                                                                                                    className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-purple-600 transition-colors rounded-lg hover:bg-purple-50"
                                                                                                     title="Transfer to another Coordinator Head"
                                                                                                 >
                                                                                                     <FaExchangeAlt className="text-xs" />
@@ -1517,14 +1517,14 @@ const SuperAdminCoordinatorCom = () => {
                                                                                             )}
                                                                                             <button
                                                                                                 onClick={() => handleEdit(coord)}
-                                                                                                className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#f77704] transition-colors rounded-lg hover:bg-orange-50"
+                                                                                                className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#f77704] transition-colors rounded-lg hover:bg-orange-50"
                                                                                                 title="Edit"
                                                                                             >
                                                                                                 <FaEdit className="text-xs" />
                                                                                             </button>
                                                                                             <button
                                                                                                 onClick={() => handleDelete(coord)}
-                                                                                                className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50"
+                                                                                                className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50"
                                                                                                 title="Delete"
                                                                                             >
                                                                                                 <FaTrash className="text-xs" />

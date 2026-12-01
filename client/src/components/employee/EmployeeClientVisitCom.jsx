@@ -331,13 +331,13 @@ const EmployeeClientVisitCom = () => {
             {/* ==================== FULLSCREEN IMAGE LIGHTBOX ==================== */}
             {lightboxPhoto && (
                 <div
-                    className="fixed inset-0 z-[200] flex items-center justify-center bg-black/95 backdrop-blur-sm p-4"
+                    className="avg-dialog-overlay fixed inset-0 z-[200] flex items-center justify-center bg-black/95 backdrop-blur-sm p-4"
                     onClick={() => setLightboxPhoto(null)}
                 >
                     <button
                         type="button"
                         onClick={() => setLightboxPhoto(null)}
-                        className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
+                        className="avg-action absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
                     >
                         <FaTimes className="text-lg" />
                     </button>
@@ -352,8 +352,8 @@ const EmployeeClientVisitCom = () => {
 
             {/* ==================== LIVE CAMERA MODAL ==================== */}
             {isCameraOpen && (
-                <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-[#010a1f]/85 backdrop-blur-md">
-                    <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col">
+                <div className="avg-dialog-overlay fixed inset-0 z-[150] flex items-center justify-center p-4 bg-[#010a1f]/85 backdrop-blur-md">
+                    <div role="dialog" aria-label="Client visit details" className="avg-dialog relative bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col">
                         <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
                             <div className="flex items-center gap-2.5">
                                 <span className="w-8 h-8 rounded-xl bg-[#0437cc] text-white flex items-center justify-center">
@@ -369,7 +369,7 @@ const EmployeeClientVisitCom = () => {
                             <button
                                 type="button"
                                 onClick={closeCameraModal}
-                                className="w-8 h-8 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 flex items-center justify-center"
+                                className="avg-action w-8 h-8 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 flex items-center justify-center"
                             >
                                 <FaTimes />
                             </button>
@@ -385,7 +385,7 @@ const EmployeeClientVisitCom = () => {
                                             closeCameraModal();
                                             if (nativeCameraInputRef.current) nativeCameraInputRef.current.click();
                                         }}
-                                        className="px-4 py-2 rounded-xl bg-[#0437cc] text-white text-xs font-bold"
+                                        className="avg-action px-4 py-2 rounded-xl bg-[#0437cc] text-white text-xs font-bold"
                                     >
                                         Use Device Camera App
                                     </button>
@@ -406,7 +406,7 @@ const EmployeeClientVisitCom = () => {
                             <button
                                 type="button"
                                 onClick={handleSwitchCamera}
-                                className="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-50 flex items-center gap-1.5"
+                                className="avg-action px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-50 flex items-center gap-1.5"
                             >
                                 <FaSyncAlt className="text-[11px]" /> Flip Camera
                             </button>
@@ -416,14 +416,14 @@ const EmployeeClientVisitCom = () => {
                                     type="button"
                                     onClick={handleCaptureFromCamera}
                                     disabled={!!cameraError}
-                                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#0437cc] hover:bg-[#032ba3] text-white shadow-md flex items-center gap-1.5 disabled:opacity-50"
+                                    className="avg-action px-5 py-2.5 rounded-xl text-xs font-bold bg-[#0437cc] hover:bg-[#032ba3] text-white shadow-md flex items-center gap-1.5 disabled:opacity-50"
                                 >
                                     <FaCamera /> Capture Photo
                                 </button>
                                 <button
                                     type="button"
                                     onClick={closeCameraModal}
-                                    className="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white"
+                                    className="avg-action px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white"
                                 >
                                     Done
                                 </button>
@@ -436,11 +436,11 @@ const EmployeeClientVisitCom = () => {
             {/* ==================== REDESIGNED VIEW CLIENT VISIT MODAL ==================== */}
             {viewVisit && (
                 <div
-                    className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-[#010a1f]/75 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200"
+                    className="avg-dialog-overlay fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-[#010a1f]/75 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200"
                     onClick={() => setViewVisit(null)}
                 >
-                    <div
-                        className="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-hidden flex flex-col border border-slate-200"
+                    <div role="dialog" aria-label="Client visit form"
+                        className="avg-dialog avg-panel relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-hidden flex flex-col border border-slate-200"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="h-1.5 w-full bg-gradient-to-r from-[#0437cc] via-[#1f56d6] to-[#f77704] shrink-0"></div>
@@ -470,7 +470,7 @@ const EmployeeClientVisitCom = () => {
                             <button
                                 type="button"
                                 onClick={() => setViewVisit(null)}
-                                className="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors shrink-0"
+                                className="avg-action w-9 h-9 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors shrink-0"
                             >
                                 <FaTimes className="text-sm" />
                             </button>
@@ -498,7 +498,7 @@ const EmployeeClientVisitCom = () => {
                                             <button
                                                 type="button"
                                                 onClick={() => setLightboxPhoto(viewPhotos[activePhotoIndex] || viewPhotos[0])}
-                                                className="w-8 h-8 rounded-lg bg-black/65 hover:bg-black/85 text-white flex items-center justify-center backdrop-blur-sm transition-colors"
+                                                className="avg-action w-8 h-8 rounded-lg bg-black/65 hover:bg-black/85 text-white flex items-center justify-center backdrop-blur-sm transition-colors"
                                                 title="View Fullscreen"
                                             >
                                                 <FaExpandAlt className="text-xs" />
@@ -511,14 +511,14 @@ const EmployeeClientVisitCom = () => {
                                                 <button
                                                     type="button"
                                                     onClick={() => setActivePhotoIndex((prev) => (prev === 0 ? viewPhotos.length - 1 : prev - 1))}
-                                                    className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center backdrop-blur-sm"
+                                                    className="avg-action absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center backdrop-blur-sm"
                                                 >
                                                     <FaChevronLeft className="text-xs" />
                                                 </button>
                                                 <button
                                                     type="button"
                                                     onClick={() => setActivePhotoIndex((prev) => (prev === viewPhotos.length - 1 ? 0 : prev + 1))}
-                                                    className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center backdrop-blur-sm"
+                                                    className="avg-action absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center backdrop-blur-sm"
                                                 >
                                                     <FaChevronRight className="text-xs" />
                                                 </button>
@@ -534,7 +534,7 @@ const EmployeeClientVisitCom = () => {
                                                     key={idx}
                                                     type="button"
                                                     onClick={() => setActivePhotoIndex(idx)}
-                                                    className={`w-16 h-16 rounded-xl overflow-hidden border-2 shrink-0 bg-slate-100 transition-all ${
+                                                    className={`avg-action w-16 h-16 rounded-xl overflow-hidden border-2 shrink-0 bg-slate-100 transition-all ${
                                                         activePhotoIndex === idx
                                                             ? 'border-[#0437cc] ring-2 ring-[#0437cc]/20'
                                                             : 'border-slate-200 opacity-70 hover:opacity-100'
@@ -607,7 +607,7 @@ const EmployeeClientVisitCom = () => {
                                 variant="outline"
                                 icon={FaEdit}
                                 onClick={() => handleEditClick(viewVisit)}
-                                className="border-[#0437cc] text-[#0437cc] hover:bg-[#0437cc] hover:text-white rounded-xl text-xs py-2"
+                                className="avg-action border-[#0437cc] text-[#0437cc] hover:bg-[#0437cc] hover:text-white rounded-xl text-xs py-2"
                             >
                                 Edit Visit
                             </Button>
@@ -615,7 +615,7 @@ const EmployeeClientVisitCom = () => {
                                 type="button"
                                 variant="primary"
                                 onClick={() => setViewVisit(null)}
-                                className="rounded-xl text-xs py-2"
+                                className="avg-action rounded-xl text-xs py-2"
                             >
                                 Close
                             </Button>
@@ -625,7 +625,7 @@ const EmployeeClientVisitCom = () => {
             )}
 
             {/* ==================== HEADER ==================== */}
-            <div className="relative bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-3.5 min-w-0">
                         <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0437cc] to-[#1f56d6] flex items-center justify-center text-white shadow-lg shadow-[#0437cc]/25 shrink-0">
@@ -646,7 +646,7 @@ const EmployeeClientVisitCom = () => {
                         variant="outline"
                         icon={FaArrowLeft}
                         onClick={() => navigate('/employee/attendance')}
-                        className="w-full sm:w-auto border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl text-xs sm:text-sm py-2.5 shrink-0"
+                        className="avg-action w-full sm:w-auto border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl text-xs sm:text-sm py-2.5 shrink-0"
                     >
                         Back to Attendance
                     </Button>
@@ -674,7 +674,7 @@ const EmployeeClientVisitCom = () => {
                             <button
                                 type="button"
                                 onClick={handleCancelEdit}
-                                className="inline-flex items-center gap-1 text-xs font-bold text-amber-700 hover:text-amber-900"
+                                className="avg-action inline-flex items-center gap-1 text-xs font-bold text-amber-700 hover:text-amber-900"
                             >
                                 <FaTimes /> Cancel Edit
                             </button>
@@ -694,7 +694,7 @@ const EmployeeClientVisitCom = () => {
                             type="button"
                             onClick={captureCurrentLocation}
                             disabled={isLocating}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-white border border-blue-200 text-[#0437cc] hover:bg-blue-50 shrink-0"
+                            className="avg-action inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-white border border-blue-200 text-[#0437cc] hover:bg-blue-50 shrink-0"
                         >
                             <FaSyncAlt className={isLocating ? 'animate-spin' : ''} />
                             {isLocating ? 'Locating...' : 'Refresh'}
@@ -765,14 +765,14 @@ const EmployeeClientVisitCom = () => {
                                 <button
                                     type="button"
                                     onClick={openCameraModal}
-                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0437cc] hover:bg-[#032ba3] text-white shadow-sm transition-colors"
+                                    className="avg-action inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0437cc] hover:bg-[#032ba3] text-white shadow-sm transition-colors"
                                 >
                                     <FaCamera className="text-[11px]" /> Open Camera
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => galleryInputRef.current?.click()}
-                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 hover:border-[#0437cc] text-slate-700 hover:text-[#0437cc] transition-colors"
+                                    className="avg-action inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 hover:border-[#0437cc] text-slate-700 hover:text-[#0437cc] transition-colors"
                                 >
                                     <FaImages className="text-[11px]" /> Upload Photos
                                 </button>
@@ -813,7 +813,7 @@ const EmployeeClientVisitCom = () => {
                                         <button
                                             type="button"
                                             onClick={() => removePhoto(idx)}
-                                            className="absolute top-2 right-2 w-7 h-7 rounded-lg bg-red-600 hover:bg-red-700 text-white flex items-center justify-center shadow-md"
+                                            className="avg-action absolute top-2 right-2 w-7 h-7 rounded-lg bg-red-600 hover:bg-red-700 text-white flex items-center justify-center shadow-md"
                                             title="Remove Photo"
                                         >
                                             <FaTrash className="text-[10px]" />
@@ -834,18 +834,18 @@ const EmployeeClientVisitCom = () => {
 
                     <div className="pt-3 border-t border-slate-100 flex justify-end gap-3">
                         {editId && (
-                            <Button type="button" variant="outline" onClick={handleCancelEdit} className="rounded-xl border-slate-200 text-slate-600">
+                            <Button type="button" variant="outline" onClick={handleCancelEdit} className="avg-action rounded-xl border-slate-200 text-slate-600">
                                 Cancel
                             </Button>
                         )}
-                        <Button type="submit" variant="primary" icon={FaPaperPlane} disabled={isSubmitting} className="w-full sm:w-auto px-6 py-2.5 rounded-xl shadow-lg shadow-[#0437cc]/25">
+                        <Button type="submit" variant="primary" icon={FaPaperPlane} disabled={isSubmitting} className="avg-action w-full sm:w-auto px-6 py-2.5 rounded-xl shadow-lg shadow-[#0437cc]/25">
                             {isSubmitting ? 'Saving...' : editId ? 'Update Client Visit' : 'Post Client Visit'}
                         </Button>
                     </div>
                 </form>
 
                 {/* ==================== RIGHT: RECENT VISITS ==================== */}
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex flex-col">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex flex-col">
                     <h2 className="text-sm font-bold text-[#010a1f] pb-3 border-b border-slate-100 mb-4 flex items-center gap-2">
                         <FaClock className="text-[#0437cc]" /> Recent Client Visits
                     </h2>
@@ -894,7 +894,7 @@ const EmployeeClientVisitCom = () => {
                                                 <button
                                                     type="button"
                                                     onClick={() => openViewModal(v)}
-                                                    className="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-[#0437cc] hover:border-blue-200 flex items-center justify-center transition-colors"
+                                                    className="avg-action w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-[#0437cc] hover:border-blue-200 flex items-center justify-center transition-colors"
                                                     title="View Visit Details"
                                                 >
                                                     <FaEye className="text-[11px]" />
@@ -902,7 +902,7 @@ const EmployeeClientVisitCom = () => {
                                                 <button
                                                     type="button"
                                                     onClick={() => handleEditClick(v)}
-                                                    className="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-green-600 hover:border-green-200 flex items-center justify-center transition-colors"
+                                                    className="avg-action w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-green-600 hover:border-green-200 flex items-center justify-center transition-colors"
                                                     title="Edit Visit"
                                                 >
                                                     <FaEdit className="text-[11px]" />

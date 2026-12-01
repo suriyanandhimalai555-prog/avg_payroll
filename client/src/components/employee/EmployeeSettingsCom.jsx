@@ -244,7 +244,7 @@ const EmployeeSettingsCom = () => {
     if (loading || !user) {
         return (
             <div className="space-y-5 sm:space-y-6 pb-10 w-full overflow-hidden animate-pulse">
-                <div className="bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
+                <div className="avg-panel bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
                     <div className="space-y-2 w-full md:w-1/3">
                         <div className="h-6 md:h-7 bg-slate-200 rounded-md w-3/4"></div>
                         <div className="h-3 md:h-4 bg-slate-200 rounded-md w-1/2"></div>
@@ -259,8 +259,8 @@ const EmployeeSettingsCom = () => {
 
             {/* ==================== DELETE ACCOUNT MODAL ==================== */}
             {isDeleteModalOpen && (
-                <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md">
-                    <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 border border-slate-100">
+                <div className="avg-dialog-overlay fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md">
+                    <div role="dialog" aria-label="Account settings confirmation" className="avg-dialog avg-panel relative bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 border border-slate-100">
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-500 to-orange-500"></div>
 
                         <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-red-50/50">
@@ -273,7 +273,7 @@ const EmployeeSettingsCom = () => {
                                     <p className="text-[10px] text-red-500 font-medium">Submit deletion request</p>
                                 </div>
                             </div>
-                            <button onClick={() => { setIsDeleteModalOpen(false); setDeleteError(''); setDeletePassword(''); }} className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                            <button onClick={() => { setIsDeleteModalOpen(false); setDeleteError(''); setDeletePassword(''); }} className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
                                 <FaTimes className="text-sm" />
                             </button>
                         </div>
@@ -304,10 +304,10 @@ const EmployeeSettingsCom = () => {
                                     disabled={isDeleting} 
                                 />
                                 <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                                    <Button type="button" variant="ghost" fullWidth onClick={() => { setIsDeleteModalOpen(false); setDeleteError(''); setDeletePassword(''); }} className="text-slate-500 bg-slate-100 hover:bg-slate-200 text-sm rounded-xl">
+                                    <Button type="button" variant="ghost" fullWidth onClick={() => { setIsDeleteModalOpen(false); setDeleteError(''); setDeletePassword(''); }} className="avg-action text-slate-500 bg-slate-100 hover:bg-slate-200 text-sm rounded-xl">
                                         Cancel
                                     </Button>
-                                    <Button type="submit" variant="danger" fullWidth disabled={isDeleting || !deletePassword} className="shadow-lg shadow-red-500/25 text-sm rounded-xl py-2.5">
+                                    <Button type="submit" variant="danger" fullWidth disabled={isDeleting || !deletePassword} className="avg-action shadow-lg shadow-red-500/25 text-sm rounded-xl py-2.5">
                                         {isDeleting ? 'Submitting...' : 'Submit Request'}
                                     </Button>
                                 </div>
@@ -318,7 +318,7 @@ const EmployeeSettingsCom = () => {
             )}
 
             {/* ==================== PAGE HEADER ==================== */}
-            <div className="relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                 <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
@@ -344,12 +344,12 @@ const EmployeeSettingsCom = () => {
 
                 {/* ==================== SIDEBAR MENU ==================== */}
                 <div className="w-full lg:w-64 xl:w-72 shrink-0">
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-2.5 sm:p-3 flex flex-row lg:flex-col gap-1 overflow-x-auto lg:overflow-visible custom-scrollbar">
+                    <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-2.5 sm:p-3 flex flex-row lg:flex-col gap-1 overflow-x-auto lg:overflow-visible custom-scrollbar">
                         {menuItems.map((item) => (
                             <button
                                 key={item.id}
                                 onClick={() => setActiveTab(item.id)}
-                                className={`group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 rounded-xl text-xs sm:text-[13px] md:text-sm transition-all whitespace-nowrap shrink-0 lg:shrink w-full ${activeTab === item.id
+                                className={`avg-action group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 rounded-xl text-xs sm:text-[13px] md:text-sm transition-all whitespace-nowrap shrink-0 lg:shrink w-full ${activeTab === item.id
                                     ? 'bg-gradient-to-r from-[#0437cc] to-[#1f56d6] text-white shadow-md shadow-[#0437cc]/25 font-bold'
                                     : 'text-slate-600 hover:bg-slate-50 hover:text-[#010a1f] font-semibold'
                                     }`}
@@ -361,7 +361,7 @@ const EmployeeSettingsCom = () => {
                         <div className="hidden lg:block h-px bg-slate-100 my-2 mx-2"></div>
                         <button
                             onClick={handleLogout}
-                            className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 rounded-xl text-xs sm:text-[13px] md:text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-[#010a1f] transition-all whitespace-nowrap shrink-0 lg:shrink w-full"
+                            className="avg-action group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 rounded-xl text-xs sm:text-[13px] md:text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-[#010a1f] transition-all whitespace-nowrap shrink-0 lg:shrink w-full"
                         >
                             <FaSignOutAlt className="text-sm sm:text-base lg:text-lg text-slate-400 shrink-0 group-hover:text-slate-600 transition-colors" />
                             <span className="truncate">Logout</span>
@@ -374,7 +374,7 @@ const EmployeeSettingsCom = () => {
 
                     {/* ==================== 1. ACCOUNT SUMMARY ==================== */}
                     {activeTab === 'account' && (
-                        <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden animate-in fade-in duration-300">
+                        <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden animate-in fade-in duration-300">
                             <div className="absolute -top-24 -right-24 w-56 h-56 bg-[#0437cc]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                             {/* Header */}
@@ -392,7 +392,7 @@ const EmployeeSettingsCom = () => {
                                     variant="outline" 
                                     size="sm" 
                                     onClick={() => setIsDeleteModalOpen(true)}
-                                    className="text-red-500 border-red-200 hover:bg-red-50 hover:text-red-600 text-xs py-2 rounded-xl transition-all self-start sm:self-auto shrink-0"
+                                    className="avg-action text-red-500 border-red-200 hover:bg-red-50 hover:text-red-600 text-xs py-2 rounded-xl transition-all self-start sm:self-auto shrink-0"
                                     icon={FaTrash}
                                 >
                                     Delete Account
@@ -450,7 +450,7 @@ const EmployeeSettingsCom = () => {
                                         variant="outline"
                                         size="sm"
                                         onClick={() => navigate('/employee/profile')}
-                                        className="text-[#0437cc] border-[#0437cc]/30 hover:bg-[#0437cc] hover:text-white w-full sm:w-auto text-xs py-2 rounded-xl transition-all"
+                                        className="avg-action text-[#0437cc] border-[#0437cc]/30 hover:bg-[#0437cc] hover:text-white w-full sm:w-auto text-xs py-2 rounded-xl transition-all"
                                     >
                                         Open My HR Profile
                                     </Button>
@@ -461,7 +461,7 @@ const EmployeeSettingsCom = () => {
 
                     {/* ==================== 2. CHANGE PASSWORD ==================== */}
                     {activeTab === 'password' && (
-                        <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden animate-in fade-in duration-300">
+                        <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden animate-in fade-in duration-300">
                             <div className="absolute -top-24 -right-24 w-56 h-56 bg-[#0437cc]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                             <div className="relative p-5 border-b border-slate-100 flex items-center justify-between gap-3">
@@ -475,7 +475,7 @@ const EmployeeSettingsCom = () => {
                                     </div>
                                 </div>
                                 {pwdFlow !== 'standard' && (
-                                    <Button variant="ghost" size="sm" onClick={() => setPwdFlow('standard')} className="text-slate-500 text-[10px] sm:text-xs px-2.5 sm:px-3 shrink-0 border border-slate-200 hover:bg-slate-100 rounded-lg">Cancel</Button>
+                                    <Button variant="ghost" size="sm" onClick={() => setPwdFlow('standard')} className="avg-action text-slate-500 text-[10px] sm:text-xs px-2.5 sm:px-3 shrink-0 border border-slate-200 hover:bg-slate-100 rounded-lg">Cancel</Button>
                                 )}
                             </div>
 
@@ -498,7 +498,7 @@ const EmployeeSettingsCom = () => {
                                         <div className="space-y-1">
                                             <Input type="password" label="Current Password" name="current" value={passwords.current} onChange={handlePasswordChange} required disabled={status.loading} />
                                             <div className="flex justify-end">
-                                                <button type="button" onClick={triggerOtpRequest} className="text-[11px] font-bold text-[#0437cc] hover:underline focus:outline-none py-1">
+                                                <button type="button" onClick={triggerOtpRequest} className="avg-action text-[11px] font-bold text-[#0437cc] hover:underline focus:outline-none py-1">
                                                     Forgot Password?
                                                 </button>
                                             </div>
@@ -508,7 +508,7 @@ const EmployeeSettingsCom = () => {
                                             <Input type="password" label="Confirm Password" name="confirm" value={passwords.confirm} onChange={handlePasswordChange} required disabled={status.loading} />
                                         </div>
                                         <div className="pt-2">
-                                            <Button type="submit" variant="primary" icon={FaLock} disabled={status.loading} className="shadow-lg shadow-[#0437cc]/20 w-full md:w-auto text-xs sm:text-sm py-2.5 rounded-xl">
+                                            <Button type="submit" variant="primary" icon={FaLock} disabled={status.loading} className="avg-action shadow-lg shadow-[#0437cc]/20 w-full md:w-auto text-xs sm:text-sm py-2.5 rounded-xl">
                                                 {status.loading ? 'Updating...' : 'Update Password'}
                                             </Button>
                                         </div>
@@ -540,7 +540,7 @@ const EmployeeSettingsCom = () => {
                                             className="tracking-[0.4em] sm:tracking-[0.5em] font-bold text-center text-lg py-3 rounded-xl"
                                         />
                                         <div className="pt-2">
-                                            <Button type="submit" variant="primary" disabled={status.loading} fullWidth className="shadow-lg shadow-[#0437cc]/25 text-sm py-2.5 rounded-xl">
+                                            <Button type="submit" variant="primary" disabled={status.loading} fullWidth className="avg-action shadow-lg shadow-[#0437cc]/25 text-sm py-2.5 rounded-xl">
                                                 {status.loading ? 'Verifying...' : 'Verify Identity'}
                                             </Button>
                                         </div>
@@ -558,7 +558,7 @@ const EmployeeSettingsCom = () => {
                                         <Input type="password" label="New Password" name="new" value={passwords.new} onChange={handlePasswordChange} required disabled={status.loading} />
                                         <Input type="password" label="Confirm New Password" name="confirm" value={passwords.confirm} onChange={handlePasswordChange} required disabled={status.loading} />
                                         <div className="pt-2">
-                                            <Button type="submit" variant="primary" icon={FaLock} disabled={status.loading} fullWidth className="shadow-lg shadow-[#0437cc]/25 text-sm py-2.5 rounded-xl">
+                                            <Button type="submit" variant="primary" icon={FaLock} disabled={status.loading} fullWidth className="avg-action shadow-lg shadow-[#0437cc]/25 text-sm py-2.5 rounded-xl">
                                                 {status.loading ? 'Saving...' : 'Set New Password'}
                                             </Button>
                                         </div>
@@ -570,7 +570,7 @@ const EmployeeSettingsCom = () => {
 
                     {/* ==================== 3. LOGIN SESSIONS ==================== */}
                     {activeTab === 'sessions' && (
-                        <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden animate-in fade-in duration-300">
+                        <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden animate-in fade-in duration-300">
                             <div className="absolute -top-24 -right-24 w-56 h-56 bg-teal-100/40 rounded-full blur-3xl pointer-events-none"></div>
 
                             <div className="relative p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -588,7 +588,7 @@ const EmployeeSettingsCom = () => {
                                     size="sm"
                                     onClick={revokeAllOtherSessions}
                                     disabled={isRevoking || sessions.length <= 1}
-                                    className="text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300 w-full sm:w-auto text-[11px] sm:text-xs py-2 rounded-xl shrink-0 transition-all"
+                                    className="avg-action text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300 w-full sm:w-auto text-[11px] sm:text-xs py-2 rounded-xl shrink-0 transition-all"
                                 >
                                     Revoke All Other Sessions
                                 </Button>
@@ -598,7 +598,7 @@ const EmployeeSettingsCom = () => {
                                 {sessions.map(session => (
                                     <div
                                         key={session.id}
-                                        className={`group relative flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 p-4 rounded-2xl transition-all overflow-hidden ${session.isCurrent
+                                        className={`avg-panel group relative flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 p-4 rounded-2xl transition-all overflow-hidden ${session.isCurrent
                                             ? 'bg-gradient-to-br from-teal-50 to-emerald-50/50 border border-teal-100'
                                             : 'bg-white border border-slate-200 hover:border-slate-300 hover:shadow-sm'
                                             }`}
@@ -607,7 +607,7 @@ const EmployeeSettingsCom = () => {
                                             <div className="absolute -top-8 -right-8 w-24 h-24 bg-teal-200/30 rounded-full blur-2xl pointer-events-none"></div>
                                         )}
 
-                                        <div className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${session.isCurrent
+                                        <div className={`avg-panel relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${session.isCurrent
                                             ? 'bg-white text-teal-600 shadow-md shadow-teal-500/10 border border-teal-100'
                                             : 'bg-slate-100 text-slate-500'
                                             }`}>
@@ -644,7 +644,7 @@ const EmployeeSettingsCom = () => {
                                                 <button
                                                     onClick={() => revokeSession(session.id)}
                                                     disabled={isRevoking}
-                                                    className="text-[11px] font-bold text-red-600 bg-red-50 hover:bg-red-100 px-3.5 py-2 rounded-xl transition-all border border-red-100 hover:border-red-200 self-start sm:self-auto flex items-center justify-center gap-1.5 shrink-0 w-full sm:w-auto"
+                                                    className="avg-action text-[11px] font-bold text-red-600 bg-red-50 hover:bg-red-100 px-3.5 py-2 rounded-xl transition-all border border-red-100 hover:border-red-200 self-start sm:self-auto flex items-center justify-center gap-1.5 shrink-0 w-full sm:w-auto"
                                                 >
                                                     {isRevoking ? <FaSpinner className="animate-spin text-xs" /> : 'Revoke'}
                                                 </button>
@@ -658,7 +658,7 @@ const EmployeeSettingsCom = () => {
 
                     {/* ==================== 4. NOTIFICATION PREFERENCES ==================== */}
                     {activeTab === 'notifications' && (
-                        <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden animate-in fade-in duration-300">
+                        <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden animate-in fade-in duration-300">
                             <div className="absolute -top-24 -right-24 w-56 h-56 bg-orange-100/40 rounded-full blur-3xl pointer-events-none"></div>
 
                             <div className="relative p-5 border-b border-slate-100 flex items-center gap-3">

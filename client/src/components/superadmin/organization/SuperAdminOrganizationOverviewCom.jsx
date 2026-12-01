@@ -110,7 +110,7 @@ const SuperAdminOrganizationOverviewCom = () => {
     const StatCard = ({ title, count, icon: Icon, gradient, glow, link }) => (
         <div
             onClick={() => navigate(link)}
-            className="group relative bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 overflow-hidden"
+            className="avg-panel group relative bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 overflow-hidden"
         >
             <div className={`absolute -top-8 -right-8 w-24 h-24 rounded-full blur-2xl opacity-10 bg-gradient-to-br ${gradient} pointer-events-none`}></div>
 
@@ -135,7 +135,7 @@ const SuperAdminOrganizationOverviewCom = () => {
         return (
             <div className="space-y-5 sm:space-y-6 pb-10 relative animate-pulse">
                 {/* Header Shimmer - Non-sticky */}
-                <div className="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100">
+                <div className="avg-panel bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="flex items-center gap-3 sm:gap-4 w-full md:w-1/2">
                             <div className="w-12 h-12 sm:w-14 sm:h-14 bg-slate-200 rounded-2xl shrink-0"></div>
@@ -151,7 +151,7 @@ const SuperAdminOrganizationOverviewCom = () => {
                 {/* Stat Cards Grid Shimmer */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
                     {[1, 2, 3, 4, 5, 6, 7].map(i => (
-                        <div key={i} className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div key={i} className="avg-panel bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
                             <div className="flex items-center gap-3 sm:gap-4 w-full">
                                 <div className="w-11 h-11 sm:w-12 sm:h-12 bg-slate-200 rounded-2xl shrink-0"></div>
                                 <div className="space-y-2 w-1/2">
@@ -165,7 +165,7 @@ const SuperAdminOrganizationOverviewCom = () => {
                 </div>
 
                 {/* Table Shimmer */}
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col h-[400px]">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col h-[400px]">
                     <div className="p-5 border-b border-slate-100 flex items-center gap-3">
                         <div className="w-9 h-9 bg-slate-200 rounded-xl shrink-0"></div>
                         <div className="space-y-1.5 w-1/4">
@@ -206,8 +206,8 @@ const SuperAdminOrganizationOverviewCom = () => {
 
             {/* ==================== VIEW MODAL ==================== */}
             {isViewModalOpen && viewCompany && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md">
-                    <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                <div className="avg-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md">
+                    <div role="dialog" aria-labelledby="superadminorganizationoverviewcom-dialog-1" className="avg-dialog relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0437cc] via-[#1f56d6] to-[#f77704]"></div>
 
                         <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50/40">
@@ -216,13 +216,13 @@ const SuperAdminOrganizationOverviewCom = () => {
                                     <FaBuilding className="text-[#0437cc] text-sm" />
                                 </span>
                                 <div>
-                                    <h2 className="text-sm sm:text-base font-bold text-[#010a1f]">Company Profile Details</h2>
+                                    <h2 id="superadminorganizationoverviewcom-dialog-1" className="text-sm sm:text-base font-bold text-[#010a1f]">Company Profile Details</h2>
                                     <p className="text-[10px] text-slate-500 font-medium">Complete record</p>
                                 </div>
                             </div>
-                            <button
+                            <button aria-label="Close"
                                 onClick={() => setIsViewModalOpen(false)}
-                                className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                                className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
                             >
                                 <FaTimes className="text-sm" />
                             </button>
@@ -233,7 +233,7 @@ const SuperAdminOrganizationOverviewCom = () => {
                             <div className="relative flex flex-col sm:flex-row items-center sm:items-start gap-4 p-4 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50/50 border border-blue-100 overflow-hidden">
                                 <div className="absolute -top-8 -right-8 w-32 h-32 bg-blue-200/30 rounded-full blur-3xl pointer-events-none"></div>
 
-                                <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border border-white bg-white flex items-center justify-center shrink-0 overflow-hidden shadow-md">
+                                <div className="avg-panel relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border border-white bg-white flex items-center justify-center shrink-0 overflow-hidden shadow-md">
                                     {viewCompany.logo ? (
                                         <img src={viewCompany.logo} alt="Logo" className="w-full h-full object-contain p-2" />
                                     ) : (
@@ -286,7 +286,7 @@ const SuperAdminOrganizationOverviewCom = () => {
             )}
 
             {/* ==================== HEADER ==================== */}
-            <div className="relative bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-page-header relative bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                 <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
@@ -338,7 +338,7 @@ const SuperAdminOrganizationOverviewCom = () => {
             </div>
 
             {/* ==================== ENTITY BREAKDOWN TABLE ==================== */}
-            <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-24 -right-24 w-56 h-56 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                 <div className="relative p-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
@@ -355,7 +355,7 @@ const SuperAdminOrganizationOverviewCom = () => {
                     </div>
                 </div>
 
-                <div className="relative overflow-x-auto">
+                <div className="avg-table-wrap relative overflow-x-auto">
                     {data.companies.length === 0 ? (
                         <div className="p-10 flex flex-col items-center justify-center text-center">
                             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 flex items-center justify-center mb-3 border border-blue-100">
@@ -364,7 +364,7 @@ const SuperAdminOrganizationOverviewCom = () => {
                             <p className="text-sm font-bold text-slate-600">No companies have been onboarded yet.</p>
                             <button
                                 onClick={() => navigate('/superadmin/org/profile')}
-                                className="mt-4 inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#0437cc] bg-blue-50 hover:bg-blue-100 border border-blue-100 px-4 py-2 rounded-xl transition-colors"
+                                className="avg-action mt-4 inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#0437cc] bg-blue-50 hover:bg-blue-100 border border-blue-100 px-4 py-2 rounded-xl transition-colors"
                             >
                                 <FaPlusCircle /> Setup your first company
                             </button>
@@ -392,7 +392,7 @@ const SuperAdminOrganizationOverviewCom = () => {
                                         <tr key={i} className="hover:bg-slate-50/60 transition-colors group">
                                             <td className="px-5 py-4">
                                                 <div className="flex items-center gap-3 min-w-0">
-                                                    <div className="w-12 h-12 rounded-xl border border-slate-200 bg-white flex items-center justify-center p-1.5 shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+                                                    <div className="avg-panel w-12 h-12 rounded-xl border border-slate-200 bg-white flex items-center justify-center p-1.5 shrink-0 shadow-sm group-hover:scale-105 transition-transform">
                                                         {company.logo ? (
                                                             <img src={company.logo} alt="logo" className="w-full h-full object-contain" />
                                                         ) : (
@@ -432,14 +432,14 @@ const SuperAdminOrganizationOverviewCom = () => {
                                                 <div className="flex gap-1 justify-end">
                                                     <button
                                                         onClick={() => handleView(company)}
-                                                        className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50"
+                                                        className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50"
                                                         title="View Company"
                                                     >
                                                         <FaEye className="text-xs" />
                                                     </button>
                                                     <button
                                                         onClick={() => handleDelete(company.id, company.company_name)}
-                                                        className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50"
+                                                        className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50"
                                                         title="Delete Company"
                                                     >
                                                         <FaTrash className="text-xs" />
@@ -473,7 +473,7 @@ const SuperAdminOrganizationOverviewCom = () => {
 
                 <button
                     onClick={() => navigate('/superadmin/org/profile')}
-                    className="group shrink-0 inline-flex items-center gap-2 bg-white text-[#0437cc] px-5 sm:px-6 py-3 rounded-xl font-bold text-sm shadow-lg shadow-black/10 hover:bg-slate-50 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 w-full md:w-auto justify-center"
+                    className="avg-action group shrink-0 inline-flex items-center gap-2 bg-white text-[#0437cc] px-5 sm:px-6 py-3 rounded-xl font-bold text-sm shadow-lg shadow-black/10 hover:bg-slate-50 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 w-full md:w-auto justify-center"
                 >
                     <FaPlusCircle className="text-sm" />
                     Onboard New Company

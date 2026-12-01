@@ -473,7 +473,7 @@ const EmployeePayrollCom = () => {
     if (loading || !payrollData) {
         return (
             <div className="space-y-5 sm:space-y-6 pb-10 w-full overflow-hidden animate-pulse">
-                <div className="bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
+                <div className="avg-panel bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="space-y-2 w-full md:w-1/3">
                             <div className="h-6 md:h-7 bg-slate-200 rounded-md w-3/4"></div>
@@ -483,7 +483,7 @@ const EmployeePayrollCom = () => {
                     </div>
                 </div>
 
-                <div className="flex overflow-x-auto gap-2 p-1 bg-white rounded-xl shadow-sm border border-slate-100 pb-1">
+                <div className="avg-panel flex overflow-x-auto gap-2 p-1 bg-white rounded-xl shadow-sm border border-slate-100 pb-1">
                     {[1, 2, 3, 4].map(i => (
                         <div key={i} className="h-10 w-32 sm:w-36 bg-slate-200 rounded-lg shrink-0"></div>
                     ))}
@@ -491,7 +491,7 @@ const EmployeePayrollCom = () => {
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
                     <div className="lg:col-span-2">
-                        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                             <div className="p-5 border-b border-slate-100 flex justify-between items-center">
                                 <div className="space-y-2 w-1/3">
                                     <div className="h-5 bg-slate-200 rounded-md w-full"></div>
@@ -510,7 +510,7 @@ const EmployeePayrollCom = () => {
                         </div>
                     </div>
                     <div className="space-y-5 sm:space-y-6">
-                        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 h-64"></div>
+                        <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 h-64"></div>
                         <div className="bg-slate-50 rounded-2xl border border-slate-200 p-5 h-32"></div>
                     </div>
                 </div>
@@ -522,10 +522,10 @@ const EmployeePayrollCom = () => {
     const safePercent = (val, total) => total ? ((val / total) * 100).toFixed(4) : '0.0000';
 
     return (
-        <div className="dm-sans-root space-y-5 sm:space-y-6 pb-10 w-full overflow-hidden">
+        <div className="avg-payroll dm-sans-root space-y-5 sm:space-y-6 pb-10 w-full overflow-hidden">
 
             {/* ==================== PAGE HEADER ==================== */}
-            <div className="relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                 <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
@@ -543,7 +543,7 @@ const EmployeePayrollCom = () => {
                             onClick={() => downloadPDF(currentPayroll)}
                             variant="outline"
                             icon={FaDownload}
-                            className="w-full md:w-auto border-[#0437cc] text-[#0437cc] hover:bg-[#0437cc] hover:text-white shadow-sm text-sm py-2.5 rounded-xl"
+                            className="avg-action w-full md:w-auto border-[#0437cc] text-[#0437cc] hover:bg-[#0437cc] hover:text-white shadow-sm text-sm py-2.5 rounded-xl"
                         >
                             Download Latest Payslip
                         </Button>
@@ -552,12 +552,12 @@ const EmployeePayrollCom = () => {
             </div>
 
             {/* ==================== TABS ==================== */}
-            <div className="flex overflow-x-auto gap-2 p-1 bg-white rounded-xl shadow-sm border border-slate-100 custom-scrollbar pb-1">
+            <div className="avg-panel flex overflow-x-auto gap-2 p-1 bg-white rounded-xl shadow-sm border border-slate-100 custom-scrollbar pb-1">
                 {tabs.map((tab) => (
                     <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-lg text-xs sm:text-[13px] font-semibold transition-all whitespace-nowrap shrink-0 ${activeTab === tab.id
+                        className={`avg-action flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-lg text-xs sm:text-[13px] font-semibold transition-all whitespace-nowrap shrink-0 ${activeTab === tab.id
                             ? 'bg-gradient-to-r from-[#0437cc] to-[#1f56d6] text-white shadow-md shadow-[#0437cc]/20'
                             : 'text-slate-500 hover:bg-slate-50 hover:text-[#010a1f]'
                             }`}
@@ -576,7 +576,7 @@ const EmployeePayrollCom = () => {
 
                     {/* ==================== 1. SALARY DETAILS TAB ==================== */}
                     {activeTab === 'salary_details' && (
-                        <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col h-full">
+                        <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col h-full">
                             <div className="absolute -top-20 -right-20 w-48 h-48 bg-[#0437cc]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                             {/* Header */}
@@ -600,7 +600,7 @@ const EmployeePayrollCom = () => {
                                 {/* 1. Salary Percentages Per Day */}
                                 <div>
                                     <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-3">1. Salary Percentages Per Day</h3>
-                                    <div className="border border-slate-200 rounded-xl overflow-x-auto shadow-sm custom-scrollbar">
+                                    <div className="avg-table-wrap avg-financial-table border border-slate-200 rounded-xl overflow-x-auto shadow-sm custom-scrollbar">
                                         <table className="w-full text-left border-collapse">
                                             <thead>
                                                 <tr className="bg-slate-50/80 border-b border-slate-200 text-[10px] text-slate-500 uppercase tracking-wider">
@@ -661,7 +661,7 @@ const EmployeePayrollCom = () => {
                                         </div>
                                     </div>
 
-                                    <div className="border border-slate-200 rounded-xl overflow-x-auto shadow-sm custom-scrollbar">
+                                    <div className="avg-table-wrap border border-slate-200 rounded-xl overflow-x-auto shadow-sm custom-scrollbar">
                                         <table className="w-full text-left border-collapse">
                                             <thead>
                                                 <tr className="bg-slate-50/80 border-b border-slate-200 text-[10px] text-slate-500 uppercase tracking-wider">
@@ -753,7 +753,7 @@ const EmployeePayrollCom = () => {
                                         <FaCalculator className="text-[#0437cc]" /> Final Mathematical Equation
                                     </h3>
                                     
-                                    <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 text-center md:text-left mb-4 shadow-sm">
+                                    <div className="avg-panel bg-white border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 text-center md:text-left mb-4 shadow-sm">
                                         <div className="flex flex-col items-center flex-1">
                                             <span className="text-xs text-slate-500 font-bold">Gross Salary</span>
                                             <span className="text-sm font-black text-[#010a1f]">₹{formatCurrency(currentPayroll.grossSalary)}</span>
@@ -785,7 +785,7 @@ const EmployeePayrollCom = () => {
 
                     {/* ==================== 2. PAYSLIPS & SALARY HISTORY ==================== */}
                     {(activeTab === 'payslips' || activeTab === 'salary_history') && (
-                        <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden h-full flex flex-col">
+                        <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden h-full flex flex-col">
                             <div className="relative p-5 border-b border-slate-100">
                                 <div className="flex items-center gap-3">
                                     <span className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
@@ -802,7 +802,7 @@ const EmployeePayrollCom = () => {
                                 </div>
                             </div>
 
-                            <div className="overflow-x-auto flex-1 w-full custom-scrollbar">
+                            <div className="avg-table-wrap overflow-x-auto flex-1 w-full custom-scrollbar">
                                 <table className="w-full text-left border-collapse min-w-[600px]">
                                     <thead>
                                         <tr className="border-b border-slate-100 text-[10px] text-slate-400 uppercase tracking-wider bg-slate-50/70">
@@ -840,7 +840,7 @@ const EmployeePayrollCom = () => {
                                                         <div className="flex justify-end">
                                                             <button
                                                                 onClick={() => downloadPDF(record)}
-                                                                className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50"
+                                                                className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50"
                                                                 title="Download"
                                                             >
                                                                 <FaDownload className="text-xs" />
@@ -858,7 +858,7 @@ const EmployeePayrollCom = () => {
 
                     {/* ==================== 3. TAX DEDUCTIONS TAB ==================== */}
                     {activeTab === 'tax_deductions' && (
-                        <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-10 h-full flex flex-col items-center justify-center text-center overflow-hidden">
+                        <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-10 h-full flex flex-col items-center justify-center text-center overflow-hidden">
                             <div className="absolute -top-20 -right-20 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                             <div className="absolute -bottom-20 -left-20 w-56 h-56 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
@@ -872,7 +872,7 @@ const EmployeePayrollCom = () => {
                             <Button
                                 variant="outline"
                                 size="sm"
-                                className="relative mt-5 text-[#0437cc] border-[#0437cc] hover:bg-[#0437cc] hover:text-white w-full sm:w-auto text-xs sm:text-[13px] py-2 rounded-xl transition-all"
+                                className="avg-action relative mt-5 text-[#0437cc] border-[#0437cc] hover:bg-[#0437cc] hover:text-white w-full sm:w-auto text-xs sm:text-[13px] py-2 rounded-xl transition-all"
                             >
                                 Upload Declarations
                             </Button>
@@ -886,15 +886,14 @@ const EmployeePayrollCom = () => {
 
                     {/* Final Payout Card */}
                     {activeTab === 'salary_details' && (
-                        <div className="relative bg-gradient-to-br from-[#010a1f] to-slate-800 rounded-2xl shadow-xl border border-slate-700 overflow-hidden p-6 shrink-0">
-                            <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#0437cc]/30 rounded-full blur-3xl pointer-events-none"></div>
-                            <p className="relative text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Final Monthly Payout</p>
-                            <p className="relative text-4xl font-black text-green-400 tabular-nums tracking-tight">₹{formatCurrency(currentPayroll.netSalary)}</p>
+                        <div className="avg-panel avg-payroll-total p-4 shrink-0">
+                            <p className="text-xs font-medium">Final Monthly Payout</p>
+                            <p className="avg-metric tracking-tight mt-1">₹{formatCurrency(currentPayroll.netSalary)}</p>
                         </div>
                     )}
 
                     {/* Recent Payslips */}
-                    <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex-1 flex flex-col">
+                    <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex-1 flex flex-col">
                         <div className="relative p-5 border-b border-slate-100">
                             <div className="flex items-center gap-3">
                                 <span className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
@@ -911,7 +910,7 @@ const EmployeePayrollCom = () => {
                             {history.slice(0, 3).map((record, i) => (
                                 <div
                                     key={i}
-                                    className="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50/50 hover:bg-white hover:border-[#0437cc]/20 hover:shadow-sm transition-all group gap-2"
+                                    className="avg-panel flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50/50 hover:bg-white hover:border-[#0437cc]/20 hover:shadow-sm transition-all group gap-2"
                                 >
                                     <div className="flex items-center gap-3 min-w-0 flex-1">
                                         <div className="w-9 h-9 rounded-lg bg-white text-slate-500 flex items-center justify-center shrink-0 group-hover:bg-blue-50 group-hover:text-[#0437cc] transition-colors border border-slate-200 group-hover:border-blue-100">
@@ -925,7 +924,7 @@ const EmployeePayrollCom = () => {
                                     <div className="flex shrink-0">
                                         <button
                                             onClick={() => downloadPDF(record)}
-                                            className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50"
+                                            className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50"
                                             title="Download"
                                         >
                                             <FaDownload className="text-xs" />
@@ -940,7 +939,7 @@ const EmployeePayrollCom = () => {
                                 variant="ghost"
                                 fullWidth
                                 onClick={() => setActiveTab('payslips')}
-                                className="text-[#0437cc] hover:bg-[#0437cc]/5 font-bold text-xs py-2 rounded-lg"
+                                className="avg-action text-[#0437cc] hover:bg-[#0437cc]/5 font-bold text-xs py-2 rounded-lg"
                             >
                                 View All Payslips
                             </Button>
@@ -967,7 +966,7 @@ const EmployeePayrollCom = () => {
                             size="sm"
                             fullWidth
                             onClick={() => setActiveTab('tax_deductions')}
-                            className="relative bg-white border-slate-200 text-slate-600 hover:text-[#0437cc] hover:border-[#0437cc]/30 text-xs py-2 rounded-xl transition-all"
+                            className="avg-action relative bg-white border-slate-200 text-slate-600 hover:text-[#0437cc] hover:border-[#0437cc]/30 text-xs py-2 rounded-xl transition-all"
                         >
                             Submit Declarations
                         </Button>

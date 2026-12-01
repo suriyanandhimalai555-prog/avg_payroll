@@ -256,7 +256,7 @@ const SuperAdminExpensesReimbursementsCom = () => {
     if (isLoading) {
         return (
             <div className="space-y-5 sm:space-y-6 pb-10 w-full overflow-hidden animate-pulse">
-                <div className="bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
+                <div className="avg-panel bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="space-y-2 w-full md:w-1/3">
                             <div className="h-6 md:h-7 bg-slate-200 rounded-md w-3/4"></div>
@@ -271,7 +271,7 @@ const SuperAdminExpensesReimbursementsCom = () => {
 
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
                     {[1, 2, 3, 4].map((i) => (
-                        <div key={i} className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex items-center justify-between">
+                        <div key={i} className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex items-center justify-between">
                             <div className="space-y-2">
                                 <div className="h-3 w-20 bg-slate-200 rounded"></div>
                                 <div className="h-6 w-12 bg-slate-200 rounded"></div>
@@ -283,7 +283,7 @@ const SuperAdminExpensesReimbursementsCom = () => {
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
                     {[1, 2, 3, 4].map((i) => (
-                        <div key={i} className="bg-white border border-slate-100 rounded-2xl p-4 flex items-center gap-3">
+                        <div key={i} className="avg-panel bg-white border border-slate-100 rounded-2xl p-4 flex items-center gap-3">
                             <div className="w-9 h-9 rounded-xl bg-slate-200"></div>
                             <div className="space-y-2 flex-1">
                                 <div className="h-2 w-16 bg-slate-200 rounded"></div>
@@ -293,7 +293,7 @@ const SuperAdminExpensesReimbursementsCom = () => {
                     ))}
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                     <div className="p-5 border-b border-slate-100 flex justify-between items-center">
                         <div className="h-6 bg-slate-200 rounded-md w-48"></div>
                         <div className="h-10 bg-slate-200 rounded-xl w-72"></div>
@@ -335,9 +335,9 @@ const SuperAdminExpensesReimbursementsCom = () => {
                     className="fixed inset-0 z-[200] flex items-center justify-center bg-[#010a1f]/95 backdrop-blur-md p-4 animate-in fade-in duration-200"
                     onClick={() => setFullScreenReceipt(null)}
                 >
-                    <button
+                    <button aria-label="Close"
                         onClick={() => setFullScreenReceipt(null)}
-                        className="absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 flex items-center justify-center text-white/80 hover:text-white transition-colors bg-white/10 hover:bg-white/20 rounded-full backdrop-blur-sm z-10"
+                        className="avg-action absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 flex items-center justify-center text-white/80 hover:text-white transition-colors bg-white/10 hover:bg-white/20 rounded-full backdrop-blur-sm z-10"
                     >
                         <FaTimes className="text-base" />
                     </button>
@@ -355,8 +355,8 @@ const SuperAdminExpensesReimbursementsCom = () => {
             )}
 
             {viewRecord && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
-                    <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col my-auto max-h-[90vh]">
+                <div className="avg-dialog-overlay fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
+                    <div role="dialog" aria-labelledby="superadminexpensesreimbursementscom-dialog-1" className="avg-dialog relative bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col my-auto max-h-[90vh]">
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0437cc] via-[#1f56d6] to-[#f77704]"></div>
 
                         <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50/40 shrink-0 sticky top-0 z-10 backdrop-blur-sm">
@@ -365,13 +365,13 @@ const SuperAdminExpensesReimbursementsCom = () => {
                                     <FaFileInvoiceDollar className="text-[#0437cc] text-sm" />
                                 </span>
                                 <div className="min-w-0">
-                                    <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Claim Details</h2>
+                                    <h2 id="superadminexpensesreimbursementscom-dialog-1" className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Claim Details</h2>
                                     <p className="text-[10px] text-slate-500 font-medium truncate">Reimbursement summary</p>
                                 </div>
                             </div>
-                            <button
+                            <button aria-label="Close"
                                 onClick={() => setViewRecord(null)}
-                                className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0"
+                                className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0"
                             >
                                 <FaTimes className="text-sm" />
                             </button>
@@ -440,7 +440,7 @@ const SuperAdminExpensesReimbursementsCom = () => {
                                     icon={isPdf(viewRecord.attachment) ? FaFilePdf : FaEye}
                                     onClick={() => { setViewRecord(null); setFullScreenReceipt(viewRecord.attachment); }}
                                     disabled={!viewRecord.attachment}
-                                    className="border-[#0437cc] text-[#0437cc] hover:bg-[#0437cc] hover:text-white rounded-xl py-2.5 text-sm transition-all disabled:opacity-50"
+                                    className="avg-action border-[#0437cc] text-[#0437cc] hover:bg-[#0437cc] hover:text-white rounded-xl py-2.5 text-sm transition-all disabled:opacity-50"
                                 >
                                     {viewRecord.attachment ? 'View Attached Receipt' : 'No Receipt Provided'}
                                 </Button>
@@ -450,7 +450,7 @@ const SuperAdminExpensesReimbursementsCom = () => {
                 </div>
             )}
 
-            <div className="relative sticky top-0 z-30 bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-page-header relative sticky top-0 z-30 bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                 <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
@@ -476,14 +476,14 @@ const SuperAdminExpensesReimbursementsCom = () => {
                             variant="outline"
                             icon={FaFilter}
                             onClick={fetchReimbursementData}
-                            className="w-full sm:w-auto border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl text-xs sm:text-sm py-2"
+                            className="avg-action w-full sm:w-auto border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl text-xs sm:text-sm py-2"
                         >
                             Refresh Data
                         </Button>
                         <Button
                             variant="primary"
                             icon={FaFileInvoiceDollar}
-                            className="w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl text-xs sm:text-sm py-2"
+                            className="avg-action w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl text-xs sm:text-sm py-2"
                         >
                             Export Report
                         </Button>
@@ -543,7 +543,7 @@ const SuperAdminExpensesReimbursementsCom = () => {
                     return (
                         <div
                             key={i}
-                            className="group relative bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
+                            className="avg-panel group relative bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
                         >
                             <div className={`absolute -top-8 -right-8 w-24 h-24 rounded-full blur-2xl opacity-10 bg-gradient-to-br ${stat.gradient} pointer-events-none`}></div>
 
@@ -569,7 +569,7 @@ const SuperAdminExpensesReimbursementsCom = () => {
                 ].map((cat, i) => {
                     const Icon = cat.icon;
                     return (
-                        <div key={i} className="group relative bg-white border border-slate-100 rounded-2xl p-4 flex items-center gap-3 overflow-hidden transition-all duration-300 hover:shadow-md">
+                        <div key={i} className="avg-panel group relative bg-white border border-slate-100 rounded-2xl p-4 flex items-center gap-3 overflow-hidden transition-all duration-300 hover:shadow-md">
                             <div className={`absolute -top-8 -right-8 w-20 h-20 rounded-full blur-2xl opacity-10 bg-gradient-to-br ${cat.gradient} pointer-events-none`}></div>
 
                             <div className={`relative shrink-0 w-9 h-9 rounded-xl bg-gradient-to-br ${cat.gradient} flex items-center justify-center text-white shadow-md ${cat.glow} group-hover:scale-105 transition-transform`}>
@@ -584,7 +584,7 @@ const SuperAdminExpensesReimbursementsCom = () => {
                 })}
             </div>
 
-            <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-24 -right-24 w-56 h-56 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                 <div className="relative p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/40">
@@ -615,7 +615,7 @@ const SuperAdminExpensesReimbursementsCom = () => {
                             <button
                                 type="button"
                                 onClick={handleToggleAll}
-                                className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#0437cc] hover:bg-blue-50 transition-colors px-3.5 py-2.5 rounded-xl border border-blue-200 bg-white shrink-0"
+                                className="avg-action inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#0437cc] hover:bg-blue-50 transition-colors px-3.5 py-2.5 rounded-xl border border-blue-200 bg-white shrink-0"
                             >
                                 {areAllExpanded ? <FaChevronUp className="text-[10px]" /> : <FaChevronDown className="text-[10px]" />}
                                 {areAllExpanded ? 'Collapse All' : 'Expand All'}
@@ -641,12 +641,12 @@ const SuperAdminExpensesReimbursementsCom = () => {
                             return (
                                 <div
                                     key={companyGroup.companyName}
-                                    className="border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-sm"
+                                    className="avg-panel border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-sm"
                                 >
                                     <button
                                         type="button"
                                         onClick={() => toggleCompany(companyGroup.companyName)}
-                                        className="w-full px-4 sm:px-5 py-4 bg-gradient-to-r from-slate-50 via-blue-50/30 to-white hover:from-blue-50/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
+                                        className="avg-action w-full px-4 sm:px-5 py-4 bg-gradient-to-r from-slate-50 via-blue-50/30 to-white hover:from-blue-50/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
                                     >
                                         <div className="flex items-center gap-3 min-w-0">
                                             <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0437cc] to-[#1f56d6] text-white flex items-center justify-center shrink-0 shadow-sm shadow-[#0437cc]/20">
@@ -695,12 +695,12 @@ const SuperAdminExpensesReimbursementsCom = () => {
                                                 return (
                                                     <div
                                                         key={branchGroup.branchKey}
-                                                        className="border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-xs"
+                                                        className="avg-panel border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-xs"
                                                     >
                                                         <button
                                                             type="button"
                                                             onClick={() => toggleBranch(branchGroup.branchKey)}
-                                                            className="w-full px-4 py-3 bg-white hover:bg-slate-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-left"
+                                                            className="avg-action w-full px-4 py-3 bg-white hover:bg-slate-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-left"
                                                         >
                                                             <div className="flex items-center gap-2.5 min-w-0">
                                                                 <span className="w-8 h-8 rounded-lg bg-orange-50 text-[#f77704] border border-orange-100 flex items-center justify-center shrink-0">
@@ -742,7 +742,7 @@ const SuperAdminExpensesReimbursementsCom = () => {
                                                         </button>
 
                                                         {isBranchOpen && (
-                                                            <div className="border-t border-slate-100 overflow-x-auto custom-scrollbar">
+                                                            <div className="avg-table-wrap border-t border-slate-100 overflow-x-auto custom-scrollbar">
                                                                 <table className="w-full text-left border-collapse min-w-[880px]">
                                                                     <thead>
                                                                         <tr className="border-b border-slate-100 text-[10px] text-slate-400 uppercase tracking-wider bg-slate-50/70">
@@ -800,7 +800,7 @@ const SuperAdminExpensesReimbursementsCom = () => {
                                                                                     <div className="flex gap-1 justify-end items-center">
                                                                                         <button
                                                                                             onClick={() => setViewRecord(claim)}
-                                                                                            className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-indigo-600 transition-colors rounded-lg hover:bg-indigo-50"
+                                                                                            className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-indigo-600 transition-colors rounded-lg hover:bg-indigo-50"
                                                                                             title="View Full Details"
                                                                                         >
                                                                                             <FaEye className="text-xs" />
@@ -810,7 +810,7 @@ const SuperAdminExpensesReimbursementsCom = () => {
                                                                                             <>
                                                                                                 <button
                                                                                                     onClick={() => handleAction(claim.id, 'Approved')}
-                                                                                                    className="inline-flex items-center gap-1.5 text-[10px] font-bold text-[#0437cc] bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap"
+                                                                                                    className="avg-action inline-flex items-center gap-1.5 text-[10px] font-bold text-[#0437cc] bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap"
                                                                                                     title="Approve Claim"
                                                                                                 >
                                                                                                     <FaCheckCircle className="text-[10px]" />
@@ -818,7 +818,7 @@ const SuperAdminExpensesReimbursementsCom = () => {
                                                                                                 </button>
                                                                                                 <button
                                                                                                     onClick={() => handleAction(claim.id, 'Rejected')}
-                                                                                                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-600 transition-colors rounded-lg hover:bg-red-50"
+                                                                                                    className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-600 transition-colors rounded-lg hover:bg-red-50"
                                                                                                     title="Reject Claim"
                                                                                                 >
                                                                                                     <FaTimesCircle className="text-xs" />
@@ -829,7 +829,7 @@ const SuperAdminExpensesReimbursementsCom = () => {
                                                                                         {claim.status === 'Approved' && (
                                                                                             <button
                                                                                                 onClick={() => handleAction(claim.id, 'Paid')}
-                                                                                                className="inline-flex items-center gap-1.5 text-[10px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap"
+                                                                                                className="avg-action inline-flex items-center gap-1.5 text-[10px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap"
                                                                                                 title="Mark as Paid"
                                                                                             >
                                                                                                 <FaMoneyBillWave className="text-[10px]" />

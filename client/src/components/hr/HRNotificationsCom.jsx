@@ -1,11 +1,8 @@
-import React from 'react'
+const HRNotificationsCom = () => (
+    <section className="avg-placeholder">
+        <h1>Notifications</h1>
+        <p>HR notifications are unavailable in this workspace.</p>
+    </section>
+);
 
-const HRNotificationsCom = () => {
-  return (
-    <div>
-      HRNotificationsCom
-    </div>
-  )
-}
-
-export default HRNotificationsCom
+export default HRNotificationsCom;

@@ -1,3 +1,4 @@
+import WorkspaceShell from '../components/workspace/WorkspaceShell';
 import { useState, useEffect, useCallback } from 'react';
 import { Outlet } from 'react-router-dom';
 import { FaMapMarkerAlt, FaSyncAlt, FaExclamationTriangle, FaLock } from 'react-icons/fa';
@@ -97,7 +98,7 @@ const EmployeeLayout = () => {
         user && (locationStatus === 'denied' || locationStatus === 'prompt' || locationStatus === 'unsupported');
 
     return (
-        <div className="flex h-screen bg-slate-50 overflow-hidden relative">
+        <WorkspaceShell role="employee">
             <EmployeeSidebar isDesktopCollapsed={isDesktopCollapsed} />
 
             <div className="flex flex-col flex-1 overflow-hidden w-full transition-all duration-300">
@@ -109,15 +110,15 @@ const EmployeeLayout = () => {
                     isRequestingLocation={isRequestingLocation}
                 />
 
-                <main className="flex-1 overflow-x-hidden overflow-y-auto p-4 lg:p-6 pb-24 lg:pb-6 bg-slate-50">
-                    <Outlet />
+                <main id="workspace-content" className="avg-content">
+                    <div className="avg-column"><Outlet /></div>
                 </main>
             </div>
 
             {/* ==================== MANDATORY LOCATION ACCESS MODAL ==================== */}
             {showMandatoryModal && (
-                <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#010a1f]/80 backdrop-blur-md animate-in fade-in duration-200">
-                    <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
+                <div className="avg-dialog-overlay fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#010a1f]/80 backdrop-blur-md animate-in fade-in duration-200">
+                    <div role="dialog" aria-label="Location permission required" className="avg-dialog avg-panel relative bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
                         <div className="h-1.5 w-full bg-gradient-to-r from-[#0437cc] via-[#1f56d6] to-[#f77704]"></div>
 
                         <div className="p-6 sm:p-7 text-center space-y-4">
@@ -164,7 +165,7 @@ const EmployeeLayout = () => {
                                     type="button"
                                     onClick={requestLocationAccess}
                                     disabled={isRequestingLocation}
-                                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-[#0437cc] to-[#1f56d6] hover:opacity-95 shadow-lg shadow-[#0437cc]/25 transition-all disabled:opacity-60"
+                                    className="avg-action w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-[#0437cc] to-[#1f56d6] hover:opacity-95 shadow-lg shadow-[#0437cc]/25 transition-all disabled:opacity-60"
                                 >
                                     <FaSyncAlt className={isRequestingLocation ? 'animate-spin' : ''} />
                                     {isRequestingLocation
@@ -178,7 +179,7 @@ const EmployeeLayout = () => {
                     </div>
                 </div>
             )}
-        </div>
+        </WorkspaceShell>
     );
 };
 

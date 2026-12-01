@@ -98,7 +98,7 @@ const SuperAdminAppSettingsCom = () => {
     if (loading) {
         return (
             <div className="space-y-5 sm:space-y-6 pb-10 relative animate-pulse">
-                <div className="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="avg-panel bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-3 sm:gap-4 w-full md:w-1/2">
                         <div className="w-12 h-12 sm:w-14 sm:h-14 bg-slate-200 rounded-2xl shrink-0"></div>
                         <div className="space-y-2 w-full">
@@ -107,7 +107,7 @@ const SuperAdminAppSettingsCom = () => {
                         </div>
                     </div>
                 </div>
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 grid grid-cols-1 md:grid-cols-2 gap-5 h-64"></div>
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 grid grid-cols-1 md:grid-cols-2 gap-5 h-64"></div>
             </div>
         );
     }
@@ -116,7 +116,7 @@ const SuperAdminAppSettingsCom = () => {
         <div className="space-y-5 sm:space-y-6 pb-10 relative w-full overflow-hidden">
             
             {/* ==================== HEADER SECTION ==================== */}
-            <div className="relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
 
                 <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -157,7 +157,7 @@ const SuperAdminAppSettingsCom = () => {
             )}
 
             {/* ==================== MAIN FORM ==================== */}
-            <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-5 sm:p-7 relative overflow-hidden">
+            <div className="avg-panel bg-white rounded-3xl shadow-sm border border-slate-100 p-5 sm:p-7 relative overflow-hidden">
                 <div className="absolute -bottom-16 -left-16 w-56 h-56 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                 <div className="flex items-center gap-3 pb-5 border-b border-slate-100 mb-6">
@@ -246,7 +246,7 @@ const SuperAdminAppSettingsCom = () => {
                                 type="button"
                                 role="switch"
                                 aria-checked={formData.forceUpdate}
-                                className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full p-0.5 transition-colors duration-200 ease-in-out focus:outline-none ${
+                                className={`avg-action relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full p-0.5 transition-colors duration-200 ease-in-out focus:outline-none ${
                                     formData.forceUpdate ? 'bg-green-500' : 'bg-slate-300'
                                 }`}
                             >
@@ -270,7 +270,7 @@ const SuperAdminAppSettingsCom = () => {
                             type="submit"
                             icon={FaSyncAlt}
                             disabled={saving}
-                            className="w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl py-2.5"
+                            className="avg-action w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl py-2.5"
                         >
                             {saving ? 'Saving...' : 'Save Settings'}
                         </Button>

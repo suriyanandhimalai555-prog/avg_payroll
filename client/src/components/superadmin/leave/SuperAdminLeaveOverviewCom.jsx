@@ -362,7 +362,7 @@ const SuperAdminLeaveOverviewCom = () => {
     if (loading) {
         return (
             <div className="space-y-5 sm:space-y-6 pb-10 w-full overflow-hidden animate-pulse">
-                <div className="bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
+                <div className="avg-panel bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100">
                     <div className="space-y-2 w-full md:w-1/3">
                         <div className="h-6 md:h-7 bg-slate-200 rounded-md w-3/4"></div>
                         <div className="h-3 md:h-4 bg-slate-200 rounded-md w-1/2"></div>
@@ -371,7 +371,7 @@ const SuperAdminLeaveOverviewCom = () => {
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
                     {[1, 2, 3, 4].map((i) => (
-                        <div key={i} className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex flex-col gap-3">
+                        <div key={i} className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex flex-col gap-3">
                             <div className="w-10 h-10 rounded-xl bg-slate-200 shrink-0"></div>
                             <div className="space-y-2">
                                 <div className="h-6 sm:h-7 bg-slate-200 rounded-md w-1/2"></div>
@@ -382,13 +382,13 @@ const SuperAdminLeaveOverviewCom = () => {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
-                    <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100 h-80 p-5">
+                    <div className="avg-panel lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100 h-80 p-5">
                         <div className="h-5 bg-slate-200 rounded-md w-1/4 mb-5"></div>
                         <div className="space-y-3">
                             {[1, 2, 3, 4].map(i => <div key={i} className="h-12 bg-slate-200 rounded-xl w-full"></div>)}
                         </div>
                     </div>
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 h-80 p-5">
+                    <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 h-80 p-5">
                         <div className="h-5 bg-slate-200 rounded-md w-1/2 mb-5"></div>
                         <div className="space-y-4">
                             {[1, 2, 3].map(i => (
@@ -419,7 +419,7 @@ const SuperAdminLeaveOverviewCom = () => {
                 `}
             </style>
 
-            <div className="dm-sans-root relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header dm-sans-root relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
 
                 <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -437,7 +437,7 @@ const SuperAdminLeaveOverviewCom = () => {
                             variant="outline"
                             icon={FaDownload}
                             onClick={handleExportExcel}
-                            className="w-full md:w-auto border-[#0437cc] text-[#0437cc] hover:bg-[#0437cc] hover:text-white shadow-sm text-sm py-2 rounded-xl"
+                            className="avg-action w-full md:w-auto border-[#0437cc] text-[#0437cc] hover:bg-[#0437cc] hover:text-white shadow-sm text-sm py-2 rounded-xl"
                         >
                             Export Report
                         </Button>
@@ -452,7 +452,7 @@ const SuperAdminLeaveOverviewCom = () => {
                     { label: 'Upcoming Leaves', value: stats.upcomingLeaves, icon: FaCalendarDay, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-l-emerald-500' },
                     { label: 'Active Policies', value: stats.activePolicies, icon: FaChartPie, color: 'text-indigo-600', bg: 'bg-indigo-50', border: 'border-l-indigo-500' }
                 ].map((stat, index) => (
-                    <div key={index} className={`bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex flex-col gap-3 border-l-4 transition-all hover:shadow-md hover:-translate-y-0.5 ${stat.border}`}>
+                    <div key={index} className={`avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex flex-col gap-3 border-l-4 transition-all hover:shadow-md hover:-translate-y-0.5 ${stat.border}`}>
                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${stat.bg}`}>
                             <stat.icon className={`text-base ${stat.color}`} />
                         </div>
@@ -466,7 +466,7 @@ const SuperAdminLeaveOverviewCom = () => {
 
             <div className="dm-sans-root grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
 
-                <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 flex flex-col relative overflow-hidden transition-shadow hover:shadow-md">
+                <div className="avg-panel lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 flex flex-col relative overflow-hidden transition-shadow hover:shadow-md">
                     <div className="absolute -bottom-10 -right-10 w-32 h-32 bg-blue-100/40 rounded-full blur-2xl pointer-events-none"></div>
 
                     <div className="relative flex items-center justify-between mb-5 border-b border-slate-100 pb-4">
@@ -492,7 +492,7 @@ const SuperAdminLeaveOverviewCom = () => {
                             </div>
                         ) : (
                             todayLeaves.map((leave, i) => (
-                                <div key={i} className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-100 rounded-xl hover:bg-white hover:border-slate-200 hover:shadow-sm transition-all group">
+                                <div key={i} className="avg-panel flex items-center justify-between p-3.5 bg-slate-50 border border-slate-100 rounded-xl hover:bg-white hover:border-slate-200 hover:shadow-sm transition-all group">
                                     <div className="flex items-center gap-3 min-w-0">
                                         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0437cc] to-[#1f56d6] flex items-center justify-center text-white font-bold text-xs shadow-md shrink-0">
                                             {leave.name.charAt(0)}
@@ -518,7 +518,7 @@ const SuperAdminLeaveOverviewCom = () => {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 flex flex-col h-full relative overflow-hidden transition-shadow hover:shadow-md">
+                <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 flex flex-col h-full relative overflow-hidden transition-shadow hover:shadow-md">
                     <div className="absolute -top-10 -right-10 w-32 h-32 bg-slate-100/50 rounded-full blur-2xl pointer-events-none"></div>
 
                     <div className="relative flex items-center justify-between mb-5 border-b border-slate-100 pb-4">
@@ -564,7 +564,7 @@ const SuperAdminLeaveOverviewCom = () => {
 
             </div>
 
-            <div className="dm-sans-root bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+            <div className="avg-panel dm-sans-root bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
 
                 <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col gap-3 bg-slate-50/50">
                     <div className="flex flex-col md:flex-row gap-3 justify-between items-start md:items-center">
@@ -578,7 +578,7 @@ const SuperAdminLeaveOverviewCom = () => {
                             <button
                                 type="button"
                                 onClick={handleToggleAll}
-                                className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#0437cc] hover:bg-blue-50 transition-colors px-3.5 py-2 rounded-xl border border-blue-200 bg-white w-full md:w-auto shrink-0"
+                                className="avg-action inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#0437cc] hover:bg-blue-50 transition-colors px-3.5 py-2 rounded-xl border border-blue-200 bg-white w-full md:w-auto shrink-0"
                             >
                                 {areAllExpanded ? <FaChevronUp className="text-[10px]" /> : <FaChevronDown className="text-[10px]" />}
                                 {areAllExpanded ? 'Collapse All' : 'Expand All'}
@@ -598,7 +598,7 @@ const SuperAdminLeaveOverviewCom = () => {
                             />
                         </div>
 
-                        <div className="flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
+                        <div className="avg-panel flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
                             <FaBuilding className="text-slate-400 text-[10px] shrink-0" />
                             <select
                                 value={companyFilter}
@@ -612,7 +612,7 @@ const SuperAdminLeaveOverviewCom = () => {
                             </select>
                         </div>
 
-                        <div className="flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
+                        <div className="avg-panel flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
                             <FaCodeBranch className="text-slate-400 text-[10px] shrink-0" />
                             <select
                                 value={branchFilter}
@@ -629,7 +629,7 @@ const SuperAdminLeaveOverviewCom = () => {
                             </select>
                         </div>
 
-                        <div className="flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
+                        <div className="avg-panel flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
                             <FaSitemap className="text-slate-400 text-[10px] shrink-0" />
                             <select
                                 value={deptFilter}
@@ -643,7 +643,7 @@ const SuperAdminLeaveOverviewCom = () => {
                             </select>
                         </div>
 
-                        <div className="flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
+                        <div className="avg-panel flex items-center bg-white border border-slate-200 rounded-xl px-3 overflow-hidden shadow-sm hover:border-slate-300 transition-colors">
                             <FaFilter className="text-slate-400 text-[10px] shrink-0" />
                             <select
                                 value={statusFilter}
@@ -674,12 +674,12 @@ const SuperAdminLeaveOverviewCom = () => {
                             return (
                                 <div
                                     key={companyGroup.companyName}
-                                    className="border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-sm"
+                                    className="avg-panel border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-sm"
                                 >
                                     <button
                                         type="button"
                                         onClick={() => toggleCompany(companyGroup.companyName)}
-                                        className="w-full px-4 sm:px-5 py-4 bg-gradient-to-r from-slate-50 via-blue-50/30 to-white hover:from-blue-50/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
+                                        className="avg-action w-full px-4 sm:px-5 py-4 bg-gradient-to-r from-slate-50 via-blue-50/30 to-white hover:from-blue-50/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
                                     >
                                         <div className="flex items-center gap-3 min-w-0">
                                             <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0437cc] to-[#1f56d6] text-white flex items-center justify-center shrink-0 shadow-sm shadow-[#0437cc]/20">
@@ -725,12 +725,12 @@ const SuperAdminLeaveOverviewCom = () => {
                                                 return (
                                                     <div
                                                         key={branchGroup.branchKey}
-                                                        className="border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-xs"
+                                                        className="avg-panel border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-xs"
                                                     >
                                                         <button
                                                             type="button"
                                                             onClick={() => toggleBranch(branchGroup.branchKey)}
-                                                            className="w-full px-4 py-3 bg-white hover:bg-slate-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-left"
+                                                            className="avg-action w-full px-4 py-3 bg-white hover:bg-slate-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-left"
                                                         >
                                                             <div className="flex items-center gap-2.5 min-w-0">
                                                                 <span className="w-8 h-8 rounded-lg bg-orange-50 text-[#f77704] border border-orange-100 flex items-center justify-center shrink-0">
@@ -769,7 +769,7 @@ const SuperAdminLeaveOverviewCom = () => {
                                                         </button>
 
                                                         {isBranchOpen && (
-                                                            <div className="border-t border-slate-100 overflow-x-auto custom-scrollbar">
+                                                            <div className="avg-table-wrap border-t border-slate-100 overflow-x-auto custom-scrollbar">
                                                                 <table className="w-full text-left border-collapse min-w-[850px]">
                                                                     <thead>
                                                                         <tr className="border-b border-slate-100 text-[10px] text-slate-400 uppercase tracking-wider bg-slate-50/70">
@@ -831,7 +831,7 @@ const SuperAdminLeaveOverviewCom = () => {
 
                                                                                 <td className="px-5 py-4 text-right">
                                                                                     <button
-                                                                                        className={`w-auto h-8 px-3 inline-flex items-center gap-2 justify-center transition-all rounded-lg shadow-sm text-[11px] font-bold ${
+                                                                                        className={`avg-action w-auto h-8 px-3 inline-flex items-center gap-2 justify-center transition-all rounded-lg shadow-sm text-[11px] font-bold ${
                                                                                             record.status === 'Pending'
                                                                                                 ? 'text-[#0437cc] bg-blue-50 hover:bg-[#0437cc] hover:text-white border border-blue-100'
                                                                                                 : 'text-slate-500 bg-white hover:bg-slate-50 border border-slate-200 hover:text-[#010a1f]'

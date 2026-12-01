@@ -146,7 +146,7 @@ const SuperAdminEmployeeReportsCom = () => {
     return (
         <div className="space-y-8 pb-8">
             {/* Sticky Header */}
-            <div className="sticky top-0 z-30 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-sm border border-slate-100">
+            <div className="avg-page-header sticky top-0 z-30 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-sm border border-slate-100">
                 <div>
                     <h1 className="text-2xl font-bold text-[#010a1f] tracking-tight flex items-center gap-2">
                         <FaIdCard className="text-[#0437cc]" /> Employee Reports
@@ -179,7 +179,7 @@ const SuperAdminEmployeeReportsCom = () => {
             )}
 
             {/* Report Configuration Panel */}
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
                     <FaListUl className="text-[#0437cc] text-lg" />
                     <h2 className="text-base font-bold text-[#010a1f]">Report Generator</h2>
@@ -194,7 +194,7 @@ const SuperAdminEmployeeReportsCom = () => {
                                 <div
                                     key={report.id}
                                     onClick={() => setSelectedReport(report.id)}
-                                    className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex items-start gap-4 ${selectedReport === report.id
+                                    className={`avg-panel p-4 rounded-xl border-2 cursor-pointer transition-all flex items-start gap-4 ${selectedReport === report.id
                                             ? 'border-[#0437cc] bg-[#0437cc]/5 shadow-sm'
                                             : 'border-slate-100 bg-white hover:border-slate-300 hover:bg-slate-50'
                                         }`}
@@ -276,7 +276,7 @@ const SuperAdminEmployeeReportsCom = () => {
                             <button
                                 onClick={() => handleExport('Excel')}
                                 disabled={isExporting}
-                                className="flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 text-white text-sm font-bold rounded-xl shadow-sm transition-colors disabled:opacity-70"
+                                className="avg-action flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 text-white text-sm font-bold rounded-xl shadow-sm transition-colors disabled:opacity-70"
                             >
                                 <FaFileExcel className="text-lg" /> {isExporting ? 'Generating...' : 'Export as Excel'}
                             </button>
@@ -284,7 +284,7 @@ const SuperAdminEmployeeReportsCom = () => {
                             <button
                                 onClick={() => handleExport('PDF')}
                                 disabled={isExporting}
-                                className="flex items-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl shadow-sm transition-colors disabled:opacity-70"
+                                className="avg-action flex items-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl shadow-sm transition-colors disabled:opacity-70"
                             >
                                 <FaFilePdf className="text-lg" /> {isExporting ? 'Generating...' : 'Export as PDF'}
                             </button>
@@ -292,7 +292,7 @@ const SuperAdminEmployeeReportsCom = () => {
                             <button
                                 onClick={() => handleExport('CSV')}
                                 disabled={isExporting}
-                                className="flex items-center gap-2 px-6 py-3 bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold rounded-xl shadow-sm transition-colors disabled:opacity-70"
+                                className="avg-action flex items-center gap-2 px-6 py-3 bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold rounded-xl shadow-sm transition-colors disabled:opacity-70"
                             >
                                 <FaFileCsv className="text-lg" /> {isExporting ? 'Generating...' : 'Export as CSV'}
                             </button>
@@ -302,7 +302,7 @@ const SuperAdminEmployeeReportsCom = () => {
             </div>
 
             {/* Recent Generated Reports Table */}
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
                     <div className="flex items-center gap-3">
                         <FaListUl className="text-[#f77704] text-lg" />
@@ -312,7 +312,7 @@ const SuperAdminEmployeeReportsCom = () => {
                         {recentReports.length} Records
                     </span>
                 </div>
-                <div className="overflow-x-auto">
+                <div className="avg-table-wrap overflow-x-auto">
                     {isLoading ? (
                         <div className="p-8 text-center text-sm font-semibold text-slate-500">Loading recent reports...</div>
                     ) : recentReports.length === 0 ? (
@@ -353,7 +353,7 @@ const SuperAdminEmployeeReportsCom = () => {
                                             </span>
                                         </td>
                                         <td className="px-6 py-4 text-right">
-                                            <button className="p-2 text-slate-400 hover:text-[#0437cc] transition-colors rounded hover:bg-[#0437cc]/10" title="Download Again">
+                                            <button className="avg-action p-2 text-slate-400 hover:text-[#0437cc] transition-colors rounded hover:bg-[#0437cc]/10" title="Download Again">
                                                 <FaDownload className="text-sm" />
                                             </button>
                                         </td>

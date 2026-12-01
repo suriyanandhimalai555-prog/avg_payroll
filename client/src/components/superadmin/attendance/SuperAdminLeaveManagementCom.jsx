@@ -203,7 +203,7 @@ const SuperAdminLeaveManagementCom = () => {
         <div className="space-y-5 sm:space-y-6 pb-10 relative w-full overflow-hidden">
 
             {/* ==================== STICKY HEADER ==================== */}
-            <div className="relative sticky top-0 z-30 bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-page-header relative sticky top-0 z-30 bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className={`absolute -top-16 -right-16 w-56 h-56 rounded-full blur-3xl pointer-events-none transition-colors duration-300 ${isEditing ? 'bg-[#f77704]/[0.06]' : 'bg-[#0437cc]/[0.04]'}`}></div>
                 <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-purple-100/40 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -238,7 +238,7 @@ const SuperAdminLeaveManagementCom = () => {
                                 variant="ghost"
                                 icon={FaTimes}
                                 onClick={handleCancelEdit}
-                                className="w-full sm:w-auto text-slate-500 hover:bg-slate-100 rounded-xl text-xs sm:text-sm py-2"
+                                className="avg-action w-full sm:w-auto text-slate-500 hover:bg-slate-100 rounded-xl text-xs sm:text-sm py-2"
                             >
                                 Cancel
                             </Button>
@@ -247,7 +247,7 @@ const SuperAdminLeaveManagementCom = () => {
                                 variant="ghost"
                                 icon={FaTimes}
                                 onClick={() => setFormData(INITIAL_FORM_STATE)}
-                                className="w-full sm:w-auto text-slate-500 hover:bg-slate-100 rounded-xl text-xs sm:text-sm py-2"
+                                className="avg-action w-full sm:w-auto text-slate-500 hover:bg-slate-100 rounded-xl text-xs sm:text-sm py-2"
                             >
                                 Clear
                             </Button>
@@ -255,7 +255,7 @@ const SuperAdminLeaveManagementCom = () => {
                         <Button
                             variant="primary"
                             icon={FaCheck}
-                            className="w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl text-xs sm:text-sm py-2"
+                            className="avg-action w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl text-xs sm:text-sm py-2"
                             onClick={handleSubmit}
                             disabled={isSubmitting}
                         >
@@ -307,7 +307,7 @@ const SuperAdminLeaveManagementCom = () => {
                         return (
                             <div
                                 key={i}
-                                className="group relative bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
+                                className="avg-panel group relative bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
                             >
                                 <div className={`absolute -top-8 -right-8 w-24 h-24 rounded-full blur-2xl opacity-10 bg-gradient-to-br ${stat.gradient} pointer-events-none`}></div>
 
@@ -327,7 +327,7 @@ const SuperAdminLeaveManagementCom = () => {
 
             {/* ==================== FORM ==================== */}
             <form className="space-y-5 sm:space-y-6" onSubmit={handleSubmit}>
-                <div className={`relative bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
+                <div className={`avg-panel relative bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
                     <div className="absolute -top-20 -right-20 w-48 h-48 bg-[#0437cc]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                     <div className="relative p-5 border-b border-slate-100 flex items-center gap-3">
@@ -394,7 +394,7 @@ const SuperAdminLeaveManagementCom = () => {
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 sm:gap-6">
 
                 {/* Active Policies */}
-                <div className="xl:col-span-1 relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden h-fit">
+                <div className="avg-panel xl:col-span-1 relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden h-fit">
                     <div className="absolute -top-20 -right-20 w-48 h-48 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                     <div className="relative p-5 border-b border-slate-100 flex items-center justify-between gap-3">
@@ -411,7 +411,7 @@ const SuperAdminLeaveManagementCom = () => {
                         </div>
                     </div>
 
-                    <div className="relative overflow-x-auto custom-scrollbar">
+                    <div className="avg-table-wrap relative overflow-x-auto custom-scrollbar">
                         {isLoading ? (
                             <div className="p-12 text-center">
                                 <div className="w-10 h-10 border-[3px] border-[#0437cc]/20 border-t-[#0437cc] rounded-full animate-spin mx-auto mb-3"></div>
@@ -473,14 +473,14 @@ const SuperAdminLeaveManagementCom = () => {
                                                 <div className="flex justify-end gap-1 mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                                                     <button
                                                         onClick={() => handleEdit(policy)}
-                                                        className="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-[#f77704] transition-colors rounded-lg hover:bg-orange-50"
+                                                        className="avg-action w-7 h-7 flex items-center justify-center text-slate-400 hover:text-[#f77704] transition-colors rounded-lg hover:bg-orange-50"
                                                         title="Edit Policy"
                                                     >
                                                         <FaEdit className="text-[10px]" />
                                                     </button>
                                                     <button
                                                         onClick={() => handleDelete(policy.id)}
-                                                        className="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50"
+                                                        className="avg-action w-7 h-7 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50"
                                                         title="Delete Policy"
                                                     >
                                                         <FaTrash className="text-[10px]" />
@@ -496,7 +496,7 @@ const SuperAdminLeaveManagementCom = () => {
                 </div>
 
                 {/* Recent Leave Requests */}
-                <div className="xl:col-span-2 relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="avg-panel xl:col-span-2 relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                     <div className="absolute -top-24 -right-24 w-56 h-56 bg-purple-100/40 rounded-full blur-3xl pointer-events-none"></div>
 
                     <div className="relative p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -517,7 +517,7 @@ const SuperAdminLeaveManagementCom = () => {
                         </span>
                     </div>
 
-                    <div className="relative overflow-x-auto custom-scrollbar">
+                    <div className="avg-table-wrap relative overflow-x-auto custom-scrollbar">
                         {isLoading ? (
                             <div className="p-12 text-center">
                                 <div className="w-10 h-10 border-[3px] border-[#0437cc]/20 border-t-[#0437cc] rounded-full animate-spin mx-auto mb-3"></div>
@@ -588,14 +588,14 @@ const SuperAdminLeaveManagementCom = () => {
                                                     <div className="flex gap-1 justify-end">
                                                         <button
                                                             onClick={() => handleAction(req.id, 'Approved')}
-                                                            className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-teal-600 transition-colors rounded-lg hover:bg-teal-50"
+                                                            className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-teal-600 transition-colors rounded-lg hover:bg-teal-50"
                                                             title="Approve"
                                                         >
                                                             <FaCheckCircle className="text-xs" />
                                                         </button>
                                                         <button
                                                             onClick={() => handleAction(req.id, 'Rejected')}
-                                                            className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-600 transition-colors rounded-lg hover:bg-red-50"
+                                                            className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-600 transition-colors rounded-lg hover:bg-red-50"
                                                             title="Reject"
                                                         >
                                                             <FaTimesCircle className="text-xs" />

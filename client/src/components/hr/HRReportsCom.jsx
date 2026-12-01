@@ -1,11 +1,8 @@
-import React from 'react'
+const HRReportsCom = () => (
+    <section className="avg-placeholder">
+        <h1>Reports</h1>
+        <p>HR reports are unavailable in this workspace.</p>
+    </section>
+);
 
-const HRReportsCom = () => {
-  return (
-    <>
-      HRReportsCom
-    </>
-  )
-}
-
-export default HRReportsCom
+export default HRReportsCom;

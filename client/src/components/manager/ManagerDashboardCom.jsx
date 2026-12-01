@@ -34,10 +34,10 @@ const ManagerDashboardCom = () => {
         <div className="space-y-8 pb-8">
 
             {/* Page Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+            <div className="avg-panel avg-page-header flex flex-col md:flex-row md:items-end justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
                 <div>
                     <h1 className="text-2xl font-bold text-[#010a1f] tracking-tight">Manager Dashboard</h1>
-                    <p className="text-sm text-slate-500 mt-1">Monitor your team's attendance, requests, and performance.</p>
+                    <p className="text-sm text-slate-500 mt-1">Sample team attendance and requests.</p>
                 </div>
                 <div className="w-full md:w-72">
                     <Input
@@ -51,15 +51,15 @@ const ManagerDashboardCom = () => {
             </div>
 
             {/* Top Cards Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="avg-metrics grid grid-cols-2 lg:grid-cols-3 gap-6">
                 {topCards.map((card, index) => (
                     <div
                         key={index}
-                        className={`bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex items-center justify-between border-l-4 transition-all duration-300 hover:shadow-md hover:-translate-y-1 ${card.border}`}
+                        className={`avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex items-center justify-between border-l-4 transition-all duration-300 hover:shadow-md hover:-translate-y-1 ${card.border}`}
                     >
                         <div>
                             <p className="text-sm font-semibold text-slate-500 mb-1">{card.title}</p>
-                            <p className="text-3xl font-bold text-[#010a1f] tracking-tight">{card.value}</p>
+                            <p className="avg-metric text-3xl font-bold text-[#010a1f] tracking-tight">{card.value}</p>
                         </div>
                         <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${card.bg}`}>
                             <card.icon className={`text-2xl ${card.color}`} />
@@ -73,18 +73,18 @@ const ManagerDashboardCom = () => {
 
                 {/* Left Side - Team Overview Table */}
                 <div className="lg:col-span-2 space-y-6">
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 min-h-[380px] flex flex-col relative overflow-hidden">
+                    <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-4 flex flex-col relative overflow-hidden">
                         <div className="mb-4 border-b border-slate-100 pb-4 flex justify-between items-center z-10">
                             <div>
                                 <h2 className="text-lg font-bold text-[#010a1f]">Team Overview</h2>
                                 <p className="text-xs text-slate-400">Current status of your direct reports</p>
                             </div>
-                            <Button variant="outline" size="sm" className="bg-white shadow-sm border-slate-200 text-slate-600 hover:text-[#0437cc]">
+                            <Button variant="outline" size="sm" className="avg-action bg-white shadow-sm border-slate-200 text-slate-600 hover:text-[#0437cc]">
                                 View All
                             </Button>
                         </div>
 
-                        <div className="overflow-x-auto z-10">
+                        <div className="avg-table-wrap overflow-x-auto z-10">
                             <table className="w-full text-left border-collapse">
                                 <thead>
                                     <tr className="border-b border-slate-100 text-xs text-slate-400 uppercase tracking-wider">
@@ -133,7 +133,7 @@ const ManagerDashboardCom = () => {
                 <div className="space-y-6">
 
                     {/* Pending Leave Approvals */}
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                    <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                         <h2 className="text-base font-bold text-[#010a1f] mb-5 border-b border-slate-100 pb-3">Pending Approvals</h2>
                         
                         <div className="space-y-4">
@@ -145,23 +145,23 @@ const ManagerDashboardCom = () => {
                                     </div>
                                     <p className="text-xs text-slate-500 mb-3">Oct 12 - Oct 13 (2 Days)</p>
                                     <div className="flex gap-2">
-                                        <button className="flex-1 flex justify-center items-center gap-1.5 bg-green-100 text-green-700 hover:bg-green-200 text-xs font-bold py-1.5 rounded transition-colors">
+                                        <button className="avg-action flex-1 flex justify-center items-center gap-1.5 bg-green-100 text-green-700 hover:bg-green-200 text-xs font-bold py-1.5 rounded transition-colors">
                                             <FaCheck /> Approve
                                         </button>
-                                        <button className="flex-1 flex justify-center items-center gap-1.5 bg-red-100 text-red-700 hover:bg-red-200 text-xs font-bold py-1.5 rounded transition-colors">
+                                        <button className="avg-action flex-1 flex justify-center items-center gap-1.5 bg-red-100 text-red-700 hover:bg-red-200 text-xs font-bold py-1.5 rounded transition-colors">
                                             <FaTimes /> Reject
                                         </button>
                                     </div>
                                 </div>
                             ))}
                         </div>
-                        <Button variant="ghost" fullWidth className="mt-4 text-[#0437cc] hover:bg-[#0437cc]/5">
+                        <Button variant="ghost" fullWidth className="avg-action mt-4 text-[#0437cc] hover:bg-[#0437cc]/5">
                             View All Requests
                         </Button>
                     </div>
 
                     {/* Generate Report Tool utilizing Common Components */}
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                    <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                         <h2 className="text-base font-bold text-[#010a1f] mb-5 border-b border-slate-100 pb-3">Quick Tools</h2>
                         <div className="space-y-5">
                             <Select
@@ -179,7 +179,7 @@ const ManagerDashboardCom = () => {
                                 fullWidth
                                 icon={FaFileAlt}
                                 disabled={!reportType}
-                                className="shadow-md shadow-[#0437cc]/20"
+                                className="avg-action shadow-md shadow-[#0437cc]/20"
                             >
                                 Generate Report
                             </Button>

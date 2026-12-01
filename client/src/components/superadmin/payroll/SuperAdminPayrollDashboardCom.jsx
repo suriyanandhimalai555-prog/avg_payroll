@@ -63,7 +63,7 @@ const SuperAdminPayrollDashboardCom = () => {
         <div className="space-y-5 sm:space-y-6 pb-10 relative w-full overflow-hidden">
 
             {/* ==================== STICKY HEADER ==================== */}
-            <div className="relative sticky top-0 z-30 bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-page-header relative sticky top-0 z-30 bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                 <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-emerald-100/40 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -97,7 +97,7 @@ const SuperAdminPayrollDashboardCom = () => {
                         <Button
                             variant="primary"
                             icon={FaDownload}
-                            className="w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl"
+                            className="avg-action w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl"
                         >
                             Export Report
                         </Button>
@@ -122,7 +122,7 @@ const SuperAdminPayrollDashboardCom = () => {
 
             {/* ==================== LOADING ==================== */}
             {isLoading || !payrollData ? (
-                <div className="p-12 text-center bg-white rounded-2xl border border-slate-100 shadow-sm">
+                <div className="avg-panel p-12 text-center bg-white rounded-2xl border border-slate-100 shadow-sm">
                     <div className="w-10 h-10 border-[3px] border-[#0437cc]/20 border-t-[#0437cc] rounded-full animate-spin mx-auto mb-3"></div>
                     <p className="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-wider">Calculating Payroll Metrics…</p>
                 </div>
@@ -166,7 +166,7 @@ const SuperAdminPayrollDashboardCom = () => {
                         </div>
 
                         {/* Gross Earnings */}
-                        <div className="group relative bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex flex-col justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
+                        <div className="avg-panel group relative bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex flex-col justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
                             <div className="absolute -top-8 -right-8 w-24 h-24 bg-blue-100/50 rounded-full blur-2xl pointer-events-none"></div>
 
                             <div className="relative flex items-start justify-between mb-4">
@@ -186,7 +186,7 @@ const SuperAdminPayrollDashboardCom = () => {
                         </div>
 
                         {/* Total Deductions */}
-                        <div className="group relative bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex flex-col justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
+                        <div className="avg-panel group relative bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex flex-col justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
                             <div className="absolute -top-8 -right-8 w-24 h-24 bg-red-100/50 rounded-full blur-2xl pointer-events-none"></div>
 
                             <div className="relative flex items-start justify-between mb-4">
@@ -226,7 +226,7 @@ const SuperAdminPayrollDashboardCom = () => {
                     </div>
 
                     {/* ==================== DEPARTMENT TABLE ==================== */}
-                    <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                         <div className="absolute -top-24 -right-24 w-56 h-56 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                         <div className="relative p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -246,7 +246,7 @@ const SuperAdminPayrollDashboardCom = () => {
                             </span>
                         </div>
 
-                        <div className="relative overflow-x-auto custom-scrollbar">
+                        <div className="avg-table-wrap relative overflow-x-auto custom-scrollbar">
                             <table className="w-full text-left border-collapse min-w-[820px]">
                                 <thead>
                                     <tr className="border-b border-slate-100 text-[10px] text-slate-400 uppercase tracking-wider bg-slate-50/70">

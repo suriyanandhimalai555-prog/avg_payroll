@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
     FaUsers, FaUserCheck, FaUserClock, FaRupeeSign,
     FaFileInvoiceDollar, FaChartPie, FaBuilding, FaWallet,
-    FaCalendarMinus, FaInfoCircle, FaTachometerAlt, FaClock, FaHistory, FaChartLine,
+    FaCalendarMinus, FaInfoCircle, FaClock, FaHistory, FaChartLine,
     FaArrowRight
 } from 'react-icons/fa';
 import Select from '../common/Select';
@@ -75,7 +75,7 @@ const SuperAdminDashboardCom = () => {
         return (
             <div className="space-y-5 sm:space-y-6 pb-10 w-full overflow-hidden animate-pulse">
                 {/* Header Shimmer */}
-                <div className="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100">
+                <div className="avg-panel bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="space-y-2 w-full md:w-1/3">
                             <div className="h-6 md:h-7 bg-slate-200 rounded-md w-3/4"></div>
@@ -91,7 +91,7 @@ const SuperAdminDashboardCom = () => {
                 {/* Primary Metrics Shimmer */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
                     {[1, 2, 3, 4].map(i => (
-                        <div key={i} className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex items-center justify-between">
+                        <div key={i} className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex items-center justify-between">
                             <div className="space-y-2 w-2/3">
                                 <div className="h-3 bg-slate-200 rounded-md w-3/4"></div>
                                 <div className="h-8 bg-slate-200 rounded-md w-1/2"></div>
@@ -114,7 +114,7 @@ const SuperAdminDashboardCom = () => {
                         <div className="h-3 w-1/3 bg-slate-300 rounded"></div>
                     </div>
                     {[1, 2].map(i => (
-                        <div key={i} className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex items-center justify-between">
+                        <div key={i} className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex items-center justify-between">
                             <div className="space-y-2 w-2/3">
                                 <div className="h-3 bg-slate-200 rounded-md w-3/4"></div>
                                 <div className="h-8 bg-slate-200 rounded-md w-1/2"></div>
@@ -127,7 +127,7 @@ const SuperAdminDashboardCom = () => {
                 {/* Charts & Lists Shimmer */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
                     {/* Chart Shimmer */}
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col h-96">
+                    <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col h-96">
                         <div className="p-5 border-b border-slate-100 flex items-center justify-between">
                             <div className="flex items-center gap-3">
                                 <div className="w-9 h-9 bg-slate-200 rounded-xl"></div>
@@ -144,7 +144,7 @@ const SuperAdminDashboardCom = () => {
                         </div>
                     </div>
                     {/* Donut Shimmer */}
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col h-96">
+                    <div className="avg-panel bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col h-96">
                         <div className="p-5 border-b border-slate-100 flex items-center justify-between">
                             <div className="flex items-center gap-3">
                                 <div className="w-9 h-9 bg-slate-200 rounded-xl"></div>
@@ -169,20 +169,16 @@ const SuperAdminDashboardCom = () => {
     }
 
     return (
-        <div className="space-y-5 sm:space-y-6 pb-10">
+        <div className="avg-admin-dashboard space-y-4 pb-8">
 
             {/* ==================== NON-STICKY HEADER ==================== */}
-            <div className="relative bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
 
                 <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="min-w-0">
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-100 mb-2">
-                            <FaTachometerAlt className="text-[9px] text-[#0437cc]" />
-                            <span className="text-[10px] font-bold text-[#0437cc] uppercase tracking-[0.1em]">System Overview</span>
-                        </div>
                         <h1 className="text-xl sm:text-2xl font-bold text-[#010a1f] tracking-tight truncate">Super Admin Dashboard</h1>
-                        <p className="text-xs sm:text-sm text-slate-500 mt-1 truncate">Real-time organization-wide metrics at a glance.</p>
+                        <p className="text-xs sm:text-sm text-slate-500 mt-1 truncate">A summary of workforce, payroll, and approvals.</p>
                     </div>
 
                     <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto items-stretch sm:items-center shrink-0">
@@ -206,29 +202,19 @@ const SuperAdminDashboardCom = () => {
                 </div>
             </div>
 
-            {/* ==================== INFO BANNER ==================== */}
-            <div className="relative bg-gradient-to-br from-blue-50 to-indigo-50/50 border border-blue-100 rounded-2xl p-4 sm:p-5 flex gap-3 sm:gap-4 items-start shadow-sm overflow-hidden">
-                <div className="absolute -top-8 -right-8 w-32 h-32 bg-blue-200/30 rounded-full blur-3xl pointer-events-none"></div>
-
-                <span className="relative w-9 h-9 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-sm border border-blue-100 mt-0.5">
-                    <FaInfoCircle className="text-blue-500 text-sm" />
-                </span>
-                <div className="relative min-w-0">
-                    <p className="text-sm font-bold text-[#010a1f]">Organization Overview</p>
-                    <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                        This dashboard provides a high-level summary of the entire organization's workforce, attendance, and financial status. Use the dedicated management modules in the sidebar to process detailed approvals, generate specific reports, or configure system settings.
-                    </p>
-                </div>
-            </div>
+            <p className="avg-admin-sample">
+                <FaInfoCircle aria-hidden="true" />
+                Dashboard figures and activities use sample data.
+            </p>
 
             {/* ==================== PRIMARY METRICS ==================== */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+            <div className="avg-metrics avg-admin-metrics grid grid-cols-2 lg:grid-cols-4">
                 {primaryMetrics.map((card, i) => {
                     const Icon = card.icon;
                     return (
                         <div
                             key={i}
-                            className="group relative bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex items-center justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
+                            className="avg-panel group relative bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex items-center justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
                         >
                             <div className={`absolute -top-8 -right-8 w-24 h-24 rounded-full blur-2xl opacity-10 bg-gradient-to-br ${card.gradient} pointer-events-none`}></div>
 
@@ -239,7 +225,7 @@ const SuperAdminDashboardCom = () => {
                                 </h3>
                             </div>
 
-                            <div className={`relative shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br ${card.gradient} flex items-center justify-center text-white shadow-md ${card.glow} transition-transform duration-300 group-hover:scale-105`}>
+                            <div className="avg-admin-icon">
                                 <Icon className="text-base sm:text-lg" />
                             </div>
                         </div>
@@ -248,72 +234,72 @@ const SuperAdminDashboardCom = () => {
             </div>
 
             {/* ==================== FINANCIAL METRICS ==================== */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+            <div className="avg-metrics avg-admin-metrics avg-admin-operations grid grid-cols-2 lg:grid-cols-4">
 
                 {/* Current Payroll — brand blue gradient */}
-                <div className="relative bg-gradient-to-br from-[#0437cc] to-[#1f56d6] rounded-2xl p-5 overflow-hidden shadow-lg shadow-[#0437cc]/20">
+                <div className="avg-admin-amount relative">
                     <div className="absolute -top-10 -right-10 w-32 h-32 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
                     <div className="relative flex items-center gap-2.5 mb-3">
-                        <span className="w-8 h-8 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center">
-                            <FaRupeeSign className="text-white text-xs" />
+                        <span className="w-7 h-7 rounded-md bg-blue-50 flex items-center justify-center">
+                            <FaRupeeSign className="text-[#0437cc] text-xs" />
                         </span>
-                        <p className="text-xs font-bold text-white/90 uppercase tracking-wider">Current Payroll</p>
+                        <p className="text-xs font-semibold text-slate-600">Current Payroll</p>
                     </div>
-                    <h3 className="relative text-2xl sm:text-[26px] font-black text-white tracking-tight tabular-nums">
+                    <h3 className="avg-metric tracking-tight tabular-nums">
                         {formatCurrency(metrics.currentPayroll)}
                     </h3>
-                    <p className="relative text-[10px] font-semibold text-white/70 mt-2 uppercase tracking-wider">
+                    <p className="text-xs text-slate-500 mt-1">
                         Disbursed for {timeFilter}
                     </p>
                 </div>
 
                 {/* Pending Payroll — red gradient */}
-                <div className="relative bg-gradient-to-br from-red-500 to-rose-500 rounded-2xl p-5 overflow-hidden shadow-lg shadow-red-500/20">
+                <div className="avg-admin-amount avg-admin-pending relative">
                     <div className="absolute -top-10 -right-10 w-32 h-32 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
                     <div className="relative flex items-center gap-2.5 mb-3">
-                        <span className="w-8 h-8 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center">
-                            <FaFileInvoiceDollar className="text-white text-xs" />
+                        <span className="w-7 h-7 rounded-md bg-blue-50 flex items-center justify-center">
+                            <FaFileInvoiceDollar className="text-[#0437cc] text-xs" />
                         </span>
-                        <p className="text-xs font-bold text-white/90 uppercase tracking-wider">Pending Payroll</p>
+                        <p className="text-xs font-semibold text-slate-600">Pending Payroll</p>
                     </div>
-                    <h3 className="relative text-2xl sm:text-[26px] font-black text-white tracking-tight tabular-nums">
+                    <h3 className="avg-metric tracking-tight tabular-nums">
                         {formatCurrency(metrics.pendingPayroll)}
                     </h3>
-                    <p className="relative text-[10px] font-semibold text-white/70 mt-2 uppercase tracking-wider">
+                    <p className="text-xs text-slate-500 mt-1">
                         Awaiting processing
                     </p>
                 </div>
 
                 {/* Pending Leaves */}
-                <div className="group relative bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex items-center justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
+                <div className="avg-panel group relative bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex items-center justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
                     <div className="absolute -top-8 -right-8 w-24 h-24 bg-orange-100/50 rounded-full blur-2xl pointer-events-none"></div>
                     <div className="relative min-w-0">
                         <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Pending Leaves</p>
                         <h3 className="text-3xl font-black text-[#010a1f] tracking-tight tabular-nums">{metrics.pendingLeaves}</h3>
                     </div>
-                    <div className="relative shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#f77704] to-orange-500 flex items-center justify-center text-white shadow-md shadow-orange-500/25 group-hover:scale-105 transition-transform duration-300">
+                    <div className="avg-admin-icon avg-admin-icon-warning">
                         <FaClock className="text-lg sm:text-xl" />
                     </div>
                 </div>
 
                 {/* Reimbursements */}
-                <div className="group relative bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex items-center justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
+                <div className="avg-panel group relative bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex items-center justify-between overflow-hidden transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
                     <div className="absolute -top-8 -right-8 w-24 h-24 bg-teal-100/50 rounded-full blur-2xl pointer-events-none"></div>
                     <div className="relative min-w-0">
                         <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Reimbursements</p>
                         <h3 className="text-3xl font-black text-[#010a1f] tracking-tight tabular-nums">{metrics.pendingReimbursements}</h3>
                     </div>
-                    <div className="relative shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-teal-500/25 group-hover:scale-105 transition-transform duration-300">
+                    <div className="avg-admin-icon">
                         <FaWallet className="text-lg sm:text-xl" />
                     </div>
                 </div>
             </div>
 
             {/* ==================== CHART SECTION ==================== */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+            <div className="avg-admin-insights grid grid-cols-1 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-4">
 
                 {/* Monthly Payroll Trend */}
-                <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
                     <div className="absolute -top-20 -right-20 w-48 h-48 bg-[#0437cc]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                     {/* Header */}
@@ -371,7 +357,7 @@ const SuperAdminDashboardCom = () => {
                 </div>
 
                 {/* Workforce Distribution */}
-                <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
                     <div className="absolute -top-20 -right-20 w-48 h-48 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                     {/* Header */}
@@ -382,12 +368,12 @@ const SuperAdminDashboardCom = () => {
                             </span>
                             <div className="min-w-0">
                                 <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Workforce Distribution</h2>
-                                <p className="text-[10px] sm:text-xs text-slate-400 mt-0.5 truncate">Live attendance breakdown</p>
+                                <p className="text-[10px] sm:text-xs text-slate-400 mt-0.5 truncate">Sample attendance breakdown</p>
                             </div>
                         </div>
                         <span className="hidden sm:inline-flex items-center gap-1.5 bg-orange-50 text-[#f77704] text-[10px] font-bold px-2.5 py-1 rounded-full border border-orange-100 shrink-0">
                             <span className="w-1.5 h-1.5 rounded-full bg-[#f77704] animate-pulse"></span>
-                            Live
+                            Sample
                         </span>
                     </div>
 
@@ -439,7 +425,7 @@ const SuperAdminDashboardCom = () => {
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 sm:gap-6">
 
                 {/* Pending Approvals */}
-                <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                     <div className="relative p-5 border-b border-slate-100 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                             <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#f77704] to-orange-500 flex items-center justify-center text-white shrink-0 shadow-md shadow-orange-500/20">
@@ -450,7 +436,7 @@ const SuperAdminDashboardCom = () => {
                                 <p className="text-[10px] sm:text-xs text-slate-400 mt-0.5 truncate">Awaiting your action</p>
                             </div>
                         </div>
-                        <button className="group inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-[#0437cc] hover:text-[#0437cc]/80 transition-colors shrink-0">
+                        <button className="avg-action group inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-[#0437cc] hover:text-[#0437cc]/80 transition-colors shrink-0">
                             View All
                             <FaArrowRight className="text-[9px] group-hover:translate-x-0.5 transition-transform" />
                         </button>
@@ -470,7 +456,7 @@ const SuperAdminDashboardCom = () => {
                                         </p>
                                     </div>
                                 </div>
-                                <button className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-[#f77704] bg-orange-50 hover:bg-orange-100 border border-orange-200 px-3 py-1.5 rounded-lg transition-colors shrink-0">
+                                <button className="avg-action inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-[#f77704] bg-orange-50 hover:bg-orange-100 border border-orange-200 px-3 py-1.5 rounded-lg transition-colors shrink-0">
                                     Review
                                 </button>
                             </li>
@@ -479,7 +465,7 @@ const SuperAdminDashboardCom = () => {
                 </div>
 
                 {/* Recent Activities */}
-                <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                     <div className="relative p-5 border-b border-slate-100 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                             <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-500 flex items-center justify-center text-white shrink-0 shadow-md shadow-teal-500/20">
@@ -490,7 +476,7 @@ const SuperAdminDashboardCom = () => {
                                 <p className="text-[10px] sm:text-xs text-slate-400 mt-0.5 truncate">Latest system events</p>
                             </div>
                         </div>
-                        <button className="group inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-[#0437cc] hover:text-[#0437cc]/80 transition-colors shrink-0">
+                        <button className="avg-action group inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-[#0437cc] hover:text-[#0437cc]/80 transition-colors shrink-0">
                             Full Log
                             <FaArrowRight className="text-[9px] group-hover:translate-x-0.5 transition-transform" />
                         </button>

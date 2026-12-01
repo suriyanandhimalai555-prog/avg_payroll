@@ -90,7 +90,7 @@ const SuperAdminNotificationCom = () => {
                 ) : (
                     <div className="space-y-2">
                         {requests.map(req => (
-                            <div key={req.id} className="p-3.5 bg-white hover:bg-slate-50 border border-slate-100 rounded-xl transition-colors">
+                            <div key={req.id} className="avg-panel p-3.5 bg-white hover:bg-slate-50 border border-slate-100 rounded-xl transition-colors">
                                 <div className="flex items-start gap-3">
                                     <div className="w-9 h-9 rounded-full bg-red-50 text-red-500 flex items-center justify-center shrink-0 border border-red-100 mt-0.5 shadow-sm">
                                         <FaUserSlash size={14} />
@@ -104,7 +104,7 @@ const SuperAdminNotificationCom = () => {
                                             <button 
                                                 onClick={() => handleApprove(req.id)} 
                                                 disabled={processingId === req.id}
-                                                className="flex-1 text-[11px] font-bold bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5 shadow-sm shadow-red-500/20 disabled:opacity-60"
+                                                className="avg-action flex-1 text-[11px] font-bold bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5 shadow-sm shadow-red-500/20 disabled:opacity-60"
                                             >
                                                 {processingId === req.id ? <FaSpinner className="animate-spin" /> : <FaCheck />}
                                                 Approve
@@ -112,7 +112,7 @@ const SuperAdminNotificationCom = () => {
                                             <button 
                                                 onClick={() => handleReject(req)} 
                                                 disabled={processingId === req.id}
-                                                className="flex-1 text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 px-3 py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5 border border-slate-200 disabled:opacity-60"
+                                                className="avg-action flex-1 text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 px-3 py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5 border border-slate-200 disabled:opacity-60"
                                             >
                                                 {processingId === req.id ? <FaSpinner className="animate-spin" /> : <FaTimes />}
                                                 Reject

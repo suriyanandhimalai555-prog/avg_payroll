@@ -40,7 +40,7 @@ const EmployeeLoansAdvancesCom = () => {
         <div className="space-y-5 sm:space-y-6 pb-10 w-full overflow-hidden">
 
             {/* ==================== PAGE HEADER ==================== */}
-            <div className="relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                 <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
@@ -61,7 +61,7 @@ const EmployeeLoansAdvancesCom = () => {
                 {topCards.map((card, index) => (
                     <div
                         key={index}
-                        className={`group relative bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex items-center justify-between border-l-4 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 ${card.border} overflow-hidden`}
+                        className={`avg-panel group relative bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex items-center justify-between border-l-4 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 ${card.border} overflow-hidden`}
                     >
                         <div className={`absolute -top-8 -right-8 w-24 h-24 rounded-full blur-2xl opacity-15 bg-gradient-to-br ${card.gradient} pointer-events-none`}></div>
 
@@ -83,7 +83,7 @@ const EmployeeLoansAdvancesCom = () => {
                 <div className="lg:col-span-2 space-y-5 sm:space-y-6">
 
                     {/* ---------- Active Loan Overview ---------- */}
-                    <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                    <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
                         <div className="absolute -top-20 -right-20 w-48 h-48 bg-green-100/30 rounded-full blur-3xl pointer-events-none"></div>
 
                         {/* Header */}
@@ -149,7 +149,7 @@ const EmployeeLoansAdvancesCom = () => {
                     </div>
 
                     {/* ---------- Payment History ---------- */}
-                    <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                    <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
                         {/* Header */}
                         <div className="relative p-5 flex items-center justify-between border-b border-slate-100">
                             <div className="flex items-center gap-3 min-w-0">
@@ -166,7 +166,7 @@ const EmployeeLoansAdvancesCom = () => {
                             </span>
                         </div>
 
-                        <div className="overflow-x-auto w-full custom-scrollbar flex-1">
+                        <div className="avg-table-wrap overflow-x-auto w-full custom-scrollbar flex-1">
                             <table className="w-full text-left border-collapse min-w-[520px]">
                                 <thead>
                                     <tr className="border-b border-slate-100 text-[10px] text-slate-400 uppercase tracking-wider bg-slate-50/70">
@@ -217,7 +217,7 @@ const EmployeeLoansAdvancesCom = () => {
                 {/* ==================== RIGHT: REQUEST ADVANCE FORM ==================== */}
                 <div className="space-y-5 sm:space-y-6 flex flex-col h-full">
 
-                    <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex-1 flex flex-col">
+                    <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex-1 flex flex-col">
                         <div className="absolute -top-20 -right-20 w-48 h-48 bg-[#0437cc]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 
                         {/* Header */}
@@ -290,7 +290,7 @@ const EmployeeLoansAdvancesCom = () => {
                                     variant="primary"
                                     fullWidth
                                     icon={FaPaperPlane}
-                                    className="shadow-lg shadow-[#0437cc]/25 py-2.5 rounded-xl text-sm"
+                                    className="avg-action shadow-lg shadow-[#0437cc]/25 py-2.5 rounded-xl text-sm"
                                 >
                                     Submit Request
                                 </Button>

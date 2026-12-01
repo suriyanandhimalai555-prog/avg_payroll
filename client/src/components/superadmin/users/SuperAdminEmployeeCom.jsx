@@ -31,7 +31,7 @@ const ToggleSwitch = ({ enabled, onToggle, label, sublabel, icon: Icon, accent =
         type="button"
         disabled={disabled}
         onClick={onToggle}
-        className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-left transition-all w-full ${disabled
+        className={`avg-action flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-left transition-all w-full ${disabled
                 ? 'bg-slate-50 border-slate-200 opacity-55 cursor-not-allowed'
                 : enabled
                     ? accent === 'orange'
@@ -98,8 +98,8 @@ const ActionModal = ({ isOpen, type, title, message, onConfirm, onCancel }) => {
     const isDestructive = type === 'delete';
 
     return (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200">
-            <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden flex flex-col my-auto border border-slate-100">
+        <div className="avg-dialog-overlay fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200">
+            <div role="dialog" aria-labelledby="superadminemployeecom-dialog-1" className="avg-dialog avg-panel relative bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden flex flex-col my-auto border border-slate-100">
                 <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${isDestructive ? 'from-red-500 to-orange-400' : 'from-[#0437cc] to-[#1f56d6]'}`}></div>
 
                 <div className="p-6 pt-8 text-center space-y-4">
@@ -108,13 +108,13 @@ const ActionModal = ({ isOpen, type, title, message, onConfirm, onCancel }) => {
                     </div>
 
                     <div>
-                        <h2 className="text-lg font-bold text-[#010a1f] mb-1">{title}</h2>
+                        <h2 id="superadminemployeecom-dialog-1" className="text-lg font-bold text-[#010a1f] mb-1">{title}</h2>
                         <p className="text-sm text-slate-500 leading-relaxed">{message}</p>
                     </div>
 
                     <div className="flex gap-3 pt-4">
                         {!isAlert && (
-                            <Button variant="ghost" fullWidth onClick={onCancel} className="text-slate-500 hover:bg-slate-100 rounded-xl">
+                            <Button variant="ghost" fullWidth onClick={onCancel} className="avg-action text-slate-500 hover:bg-slate-100 rounded-xl">
                                 Cancel
                             </Button>
                         )}
@@ -122,7 +122,7 @@ const ActionModal = ({ isOpen, type, title, message, onConfirm, onCancel }) => {
                             variant={isDestructive ? 'danger' : 'primary'}
                             fullWidth
                             onClick={onConfirm}
-                            className={`rounded-xl shadow-lg ${isDestructive ? 'shadow-red-500/25' : 'shadow-[#0437cc]/25'}`}
+                            className={`avg-action rounded-xl shadow-lg ${isDestructive ? 'shadow-red-500/25' : 'shadow-[#0437cc]/25'}`}
                         >
                             {isAlert ? 'Okay' : 'Confirm'}
                         </Button>
@@ -826,8 +826,8 @@ const SuperAdminEmployeeCom = () => {
             />
 
             {isBulkModalOpen && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
-                    <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col my-auto max-h-[90vh]">
+                <div className="avg-dialog-overlay fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
+                    <div role="dialog" aria-labelledby="superadminemployeecom-dialog-2" className="avg-dialog relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col my-auto max-h-[90vh]">
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-green-500 to-[#0437cc]"></div>
 
                         <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-green-50 to-emerald-50/40 shrink-0 sticky top-0 z-10 backdrop-blur-sm">
@@ -836,13 +836,13 @@ const SuperAdminEmployeeCom = () => {
                                     <FaFileExcel className="text-green-600 text-sm" />
                                 </span>
                                 <div className="min-w-0">
-                                    <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Bulk Employee Upload</h2>
+                                    <h2 id="superadminemployeecom-dialog-2" className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Bulk Employee Upload</h2>
                                     <p className="text-[10px] text-slate-500 font-medium truncate">Import multiple records via Excel</p>
                                 </div>
                             </div>
-                            <button
+                            <button aria-label="Close"
                                 onClick={() => setIsBulkModalOpen(false)}
-                                className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0"
+                                className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0"
                             >
                                 <FaTimes className="text-sm" />
                             </button>
@@ -860,7 +860,7 @@ const SuperAdminEmployeeCom = () => {
                                     <li>Save the file as <code>.xlsx</code> or <code>.csv</code> and upload it here.</li>
                                 </ol>
                                 <div className="mt-4 pt-4 border-t border-slate-200">
-                                    <Button variant="outline" icon={FaDownload} onClick={handleDownloadSample} className="text-xs py-2 rounded-xl text-green-700 border-green-200 hover:bg-green-50">
+                                    <Button variant="outline" icon={FaDownload} onClick={handleDownloadSample} className="avg-action text-xs py-2 rounded-xl text-green-700 border-green-200 hover:bg-green-50">
                                         Download Sample Excel
                                     </Button>
                                 </div>
@@ -909,11 +909,11 @@ const SuperAdminEmployeeCom = () => {
 
             {isViewModalOpen && viewEmployee && (
                 <div
-                    className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200"
+                    className="avg-dialog-overlay fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200"
                     onClick={() => setIsViewModalOpen(false)}
                 >
-                    <div
-                        className="relative bg-white rounded-3xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]"
+                    <div role="dialog" aria-labelledby="superadminemployeecom-dialog-3"
+                        className="avg-dialog relative bg-white rounded-3xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0437cc] via-[#1f56d6] to-[#f77704]"></div>
@@ -924,13 +924,13 @@ const SuperAdminEmployeeCom = () => {
                                     <FaUser className="text-[#0437cc] text-sm" />
                                 </span>
                                 <div className="min-w-0">
-                                    <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Employee Dossier</h2>
+                                    <h2 id="superadminemployeecom-dialog-3" className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Employee Dossier</h2>
                                     <p className="text-[10px] text-slate-500 font-medium">Complete record</p>
                                 </div>
                             </div>
-                            <button
+                            <button aria-label="Close"
                                 onClick={() => setIsViewModalOpen(false)}
-                                className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0"
+                                className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0"
                             >
                                 <FaTimes className="text-sm" />
                             </button>
@@ -1042,7 +1042,7 @@ const SuperAdminEmployeeCom = () => {
                 </div>
             )}
 
-            <div className="relative bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-page-header relative bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className={`absolute -top-16 -right-16 w-56 h-56 rounded-full blur-3xl pointer-events-none transition-colors duration-300 ${isEditing ? 'bg-[#f77704]/[0.06]' : 'bg-[#0437cc]/[0.04]'}`}></div>
 
                 <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -1075,7 +1075,7 @@ const SuperAdminEmployeeCom = () => {
                                 variant="outline"
                                 icon={FaUpload}
                                 onClick={() => setIsBulkModalOpen(true)}
-                                className="w-full sm:w-auto border-green-600 text-green-700 hover:bg-green-600 hover:text-white rounded-xl text-xs sm:text-sm py-2"
+                                className="avg-action w-full sm:w-auto border-green-600 text-green-700 hover:bg-green-600 hover:text-white rounded-xl text-xs sm:text-sm py-2"
                             >
                                 Bulk Upload
                             </Button>
@@ -1084,14 +1084,14 @@ const SuperAdminEmployeeCom = () => {
                             variant="ghost"
                             icon={FaTimes}
                             onClick={isEditing ? cancelEdit : resetFormState}
-                            className="w-full sm:w-auto text-slate-500 hover:bg-slate-100 rounded-xl text-xs sm:text-sm py-2"
+                            className="avg-action w-full sm:w-auto text-slate-500 hover:bg-slate-100 rounded-xl text-xs sm:text-sm py-2"
                         >
                             {isEditing ? 'Cancel' : 'Clear'}
                         </Button>
                         <Button
                             variant="primary"
                             icon={FaCheck}
-                            className="w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl text-xs sm:text-sm py-2"
+                            className="avg-action w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl text-xs sm:text-sm py-2"
                             onClick={handleSubmit}
                             disabled={isSubmitting}
                         >
@@ -1119,7 +1119,7 @@ const SuperAdminEmployeeCom = () => {
             )}
 
             <form className="space-y-5 sm:space-y-6" onSubmit={handleSubmit}>
-                <div className={`relative bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
+                <div className={`avg-panel relative bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
                     <div className="relative p-5 border-b border-slate-100 flex items-center gap-3">
                         <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0437cc] to-[#1f56d6] flex items-center justify-center text-white shrink-0 shadow-md shadow-[#0437cc]/20">
                             <FaIdBadge className="text-sm" />
@@ -1144,7 +1144,7 @@ const SuperAdminEmployeeCom = () => {
                     </div>
                 </div>
 
-                <div className={`relative bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
+                <div className={`avg-panel relative bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
                     <div className="relative p-5 border-b border-slate-100 flex items-center gap-3">
                         <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#f77704] to-orange-500 flex items-center justify-center text-white shrink-0 shadow-md shadow-[#f77704]/20">
                             <FaBuilding className="text-sm" />
@@ -1316,7 +1316,7 @@ const SuperAdminEmployeeCom = () => {
                     </div>
                 </div>
 
-                <div className={`bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
+                <div className={`avg-panel bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
                     <div className="p-5 border-b border-slate-100 flex items-center gap-3">
                         <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center text-white shrink-0 shadow-md">
                             <FaUniversity className="text-sm" />
@@ -1335,7 +1335,7 @@ const SuperAdminEmployeeCom = () => {
                     </div>
                 </div>
 
-                <div className={`bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
+                <div className={`avg-panel bg-white rounded-2xl shadow-sm border overflow-hidden transition-colors duration-300 ${isEditing ? 'border-[#f77704]/30' : 'border-slate-100'}`}>
                     <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
                             <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white shrink-0 shadow-md">
@@ -1393,7 +1393,7 @@ const SuperAdminEmployeeCom = () => {
                 </div>
             </form>
 
-            <div className="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="relative p-5 border-b border-slate-100 flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-slate-50/40">
                     <div className="flex items-center gap-3 min-w-0">
                         <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0437cc] to-[#1f56d6] flex items-center justify-center text-white shrink-0 shadow-md shadow-[#0437cc]/20">
@@ -1436,7 +1436,7 @@ const SuperAdminEmployeeCom = () => {
                             <button
                                 type="button"
                                 onClick={handleToggleAll}
-                                className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#0437cc] hover:bg-blue-50 transition-colors px-3.5 py-2.5 rounded-xl border border-blue-200 bg-white shrink-0"
+                                className="avg-action inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#0437cc] hover:bg-blue-50 transition-colors px-3.5 py-2.5 rounded-xl border border-blue-200 bg-white shrink-0"
                             >
                                 {areAllExpanded ? <FaChevronUp className="text-[10px]" /> : <FaChevronDown className="text-[10px]" />}
                                 {areAllExpanded ? 'Collapse All' : 'Expand All'}
@@ -1480,14 +1480,14 @@ const SuperAdminEmployeeCom = () => {
                             const isCompanyOpen = !!expandedCompanies[companyGroup.companyName];
 
                             return (
-                                <div key={companyGroup.companyName} className="border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-sm">
+                                <div key={companyGroup.companyName} className="avg-panel border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-sm">
                                     <button
                                         type="button"
                                         onClick={() => toggleCompany(companyGroup.companyName)}
-                                        className="w-full px-4 sm:px-5 py-4 bg-gradient-to-r from-slate-50 via-blue-50/30 to-white hover:from-blue-50/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
+                                        className="avg-action w-full px-4 sm:px-5 py-4 bg-gradient-to-r from-slate-50 via-blue-50/30 to-white hover:from-blue-50/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
                                     >
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <div className="w-10 h-10 rounded-xl border border-slate-200 bg-white flex items-center justify-center p-1.5 shrink-0 overflow-hidden shadow-sm">
+                                            <div className="avg-panel w-10 h-10 rounded-xl border border-slate-200 bg-white flex items-center justify-center p-1.5 shrink-0 overflow-hidden shadow-sm">
                                                 {companyGroup.logo ? (
                                                     <img src={companyGroup.logo} alt={companyGroup.companyName} className="w-full h-full object-contain" />
                                                 ) : (
@@ -1526,7 +1526,7 @@ const SuperAdminEmployeeCom = () => {
                                                 const isPartiallySelected = branchIds.some(id => selectedIds.includes(id)) && !isAllSelected;
 
                                                 return (
-                                                    <div key={branchGroup.branchKey} className="border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-xs">
+                                                    <div key={branchGroup.branchKey} className="avg-panel border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-xs">
                                                         <div
                                                             onClick={() => toggleBranch(branchGroup.branchKey)}
                                                             className="w-full px-4 py-3 bg-white hover:bg-slate-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 cursor-pointer"
@@ -1564,7 +1564,7 @@ const SuperAdminEmployeeCom = () => {
                                                                         e.stopPropagation();
                                                                         handleBranchDelete(branchGroup.records);
                                                                     }}
-                                                                    className="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-400 hover:text-red-500 hover:border-red-200 transition-colors ml-1"
+                                                                    className="avg-action w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-400 hover:text-red-500 hover:border-red-200 transition-colors ml-1"
                                                                     title="Delete Entire Branch"
                                                                 >
                                                                     <FaTrash className="text-[10px]" />
@@ -1576,7 +1576,7 @@ const SuperAdminEmployeeCom = () => {
                                                         </div>
 
                                                         {isBranchOpen && (
-                                                            <div className="border-t border-slate-100 overflow-x-auto custom-scrollbar">
+                                                            <div className="avg-table-wrap border-t border-slate-100 overflow-x-auto custom-scrollbar">
                                                                 <table className="w-full text-left border-collapse min-w-[840px]">
                                                                     <thead>
                                                                         <tr className="border-b border-slate-100 text-[10px] text-slate-400 uppercase tracking-wider bg-slate-50/70">
@@ -1653,13 +1653,13 @@ const SuperAdminEmployeeCom = () => {
                                                                                 </td>
                                                                                 <td className="px-4 py-3.5 text-right">
                                                                                     <div className="flex gap-1 justify-end">
-                                                                                        <button onClick={() => handleView(emp)} className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50" title="View Dossier">
+                                                                                        <button onClick={() => handleView(emp)} className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50" title="View Dossier">
                                                                                             <FaEye className="text-xs" />
                                                                                         </button>
-                                                                                        <button onClick={() => handleEdit(emp)} className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#f77704] transition-colors rounded-lg hover:bg-orange-50" title="Edit Employee">
+                                                                                        <button onClick={() => handleEdit(emp)} className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#f77704] transition-colors rounded-lg hover:bg-orange-50" title="Edit Employee">
                                                                                             <FaEdit className="text-xs" />
                                                                                         </button>
-                                                                                        <button onClick={() => handleDelete(emp.id)} className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50" title="Delete Employee">
+                                                                                        <button onClick={() => handleDelete(emp.id)} className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50" title="Delete Employee">
                                                                                             <FaTrash className="text-xs" />
                                                                                         </button>
                                                                                     </div>
