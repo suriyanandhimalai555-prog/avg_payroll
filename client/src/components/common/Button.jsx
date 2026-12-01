@@ -13,13 +13,13 @@ const Button = ({
     fullWidth = false,
 }) => {
     const baseStyles =
-        'relative inline-flex items-center justify-center font-semibold tracking-tight transition-all duration-200 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98] select-none whitespace-nowrap overflow-hidden';
+        'relative inline-flex items-center justify-center font-semibold tracking-tight transition-all duration-200 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98] select-none min-w-0 max-w-full overflow-hidden';
 
     const variants = {
         primary:
             'bg-gradient-to-br from-[#0437cc] to-[#1f56d6] text-white shadow-md shadow-[#0437cc]/25 hover:shadow-lg hover:shadow-[#0437cc]/30 hover:from-[#0437cc] hover:to-[#0437cc] focus-visible:ring-[#0437cc]',
         secondary:
-            'bg-gradient-to-br from-[#f77704] to-[#ff8c2b] text-white shadow-md shadow-[#f77704]/25 hover:shadow-lg hover:shadow-[#f77704]/30 hover:from-[#f77704] hover:to-[#f77704] focus-visible:ring-[#f77704]',
+            'bg-gradient-to-br from-[#f77704] to-[#ff8c2b] text-[var(--avg-secondary,#010a1f)] shadow-md shadow-[#f77704]/25 hover:shadow-lg hover:shadow-[#f77704]/30 hover:from-[#f77704] hover:to-[#f77704] focus-visible:ring-[#f77704]',
         outline:
             'border border-[#0437cc]/40 text-[#0437cc] bg-white hover:bg-[#0437cc] hover:text-white hover:border-[#0437cc] focus-visible:ring-[#0437cc] shadow-sm hover:shadow-md',
         ghost:
@@ -63,7 +63,7 @@ const Button = ({
             ) : Icon ? (
                 <Icon className="text-[1.05em] shrink-0" />
             ) : null}
-            <span className="truncate">{children}</span>
+            <span className="min-w-0 break-words text-center">{children}</span>
         </button>
     );
 };

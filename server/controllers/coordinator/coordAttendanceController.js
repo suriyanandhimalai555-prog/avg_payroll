@@ -1,3 +1,6 @@
+import { applicantFor, approvedLeave } from '../../services/leaveService.js';
+import { isDateKey, workDate } from '../../utils/workDate.js';
+import { sendRequestError } from '../../utils/requestError.js';
 import pool from '../../config/db.js';
 import initializeCoordAttendanceModel from '../../models/coordinator/CoordAttendance.js';
 
@@ -66,6 +69,11 @@ export const getCoordinatorAttendance = async (req, res) => {
     try {
         await initializeCoordAttendanceModel();
         const { coordinatorId } = req.params;
+        const account = req.user.role === 'coordinator' ? await applicantFor(pool, req.user) : null;
+        if ((account && account.code.toUpperCase() !== coordinatorId.toUpperCase()) ||
+            (!account && req.user.role !== 'superadmin')) {
+            return res.status(403).json({ message: 'Attendance history is outside your scope.' });
+        }
 
         const result = await pool.query(
             `SELECT * FROM coord_attendance
@@ -74,10 +82,11 @@ export const getCoordinatorAttendance = async (req, res) => {
             [coordinatorId]
         );
 
-        res.status(200).json({ history: result.rows });
+        const id = account?.id || (await pool.query('SELECT id FROM sa_coordinators WHERE upper(coordinator_id)=upper($1)', [coordinatorId])).rows[0]?.id;
+        const approved_leaves = id ? await approvedLeave(pool, 'coordinator', id) : [];
+        res.status(200).json({ history: result.rows, approved_leaves });
     } catch (error) {
-        console.error('Get Coordinator Attendance Error:', error);
-        res.status(500).json({ message: 'Failed to fetch attendance history.' });
+        return sendRequestError(res, error, 'Failed to fetch attendance history.');
     }
 };
 
@@ -305,7 +314,15 @@ export const getTeamCoordinatorsAttendance = async (req, res) => {
         const { headId } = req.params;
         const { date } = req.query;
 
-        const targetDate = date || new Date().toISOString().split('T')[0];
+        const targetDate = date || workDate();
+        if (!isDateKey(targetDate)) return res.status(400).json({ message: 'Invalid attendance date.' });
+        let account = null;
+        if (req.user.role !== 'superadmin') {
+            account = await applicantFor(pool, req.user);
+            if (account.coordinator_level !== 'Coordinator Head' || String(account.id) !== headId || !account.company || !account.branch) {
+                return res.status(403).json({ message: 'Team attendance is outside your scope.' });
+            }
+        }
 
         const teamRes = await pool.query(
             `SELECT id, coordinator_id, first_name, last_name, email, phone,
@@ -313,8 +330,10 @@ export const getTeamCoordinatorsAttendance = async (req, res) => {
              FROM sa_coordinators
              WHERE coordinator_head_id = $1
                AND coordinator_level != 'Coordinator Head'
+               AND ($2::text IS NULL OR company_name=$2)
+               AND ($3::text IS NULL OR branch_name=$3)
              ORDER BY first_name ASC, last_name ASC`,
-            [headId]
+            [headId, account?.company || null, account?.branch || null]
         );
 
         const coordinators = teamRes.rows;
@@ -339,6 +358,13 @@ export const getTeamCoordinatorsAttendance = async (req, res) => {
             sessionsByCoord.get(key).push(row);
         });
 
+        const { rows: teamLeave } = await pool.query(`
+            SELECT DISTINCT coordinator_user_id FROM emp_leave_requests
+            WHERE applicant_role='coordinator' AND status='Approved'
+              AND from_date <= $1 AND to_date >= $1 AND coordinator_user_id=ANY($2::int[])`,
+        [targetDate, coordinators.map(member => member.id)]);
+        const onLeave = new Set(teamLeave.map(row => row.coordinator_user_id));
+
         const records = coordinators.map((coord) => {
             const key = String(coord.coordinator_id).toUpperCase();
             const sessions = sessionsByCoord.get(key) || [];
@@ -348,9 +374,9 @@ export const getTeamCoordinatorsAttendance = async (req, res) => {
             let lastClockOut = null;
             let isWorking = false;
             let lateMinutes = 0;
-            let status = 'Absent';
+            let status = onLeave.has(coord.id) ? 'On Leave' : 'Absent';
 
-            if (sessions.length > 0) {
+            if (sessions.length > 0 && (!onLeave.has(coord.id) || sessions.some(session => session.clock_in))) {
                 firstClockIn = sessions[0].clock_in;
                 const lastSession = sessions[sessions.length - 1];
                 lastClockOut = lastSession.clock_out;
@@ -385,8 +411,7 @@ export const getTeamCoordinatorsAttendance = async (req, res) => {
 
         res.status(200).json({ date: targetDate, records });
     } catch (error) {
-        console.error('Get Team Coordinators Attendance Error:', error);
-        res.status(500).json({ message: 'Failed to fetch team coordinators attendance.' });
+        return sendRequestError(res, error, 'Failed to fetch team coordinators attendance.');
     }
 };
 

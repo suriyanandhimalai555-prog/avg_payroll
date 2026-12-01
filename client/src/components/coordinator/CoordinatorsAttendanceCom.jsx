@@ -1,3 +1,5 @@
+import { leavePaymentLabel } from '../leave/leavePaymentLabel.js';
+import { leaveOnDate } from '../leave/leaveCalendar';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -67,6 +69,7 @@ const CoordinatorsAttendanceCom = () => {
 
     const [expandedDates, setExpandedDates] = useState([]);
     const [selectedMonthYear, setSelectedMonthYear] = useState('');
+    const [approvedLeaves, setApprovedLeaves] = useState([]);
     const [historyFilterStatus, setHistoryFilterStatus] = useState('All');
     const [historyFilterMonth, setHistoryFilterMonth] = useState('All');
 
@@ -167,11 +170,12 @@ const CoordinatorsAttendanceCom = () => {
             const [attRes, shiftRes, holRes] = await Promise.all([
                 axios.get(`${import.meta.env.VITE_API_URL}/api/coordinator-attendance/${idStr}`, getAuthConfig()).catch(() => ({ data: { history: [] } })),
                 axios.get(`${import.meta.env.VITE_API_URL}/api/coordinator-attendance/shift/${idStr}`, getAuthConfig()).catch(() => ({ data: null })),
-                axios.get(`${import.meta.env.VITE_API_URL}/api/sa-holidays`, getAuthConfig()).catch(() => ({ data: [] }))
+                axios.get(`${import.meta.env.VITE_API_URL}/api/leave/holidays`, getAuthConfig()).catch(() => ({ data: [] }))
             ]);
 
             const fetchedHistory = attRes.data?.history || (Array.isArray(attRes.data) ? attRes.data : []);
             setFullHistory(fetchedHistory);
+            setApprovedLeaves(attRes.data?.approved_leaves || []);
 
             const actualHolidays = (holRes.data || []).filter(h => h.status !== 'Draft' && h.type !== 'WEEKLY_OFF');
             setHolidays(actualHolidays);
@@ -633,6 +637,7 @@ const CoordinatorsAttendanceCom = () => {
                 total_hours_sum = `${hrs}:${mins} Hrs`;
             }
 
+            const leave = leaveOnDate(approvedLeaves, dateStr);
             let status = 'Absent';
             if (sessions.length > 0) {
                 status = sessions[0].status || 'Present';
@@ -648,6 +653,8 @@ const CoordinatorsAttendanceCom = () => {
                 }
             }
 
+            if (leave && status === 'Absent') status = 'On Leave';
+
             if (dateObj > new Date() && status === 'Absent') {
                 status = 'Scheduled';
             }
@@ -662,6 +669,7 @@ const CoordinatorsAttendanceCom = () => {
                 late_minutes,
                 total_hours_sum,
                 status,
+                leaveName: status === 'On Leave' ? `${leave.leave_type} · ${leavePaymentLabel('Approved', leave.paid_status)}` : null,
                 holidayName: holidayRecord ? holidayRecord.holiday_name : null
             };
         });
@@ -692,6 +700,7 @@ const CoordinatorsAttendanceCom = () => {
         if (status === 'Late') return 'text-orange-700 bg-orange-50 border-orange-200';
         if (status?.includes('Absent')) return 'text-red-700 bg-red-50 border-red-200';
         if (status === 'Week Off') return 'text-purple-700 bg-purple-50 border-purple-200';
+        if (status === 'On Leave') return 'text-[#0437cc] bg-blue-50 border-blue-200';
         if (status === 'Holiday') return 'text-[#0437cc] bg-blue-50 border-blue-200';
         if (status?.includes('Pending Approval')) return 'text-orange-700 bg-orange-50 border-orange-200';
         return 'text-slate-600 bg-slate-50 border-slate-200';
@@ -1189,6 +1198,7 @@ const CoordinatorsAttendanceCom = () => {
                                             <option value="Present">Present</option>
                                             <option value="Late">Late</option>
                                             <option value="Absent">Absent</option>
+                                            <option value="On Leave">On Leave</option>
                                             <option value="Week Off">Week Off</option>
                                             <option value="Holiday">Holiday</option>
                                         </select>
@@ -1351,7 +1361,7 @@ const CoordinatorsAttendanceCom = () => {
                                                                 ) : (
                                                                     <div className="col-span-2 text-center py-6">
                                                                         <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center mx-auto mb-2 border border-slate-100">
-                                                                            {group.status === 'Holiday' || group.status === 'Week Off' ? (
+                                                                            {group.status === 'On Leave' ? <p className="text-sm text-slate-500">{group.leaveName}</p> : group.status === 'Holiday' || group.status === 'Week Off' ? (
                                                                                 <FaUmbrellaBeach className="text-purple-400" />
                                                                             ) : (
                                                                                 <FaTimes className="text-red-400" />

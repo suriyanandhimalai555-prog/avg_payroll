@@ -1,3 +1,4 @@
+import VisitPhoto from '../visits/VisitPhoto';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -31,7 +32,7 @@ const getAuthConfig = () => {
 
 const getVisitPhotoList = (visit) => {
     if (!visit) return [];
-    let list = visit.visit_photos || visit.visitPhotos || [];
+    let list = visit.attachment_paths || visit.visit_photos || visit.visitPhotos || [];
     if (typeof list === 'string') {
         try {
             list = JSON.parse(list);
@@ -362,7 +363,7 @@ const CoordinatorClientVisitCom = () => {
                     >
                         <FaTimes className="text-lg" />
                     </button>
-                    <img
+                    <VisitPhoto
                         src={lightboxPhoto}
                         alt="Full Visit Photo"
                         className="max-w-full max-h-[90vh] w-auto h-auto object-contain rounded-xl shadow-2xl"
@@ -500,7 +501,7 @@ const CoordinatorClientVisitCom = () => {
                             {viewPhotos.length > 0 && (
                                 <div className="space-y-3">
                                     <div className="relative w-full rounded-2xl overflow-hidden border border-slate-200 bg-slate-950 flex items-center justify-center min-h-[220px] max-h-[380px]">
-                                        <img
+                                        <VisitPhoto
                                             src={viewPhotos[activePhotoIndex] || viewPhotos[0]}
                                             alt={`Visit Photo ${activePhotoIndex + 1}`}
                                             onClick={() => setLightboxPhoto(viewPhotos[activePhotoIndex] || viewPhotos[0])}
@@ -554,7 +555,7 @@ const CoordinatorClientVisitCom = () => {
                                                             : 'border-slate-200 opacity-70 hover:opacity-100'
                                                     }`}
                                                 >
-                                                    <img src={photo} alt={`Thumb ${idx + 1}`} className="w-full h-full object-contain" />
+                                                    <VisitPhoto src={photo} alt={`Thumb ${idx + 1}`} className="w-full h-full object-contain" />
                                                 </button>
                                             ))}
                                         </div>
@@ -817,7 +818,7 @@ const CoordinatorClientVisitCom = () => {
                                         key={idx}
                                         className="relative h-32 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center group"
                                     >
-                                        <img
+                                        <VisitPhoto
                                             src={photo}
                                             alt={`Visit ${idx + 1}`}
                                             onClick={() => setLightboxPhoto(photo)}
@@ -886,7 +887,7 @@ const CoordinatorClientVisitCom = () => {
                                                         onClick={() => openViewModal(v)}
                                                         className="relative w-11 h-11 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0 cursor-pointer"
                                                     >
-                                                        <img src={photos[0]} alt="Visit" className="w-full h-full object-contain" />
+                                                        <VisitPhoto src={photos[0]} alt="Visit" className="w-full h-full object-contain" />
                                                         {photos.length > 1 && (
                                                             <span className="absolute bottom-0 right-0 bg-black/75 text-white text-[9px] font-bold px-1 rounded-tl">
                                                                 +{photos.length - 1}

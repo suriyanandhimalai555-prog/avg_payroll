@@ -1,9 +1,10 @@
+import TrackingStreetMap from '../../maps/TrackingStreetMap';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import axios from 'axios';
 import html2canvas from 'html2canvas';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { MapContainer, TileLayer, Marker, Popup, Polyline, CircleMarker, useMap } from 'react-leaflet';
+import { MapContainer, Marker, Popup, Polyline, CircleMarker, useMap } from 'react-leaflet';
 import {
     FaMapMarkerAlt, FaSearch, FaSyncAlt, FaUsers, FaCheckCircle,
     FaExclamationTriangle, FaSignOutAlt, FaRoute, FaBuilding,
@@ -1259,9 +1260,9 @@ const SuperAdminLiveTrackingCom = () => {
                     </div>
                 </div>
 
-                <div className="avg-panel lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col overflow-hidden min-h-[580px] max-h-[760px]">
+                <div className="avg-panel avg-live-map-panel lg:col-span-8 min-w-0 bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col overflow-hidden">
                     <div className="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                             <button
                                 type="button"
                                 onClick={() => setViewMode('live')}
@@ -1286,7 +1287,7 @@ const SuperAdminLiveTrackingCom = () => {
                                 type="button"
                                 onClick={handleCaptureScreenshot}
                                 disabled={isCapturing}
-                                className="avg-action px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all disabled:opacity-60"
+                                className="avg-action px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition-all disabled:opacity-60"
                                 title="Download Detailed GPS Audit Report PNG"
                             >
                                 <FaCamera className="text-[11px]" />
@@ -1353,18 +1354,14 @@ const SuperAdminLiveTrackingCom = () => {
                         </div>
                     )}
 
-                    <div ref={liveMapBoxRef} className="avg-live-map flex-1 relative z-10 min-h-[360px]">
+                    <div ref={liveMapBoxRef} className="avg-live-map flex-1 relative z-10">
                         <MapContainer
                             center={defaultCenter}
                             zoom={12}
                             preferCanvas={true}
-                            className="w-full h-full min-h-[360px]"
+                            className="w-full h-full"
                         >
-                            <TileLayer
-                                crossOrigin="anonymous"
-                                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                            />
+                            <TrackingStreetMap />
                             <MapFocusController
                                 targetCoords={mapFocusTarget}
                                 routeLogs={routeData.logs}

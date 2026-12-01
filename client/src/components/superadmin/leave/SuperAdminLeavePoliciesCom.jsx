@@ -27,9 +27,9 @@ const SuperAdminLeavePoliciesCom = () => {
     const INITIAL_FORM_STATE = {
         companyId: '',
         branchId: '',
+        workShiftId: '',
         casualLeave: '',
         sickLeave: '',
-        earnedLeave: '',
         carryForwardStatus: 'Enabled',
         maxCarryForward: '',
         maximumLeavePerMonth: '',
@@ -39,6 +39,7 @@ const SuperAdminLeavePoliciesCom = () => {
     const [formData, setFormData] = useState(INITIAL_FORM_STATE);
     const [companies, setCompanies] = useState([]);
     const [branches, setBranches] = useState([]);
+    const [shiftsByCompany, setShiftsByCompany] = useState(null);
     const [policies, setPolicies] = useState([]);
     
     const [errors, setErrors] = useState({});
@@ -89,12 +90,52 @@ const SuperAdminLeavePoliciesCom = () => {
         }
     }, []);
 
+    const companyId = String(formData.companyId);
+    useEffect(() => {
+        if (!companyId) return;
+        const controller = new AbortController();
+        axios.get(`${import.meta.env.VITE_API_URL}/api/sa-shifts`, {
+            ...getAuthConfig(), params: { companyId }, signal: controller.signal
+        }).then(({ data }) => {
+            if (!controller.signal.aborted) setShiftsByCompany({ companyId, shifts: data });
+        }).catch(error => {
+            if (!controller.signal.aborted) setShiftsByCompany({
+                companyId, shifts: [], error: error.response?.data?.message || 'Unable to load work shifts.'
+            });
+        });
+        return () => controller.abort();
+    }, [companyId]);
+
+    const shiftResult = shiftsByCompany?.companyId === companyId ? shiftsByCompany : null;
+    const applicableShifts = (shiftResult?.shifts || []).filter(shift => {
+        const shiftBranch = shift.branch_id || shift.department_branch_id;
+        return (!formData.branchId || !shiftBranch || String(shiftBranch) === String(formData.branchId))
+            && (shift.status === 'Active' || String(shift.id) === String(formData.workShiftId));
+    });
+    const shiftOptions = applicableShifts.map(shift => ({
+        value: shift.id,
+        label: [
+            shift.shift_name, shift.shift_type,
+            shift.start_time && shift.end_time && `${shift.start_time.slice(0, 5)}–${shift.end_time.slice(0, 5)}`,
+            shift.status !== 'Active' && 'Inactive'
+        ].filter(Boolean).join(' · ')
+    }));
+    const shiftLabel = policy => policy.work_shift_id
+        ? `${policy.work_shift_name || 'Assigned Work Shift'}${policy.work_shift_status === 'Inactive' ? ' (Inactive)' : ''}`
+        : 'All Work Shifts';
+
     const filteredBranches = branches.filter(b => b.company_id === parseInt(formData.companyId));
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
         if (name === 'companyId') {
-            setFormData(prev => ({ ...prev, companyId: value, branchId: '' }));
+            setShiftsByCompany(null);
+            setFormData(prev => ({ ...prev, companyId: value, branchId: '', workShiftId: '' }));
+        } else if (name === 'branchId') {
+            const shift = shiftResult?.shifts.find(item => String(item.id) === String(formData.workShiftId));
+            const shiftBranch = shift?.branch_id || shift?.department_branch_id;
+            setFormData(prev => ({ ...prev, branchId: value,
+                workShiftId: value && shiftBranch && String(shiftBranch) !== value ? '' : prev.workShiftId }));
         } else {
             setFormData(prev => ({ ...prev, [name]: value }));
         }
@@ -105,7 +146,7 @@ const SuperAdminLeavePoliciesCom = () => {
     const validateForm = () => {
         let newErrors = {};
         const requiredFields = [
-            'companyId', 'casualLeave', 'sickLeave', 'earnedLeave',
+            'companyId', 'workShiftId', 'casualLeave', 'sickLeave',
             'carryForwardStatus', 'maximumLeavePerMonth', 'approvalWorkflow'
         ];
 
@@ -115,6 +156,11 @@ const SuperAdminLeavePoliciesCom = () => {
                 newErrors[field] = `${fieldName} is required`;
             }
         });
+
+        if (formData.workShiftId && formData.workShiftId !== 'all'
+            && !applicableShifts.some(shift => String(shift.id) === String(formData.workShiftId))) {
+            newErrors.workShiftId = shiftResult ? 'Select a work shift for this company and branch.' : 'Wait for work shifts to load.';
+        }
 
         if (formData.carryForwardStatus === 'Enabled') {
             if (formData.maxCarryForward === undefined || formData.maxCarryForward === null || formData.maxCarryForward.toString().trim() === '') {
@@ -141,14 +187,15 @@ const SuperAdminLeavePoliciesCom = () => {
 
         if (!validateForm()) return;
 
+        const payload = { ...formData, workShiftId: formData.workShiftId === 'all' ? null : formData.workShiftId };
         setIsSubmitting(true);
         try {
             if (isEditing) {
-                await axios.put(`${import.meta.env.VITE_API_URL}/api/sa-leave-policies/${editId}`, formData, getAuthConfig());
+                await axios.put(`${import.meta.env.VITE_API_URL}/api/sa-leave-policies/${editId}`, payload, getAuthConfig());
                 setSuccessMsg('Leave policy successfully updated.');
                 handleCancelEdit();
             } else {
-                await axios.post(`${import.meta.env.VITE_API_URL}/api/sa-leave-policies/create`, formData, getAuthConfig());
+                await axios.post(`${import.meta.env.VITE_API_URL}/api/sa-leave-policies/create`, payload, getAuthConfig());
                 setSuccessMsg('Leave policy successfully created.');
                 setFormData(INITIAL_FORM_STATE);
             }
@@ -167,9 +214,9 @@ const SuperAdminLeavePoliciesCom = () => {
         setFormData({
             companyId: policy.company_id,
             branchId: policy.branch_id || '',
+            workShiftId: policy.work_shift_id || 'all',
             casualLeave: policy.casual_leave,
             sickLeave: policy.sick_leave,
-            earnedLeave: policy.earned_leave,
             carryForwardStatus: policy.carry_forward_status,
             maxCarryForward: policy.max_carry_forward,
             maximumLeavePerMonth: policy.maximum_leave_per_month,
@@ -225,10 +272,10 @@ const SuperAdminLeavePoliciesCom = () => {
                             <div className="bg-gradient-to-br from-blue-50 to-indigo-50/50 border border-blue-100 rounded-2xl p-4 overflow-hidden relative">
                                 <div className="absolute -top-8 -right-8 w-24 h-24 bg-blue-200/30 rounded-full blur-3xl pointer-events-none"></div>
                                 <h3 className="relative text-lg sm:text-xl font-bold text-[#010a1f] truncate">{viewPolicy.company_name}</h3>
-                                <p className="relative text-xs font-semibold text-slate-600 mt-1">{viewPolicy.branch_name || 'All Branches (Global)'}</p>
+                                <p className="relative text-xs font-semibold text-slate-600 mt-1">{viewPolicy.branch_name || 'All Branches'} · {shiftLabel(viewPolicy)}</p>
                             </div>
 
-                            <div className="grid grid-cols-3 gap-3">
+                            <div className="grid grid-cols-2 gap-3">
                                 <div className="bg-slate-50 border border-slate-100 rounded-xl p-3.5 text-center">
                                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Casual</p>
                                     <p className="text-xl font-black text-[#0437cc]">{viewPolicy.casual_leave}</p>
@@ -237,10 +284,7 @@ const SuperAdminLeavePoliciesCom = () => {
                                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Sick</p>
                                     <p className="text-xl font-black text-rose-500">{viewPolicy.sick_leave}</p>
                                 </div>
-                                <div className="bg-slate-50 border border-slate-100 rounded-xl p-3.5 text-center">
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Earned</p>
-                                    <p className="text-xl font-black text-teal-600">{viewPolicy.earned_leave}</p>
-                                </div>
+
                             </div>
 
                             <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 space-y-3">
@@ -307,7 +351,7 @@ const SuperAdminLeavePoliciesCom = () => {
                 <div>
                     <p className="text-sm font-bold text-[#010a1f]">Global & Node Leave Configuration</p>
                     <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                        Create multiple policies assigned to specific organizational branches or build a single global policy. Changes here immediately dictate balance calculations for employees assigned to that node.
+                        Set a company-wide policy or target a particular work shift and branch. A matching shift policy takes priority. Branch-specific policies take priority within the same shift scope.
                     </p>
                 </div>
             </div>
@@ -341,12 +385,22 @@ const SuperAdminLeavePoliciesCom = () => {
                     <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
                         <FieldWrapper error={errors.companyId}>
                             <Select 
-                                label={<>Target Company <span className="text-red-500">*</span></>} 
+                                label="Target Company" required
                                 name="companyId" 
                                 value={formData.companyId} 
                                 onChange={handleInputChange}
-                                options={[{ value: '', label: 'Select Company' }, ...companies.map(c => ({ value: c.id, label: c.company_name }))]}
+                                placeholder="Select Company"
+                                options={companies.map(c => ({ value: c.id, label: c.company_name }))}
                             />
+                        </FieldWrapper>
+                        <FieldWrapper error={errors.workShiftId}>
+                            <Select label="Target Work Shift" required name="workShiftId"
+                                value={formData.workShiftId} onChange={handleInputChange}
+                                disabled={!companyId || !shiftResult}
+                                placeholder={!companyId ? 'Select a company first' : !shiftResult ? 'Loading work shifts…' : 'Select work shift'}
+                                options={[{ value: 'all', label: 'All Work Shifts' }, ...shiftOptions]}
+                            />
+                            {shiftResult?.error && <p role="alert" className="text-xs text-red-600">{shiftResult.error}</p>}
                         </FieldWrapper>
                         <FieldWrapper error={errors.branchId}>
                             <Select 
@@ -374,7 +428,6 @@ const SuperAdminLeavePoliciesCom = () => {
                     <div className="p-5 grid grid-cols-1 md:grid-cols-3 gap-5">
                         <FieldWrapper error={errors.casualLeave}><Input label="Casual Leave (Days per Year)" type="number" name="casualLeave" placeholder="12" value={formData.casualLeave} onChange={handleInputChange} /></FieldWrapper>
                         <FieldWrapper error={errors.sickLeave}><Input label="Sick Leave (Days per Year)" type="number" name="sickLeave" placeholder="10" value={formData.sickLeave} onChange={handleInputChange} /></FieldWrapper>
-                        <FieldWrapper error={errors.earnedLeave}><Input label="Earned Leave (Days per Year)" type="number" name="earnedLeave" placeholder="15" value={formData.earnedLeave} onChange={handleInputChange} /></FieldWrapper>
                     </div>
                 </div>
 
@@ -409,28 +462,9 @@ const SuperAdminLeavePoliciesCom = () => {
                             <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Approval Workflow Configuration</h2>
                         </div>
                     </div>
-                    <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
-                        <FieldWrapper error={errors.approvalWorkflow}>
-                            <Select
-                                label="Leave Approval Hierarchy"
-                                name="approvalWorkflow"
-                                value={formData.approvalWorkflow}
-                                onChange={handleInputChange}
-                                options={[
-                                    { value: 'Employee -> Superadmin -> Approved', label: 'Employee → Superadmin → Approved' },
-                                    { value: 'Auto-Approve', label: 'Auto-Approve (System automatic)' }
-                                ]}
-                            />
-                        </FieldWrapper>
-
-                        <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Workflow Preview</p>
-                            <div className="text-sm font-semibold text-[#010a1f] flex items-center gap-2">
-                                {formData.approvalWorkflow === 'Employee -> Superadmin -> Approved' && 'Employee → Superadmin → Approved'}
-                                {formData.approvalWorkflow === 'Auto-Approve' && 'Employee → Approved Automatically'}
-                            </div>
-                        </div>
-                    </div>
+                    <p className="p-5 text-sm text-slate-600">
+                        Super Admin reviews each request and selects Paid Leave or Unpaid Leave when approving it.
+                    </p>
                 </div>
 
             </form>
@@ -481,12 +515,12 @@ const SuperAdminLeavePoliciesCom = () => {
                                         <td className="px-5 py-4">
                                             <p className="text-xs sm:text-sm font-bold text-[#010a1f] truncate">{pol.company_name}</p>
                                             <p className="text-[10px] sm:text-xs font-semibold text-slate-500 mt-0.5 truncate">{pol.branch_name || 'All Branches (Global)'}</p>
+                                            <p className="mt-0.5 text-xs font-semibold text-slate-600">{shiftLabel(pol)}</p>
                                         </td>
                                         <td className="px-5 py-4 min-w-0">
                                             <div className="flex gap-2 text-[10px] font-bold uppercase">
                                                 <span className="bg-blue-50 text-[#0437cc] px-2 py-0.5 rounded border border-blue-100">CL: {pol.casual_leave}</span>
                                                 <span className="bg-red-50 text-rose-600 px-2 py-0.5 rounded border border-red-100">SL: {pol.sick_leave}</span>
-                                                <span className="bg-teal-50 text-teal-700 px-2 py-0.5 rounded border border-teal-100">EL: {pol.earned_leave}</span>
                                             </div>
                                         </td>
                                         <td className="px-5 py-4 text-xs font-semibold text-slate-700">

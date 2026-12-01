@@ -1,3 +1,5 @@
+import { LeavePaymentBadge } from '../../leave/LeavePayment';
+import { leaveOnDate } from '../../leave/leaveCalendar';
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import * as XLSX from 'xlsx';
@@ -110,6 +112,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                 coordinatorsList.map(async (coord) => {
                     const isHead = coord.coordinator_level === 'Coordinator Head';
                     let sessions = [];
+                    let approvedLeaves = [];
 
                     try {
                         const attRes = await axios.get(
@@ -117,6 +120,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                             getAuthConfig()
                         );
                         const history = attRes.data?.history || [];
+                        approvedLeaves = attRes.data?.approved_leaves || [];
                         sessions = history
                             .filter((log) => getSafeDateStr(log.date) === filterDate)
                             .sort((a, b) => new Date(a.clock_in) - new Date(b.clock_in));
@@ -128,9 +132,10 @@ const SuperAdminAttendanceOverviewCom = () => {
                     let lastClockOut = null;
                     let isWorking = false;
                     let totalMins = 0;
-                    let status = 'Absent';
+                    const leave = leaveOnDate(approvedLeaves, filterDate);
+                    let status = leave ? 'On Leave' : 'Absent';
 
-                    if (sessions.length > 0) {
+                    if (sessions.length > 0 && (!leave || sessions.some(session => session.clock_in))) {
                         firstClockIn = sessions[0].clock_in;
                         const lastSession = sessions[sessions.length - 1];
                         lastClockOut = lastSession.clock_out;
@@ -171,6 +176,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                         total_hours: totalHoursStr,
                         calculated_pay: calculatedPay,
                         status,
+                        paid_status: leave?.paid_status,
                         daily_logs: sessions,
                         coordinator_head_id: coord.coordinator_head_id || null,
                         coordinator_head_name: coord.coordinator_head_name || null,
@@ -753,6 +759,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                                     <span className={`w-1.5 h-1.5 rounded-full ${getStatusDot(record.status)}`}></span>
                                     {record.status}
                                 </span>
+                                {record.status === 'On Leave' && <div className="mt-1"><LeavePaymentBadge status="Approved" payment={record.paid_status} /></div>}
                             </td>
                             <td className="px-5 py-3.5 text-right">
                                 <button

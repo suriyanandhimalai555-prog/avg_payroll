@@ -80,3 +80,18 @@
     box-shadow: none;
 }
 .avg-workspace[data-workspace-role="authentication"][data-theme="dark"] :where([class~="bg-green-50"],[class~="bg-green-100"]) { border-color: var(--avg-border); }
+
+.avg-auth-roles > button { min-width: 0; padding-inline: 4px; }
+.avg-auth-roles > button span { overflow-wrap: anywhere; }
+.avg-auth-form :is([role="alert"], [role="status"]) { overflow-wrap: anywhere; }
+.avg-auth-content { padding-bottom: max(32px, env(safe-area-inset-bottom)); }
+
+@media (min-width: 821px) {
+    .avg-auth-content { padding-bottom: max(56px, env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 359px) {
+    .avg-auth-content { width: calc(100% - 32px); }
+    .avg-auth-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .avg-auth-form #recovery-code { padding-inline: 36px 12px; letter-spacing: .32em; }
+}

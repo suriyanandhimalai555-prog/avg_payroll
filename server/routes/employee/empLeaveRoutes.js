@@ -1,23 +1,26 @@
 import express from 'express';
 import { authenticateToken, requireRole } from '../../middleware/authMiddleware.js';
-import { 
-    applyLeave, adminAssignLeave, getMyRequests, getMyBalances, 
-    getAllRequests, updateLeaveStatus, updateLeaveRequest, deleteLeaveRequest 
+import {
+    applyLeave, adminAssignLeave, getApplicantBalances, getMyRequests, getMyBalances, getMyPolicy, getMyHolidays,
+    getAllRequests, getLeaveRequestDetails, getTeamRequests, updateLeaveStatus, updateLeaveRequest, deleteLeaveRequest
 } from '../../controllers/employee/empLeaveController.js';
 
 const router = express.Router();
-
-router.post('/apply', authenticateToken, applyLeave);
-router.get('/requests/:employeeId', authenticateToken, getMyRequests);
-router.get('/balances/:employeeId', authenticateToken, getMyBalances);
-
-// Action Routes
-router.put('/status/:id', authenticateToken, updateLeaveStatus);
-router.put('/:id', authenticateToken, updateLeaveRequest);
-router.delete('/:id', authenticateToken, deleteLeaveRequest);
-
-// SuperAdmin Only Routes
-router.post('/admin-assign', authenticateToken, requireRole('superadmin'), adminAssignLeave);
-router.get('/all', authenticateToken, requireRole('superadmin'), getAllRequests);
+router.use(authenticateToken);
+router.post('/apply', applyLeave);
+router.get('/requests', getMyRequests);
+router.get('/requests/:employeeId', getMyRequests);
+router.get('/balances', getMyBalances);
+router.get('/balances/:employeeId', getMyBalances);
+router.get('/policy', getMyPolicy);
+router.get('/holidays', getMyHolidays);
+router.get('/team', getTeamRequests);
+router.get('/all', requireRole('superadmin'), getAllRequests);
+router.get('/details/:id', requireRole('superadmin'), getLeaveRequestDetails);
+router.get('/applicant-balances/:id', requireRole('superadmin'), getApplicantBalances);
+router.post('/admin-assign', requireRole('superadmin'), adminAssignLeave);
+router.put('/status/:id', requireRole('superadmin'), updateLeaveStatus);
+router.put('/:id', updateLeaveRequest);
+router.delete('/:id', deleteLeaveRequest);
 
 export default router;

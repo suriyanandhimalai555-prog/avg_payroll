@@ -1,3 +1,5 @@
+import { paidStatusSql } from '../../services/leaveService.js';
+import { isDateKey, workDate } from '../../utils/workDate.js';
 import pool from '../../config/db.js';
 
 // Configurable GPS freshness threshold (default: 2 minutes)
@@ -19,7 +21,8 @@ const calcDistanceKm = (lat1, lon1, lat2, lon2) => {
 export const getAttendanceOverview = async (req, res) => {
     try {
         const { date, company, branch, department } = req.query;
-        const targetDate = date || new Date().toISOString().split('T')[0];
+        const targetDate = date || workDate();
+        if (!isDateKey(targetDate)) return res.status(400).json({ message: 'Invalid attendance date.' });
 
         let empQuery = `
             SELECT employee_id, first_name, last_name, company, branch, department, location, shift, basic_salary
@@ -64,12 +67,12 @@ export const getAttendanceOverview = async (req, res) => {
         });
 
         const leaveQuery = `
-            SELECT * FROM emp_leaves 
-            WHERE status = 'Approved' 
+            SELECT employee_id, leave_type, ${paidStatusSql()} AS paid_status FROM emp_leave_requests
+            WHERE status = 'Approved' AND applicant_role = 'employee'
             AND from_date <= $1 AND to_date >= $1
             AND employee_id = ANY($2::varchar[])
         `;
-        const leaveResult = await pool.query(leaveQuery, [targetDate, empIds]).catch(() => ({ rows: [] }));
+        const leaveResult = await pool.query(leaveQuery, [targetDate, empIds]);
         
         const leaveMap = {};
         leaveResult.rows.forEach(row => {
@@ -102,7 +105,10 @@ export const getAttendanceOverview = async (req, res) => {
             let total_hours = null;
             let is_working = false;
 
-            if (logs && logs.length > 0) {
+            if (leave && !logs?.some(log => log.clock_in)) {
+                status = 'On Leave';
+                onLeave++;
+            } else if (logs && logs.length > 0) {
                 first_clock_in = logs[0].clock_in;
                 const latestLog = logs[logs.length - 1];
                 last_clock_out = latestLog.clock_out;
@@ -119,9 +125,6 @@ export const getAttendanceOverview = async (req, res) => {
                     status = 'Present';
                     present++;
                 }
-            } else if (leave) {
-                status = 'On Leave';
-                onLeave++;
             } else {
                 absent++;
             }
@@ -149,7 +152,9 @@ export const getAttendanceOverview = async (req, res) => {
                 is_working,
                 status,
                 calculated_pay: calculatedPay,
-                daily_logs: logs || [] 
+                daily_logs: logs || [],
+                leave_type: status === 'On Leave' ? leave.leave_type : null,
+                paid_status: status === 'On Leave' ? leave.paid_status : null
             };
         });
 
@@ -322,40 +327,45 @@ export const getAttendanceHistoryLogs = async (req, res) => {
     try {
         const { start_date, end_date, company, branch, department, employee_id } = req.query;
         
-        if (!start_date || !end_date) {
-            return res.status(400).json({ message: "Start date and end date are required." });
+        if (!isDateKey(start_date) || !isDateKey(end_date) || start_date > end_date) {
+            return res.status(400).json({ message: 'A valid start and end date are required.' });
         }
 
-        let query = `
-            SELECT a.* 
-            FROM emp_attendance a
-            JOIN sa_employees e ON a.employee_id = e.employee_id
-            WHERE a.date >= $1 AND a.date <= $2
-        `;
         const params = [start_date, end_date];
-        let paramIndex = 3;
-
-        if (company && company !== 'All') {
-            query += ` AND e.company = $${paramIndex++}`;
-            params.push(company);
+        const predicates = [];
+        for (const [column, value] of Object.entries({ company, branch, department, employee_id })) {
+            if (value && value !== 'All') {
+                params.push(value);
+                predicates.push(`${column} = $${params.length}`);
+            }
         }
-        if (branch && branch !== 'All') {
-            query += ` AND e.branch = $${paramIndex++}`;
-            params.push(branch);
-        }
-        if (department && department !== 'All') {
-            query += ` AND e.department = $${paramIndex++}`;
-            params.push(department);
-        }
-        if (employee_id) {
-            query += ` AND a.employee_id = $${paramIndex++}`;
-            params.push(employee_id);
-        }
-
-        query += ` ORDER BY a.date DESC, a.clock_in ASC`;
-
-        const result = await pool.query(query, params);
-        res.status(200).json(result.rows);
+        const scope = predicates.length ? `WHERE ${predicates.join(' AND ')}` : '';
+        const { rows } = await pool.query(`
+            WITH members AS (SELECT employee_id FROM sa_employees ${scope}),
+                 punches AS (
+                    SELECT a.* FROM emp_attendance a JOIN members m USING(employee_id)
+                    WHERE a.date BETWEEN $1 AND $2
+                 ),
+                 leave_days AS (
+                    SELECT DISTINCT ON (l.employee_id, d.day) l.id, l.employee_id, d.day::date AS date, l.leave_type,
+                        ${paidStatusSql('l.')} AS paid_status
+                    FROM emp_leave_requests l JOIN members m USING(employee_id)
+                    CROSS JOIN LATERAL generate_series(greatest(l.from_date,$1::date),
+                        least(l.to_date,$2::date), interval '1 day') d(day)
+                    WHERE l.status='Approved' AND l.applicant_role='employee'
+                      AND l.from_date <= $2 AND l.to_date >= $1
+                      AND NOT EXISTS (SELECT 1 FROM punches a WHERE a.employee_id=l.employee_id AND a.date=d.day::date AND a.clock_in IS NOT NULL)
+                    ORDER BY l.employee_id, d.day, l.id
+                 )
+            SELECT date, clock_in, to_jsonb(punches) AS record FROM punches
+            WHERE clock_in IS NOT NULL OR NOT EXISTS (
+                SELECT 1 FROM leave_days l WHERE l.employee_id=punches.employee_id AND l.date=punches.date
+            )
+            UNION ALL
+            SELECT date, NULL, jsonb_build_object('id', concat('leave-',id,'-',date), 'employee_id',employee_id,
+                'date',date,'status','On Leave','leave_type',leave_type,'paid_status',paid_status) FROM leave_days
+            ORDER BY date DESC,clock_in ASC NULLS LAST`, params);
+        res.json(rows.map(row => row.record));
     } catch (error) {
         console.error('History Logs Error:', error);
         res.status(500).json({ message: 'Error fetching historical attendance logs.' });

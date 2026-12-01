@@ -1,3 +1,4 @@
+import { LeavePaymentBadge, LeavePaymentSelect } from '../../leave/LeavePayment';
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import {
@@ -39,6 +40,7 @@ const SuperAdminAssignLeaveCom = () => {
         departmentId: '',
         employeeId: '',
         leaveType: '',
+        paid_status: '',
         fromDate: '',
         toDate: '',
         reason: 'Leave assigned manually by Super Admin.',
@@ -64,14 +66,6 @@ const SuperAdminAssignLeaveCom = () => {
     const standardLeaveTypes = [
         'Casual Leave',
         'Sick Leave',
-        'Earned Leave',
-        'Unpaid Leave / LOP',
-        'Compensatory Off (Comp-Off)',
-        'Maternity Leave',
-        'Paternity Leave',
-        'Bereavement Leave',
-        'Marriage Leave',
-        'Study Leave'
     ];
 
     const fetchInitialData = async () => {
@@ -124,6 +118,7 @@ const SuperAdminAssignLeaveCom = () => {
                             company: req.company || empInfo.company || 'Unassigned Company',
                             branch: req.branch || empInfo.branch || 'Unassigned Branch',
                             leave_type: req.leave_type,
+                            paid_status: req.paid_status,
                             dates: `${new Date(req.from_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} to ${new Date(req.to_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`,
                             assigned_by: 'Super Admin',
                             status: req.status
@@ -289,6 +284,7 @@ const SuperAdminAssignLeaveCom = () => {
         let newErrors = {};
         if (!formData.companyId) newErrors.companyId = 'Company is required';
         if (!formData.employeeId) newErrors.employeeId = 'Employee selection is required';
+        if (!formData.paid_status) newErrors.paid_status = 'Select a leave payment type';
         if (!formData.leaveType) newErrors.leaveType = 'Leave type is required';
         if (!formData.fromDate) newErrors.fromDate = 'Start date is required';
         if (!formData.toDate) newErrors.toDate = 'End date is required';
@@ -318,6 +314,7 @@ const SuperAdminAssignLeaveCom = () => {
                 departmentId: formData.departmentId,
                 employeeId: formData.employeeId,
                 leaveType: formData.leaveType,
+                paid_status: formData.paid_status,
                 fromDate: formData.fromDate,
                 toDate: formData.toDate,
                 reason: formData.reason
@@ -335,7 +332,7 @@ const SuperAdminAssignLeaveCom = () => {
 
             setSuccessMsg(`Successfully assigned ${formData.leaveType} to ${empName}.`);
             fetchInitialData();
-            setFormData(prev => ({ ...prev, fromDate: '', toDate: '', leaveType: '', reason: 'Leave assigned manually by Super Admin.' }));
+            setFormData(prev => ({ ...prev, fromDate: '', toDate: '', leaveType: '', paid_status: '', reason: 'Leave assigned manually by Super Admin.' }));
             window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (error) {
             setApiError(error.response?.data?.message || 'Failed to assign leave. Please try again.');
@@ -497,6 +494,12 @@ const SuperAdminAssignLeaveCom = () => {
                                                 ...allLeaveTypeOptions
                                             ]}
                                         />
+                                    </FieldWrapper>
+                                </div>
+                                <div className="sm:col-span-2">
+                                    <FieldWrapper error={errors.paid_status}>
+                                        <LeavePaymentSelect value={formData.paid_status}
+                                            onChange={value => handleInputChange({ target: { name: 'paid_status', value } })} />
                                     </FieldWrapper>
                                 </div>
                                 <FieldWrapper error={errors.fromDate}>
@@ -706,7 +709,7 @@ const SuperAdminAssignLeaveCom = () => {
                                                                                 <td className="px-6 py-4">
                                                                                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-purple-50 border border-purple-100 rounded-md text-[11px] font-bold text-purple-700 uppercase tracking-wide">
                                                                                         <FaPlaneDeparture className="text-[9px]" />
-                                                                                        {record.leave_type}
+                                                                                        {record.leave_type} <LeavePaymentBadge status={record.status} payment={record.paid_status} />
                                                                                     </span>
                                                                                 </td>
                                                                                 <td className="px-6 py-4">

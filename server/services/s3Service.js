@@ -1,4 +1,4 @@
-import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import crypto from 'crypto';
 import dotenv from 'dotenv';
 
@@ -32,7 +32,7 @@ const getS3Client = () => {
  * Uploads a Base64 data URI (e.g. data:image/jpeg;base64,...) to AWS S3
  * and returns the public HTTPS object URL.
  */
-export const uploadBase64ToS3 = async (base64Data, folder = 'profile-photos', filePrefix = 'file') => {
+export const uploadBase64ToS3 = async (base64Data, folder = 'profile-photos', filePrefix = 'file', { privateCache = false } = {}) => {
     if (!isS3Configured()) {
         throw new Error('AWS S3 is not configured in .env');
     }
@@ -63,7 +63,7 @@ export const uploadBase64ToS3 = async (base64Data, folder = 'profile-photos', fi
         Key: key,
         Body: buffer,
         ContentType: contentType,
-        CacheControl: 'public, max-age=31536000'
+        CacheControl: privateCache ? 'private, no-store' : 'public, max-age=31536000'
     });
 
     await getS3Client().send(command);
@@ -95,3 +95,30 @@ export const deleteFromS3ByUrl = async (fileUrl) => {
         console.warn('Non-fatal S3 old file cleanup error:', err.message);
     }
 };
+function visitObjectKey(value) {
+    if (!isS3Configured() || typeof value !== 'string') return null;
+    const prefix = `https://${process.env.AWS_S3_BUCKET}.s3.${process.env.AWS_REGION}.amazonaws.com/`;
+    if (!value.startsWith(prefix)) return null;
+    const key = value.slice(prefix.length);
+    return /^(?:client-visits|coord-client-visits)\/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/.test(key) ? key : null;
+}
+
+export async function deleteVisitPhotoFromS3(value) {
+    if (visitObjectKey(value)) await deleteFromS3ByUrl(value);
+}
+
+export async function getVisitPhotoFromS3(value) {
+    const key = visitObjectKey(value);
+    if (!key) return null;
+    try {
+        const object = await getS3Client().send(new GetObjectCommand({ Bucket: process.env.AWS_S3_BUCKET, Key: key }));
+        if (!/^image\/(jpeg|jpg|png|webp)$/.test(object.ContentType || '')) {
+            object.Body?.destroy();
+            return null;
+        }
+        return { type: object.ContentType, stream: object.Body };
+    } catch (error) {
+        if (error.name === 'NoSuchKey' || error.$metadata?.httpStatusCode === 404) return null;
+        throw error;
+    }
+}

@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import { LeavePaymentBadge } from '../leave/LeavePayment';
+import { useState, useEffect } from 'react';
 import axios from 'axios';
 import {
     FaCalendarAlt, FaPlusCircle, FaListUl, FaChartPie,
@@ -28,7 +29,7 @@ const EmployeeLeaveManagementCom = () => {
     const [activeTab, setActiveTab] = useState('apply');
 
     // Form & Edit State
-    const [leaveData, setLeaveData] = useState({ type: 'Casual Leave', fromDate: '', toDate: '', reason: '' });
+    const [leaveData, setLeaveData] = useState({ type: '', fromDate: '', toDate: '', reason: '' });
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
     const [editId, setEditId] = useState(null);
@@ -45,6 +46,8 @@ const EmployeeLeaveManagementCom = () => {
     const [requests, setRequests] = useState([]);
     const [holidays, setHolidays] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [policy, setPolicy] = useState(null);
+    const [loadError, setLoadError] = useState('');
 
     const tabs = [
         { id: 'apply', label: 'Apply Leave', icon: FaPlusCircle },
@@ -54,26 +57,23 @@ const EmployeeLeaveManagementCom = () => {
     ];
 
     const fetchData = async () => {
-        if (!user || !user.employee_id || !localStorage.getItem('token')) {
-            setLoading(false);
-            return;
-        }
-
+        if (!user) return;
         setLoading(true);
+        setLoadError('');
         try {
-            const empIdStr = String(user.employee_id).trim();
-            // Wrapped with .catch() arrays to avoid total promise failure on single route drop
-            const [balRes, reqRes, holRes] = await Promise.all([
-                axios.get(`${import.meta.env.VITE_API_URL}/api/leave/balances/${empIdStr}`, getAuthConfig()).catch(() => ({ data: [] })),
-                axios.get(`${import.meta.env.VITE_API_URL}/api/leave/requests/${empIdStr}`, getAuthConfig()).catch(() => ({ data: [] })),
-                axios.get(`${import.meta.env.VITE_API_URL}/api/sa-holidays`, getAuthConfig()).catch(() => ({ data: [] }))
+            const api = `${import.meta.env.VITE_API_URL}/api/leave`;
+            const [balRes, reqRes, holRes, policyRes] = await Promise.all([
+                axios.get(`${api}/balances`, getAuthConfig()),
+                axios.get(`${api}/requests`, getAuthConfig()),
+                axios.get(`${api}/holidays`, getAuthConfig()),
+                axios.get(`${api}/policy`, getAuthConfig())
             ]);
-
-            setBalances(balRes.data || []);
-            setRequests(reqRes.data || []);
-            setHolidays(holRes.data || []);
+            setBalances(balRes.data);
+            setRequests(reqRes.data);
+            setHolidays(holRes.data);
+            setPolicy(policyRes.data);
         } catch (error) {
-            console.error("Error fetching leave data", error);
+            setLoadError(error.response?.data?.message || 'Unable to load your leave information.');
         } finally {
             setLoading(false);
         }
@@ -81,7 +81,7 @@ const EmployeeLeaveManagementCom = () => {
 
     // Guarded execution
     useEffect(() => {
-        if (user && user.employee_id) {
+        if (user) {
             fetchData();
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -114,7 +114,7 @@ const EmployeeLeaveManagementCom = () => {
     const handleCancelEdit = () => {
         setIsEditing(false);
         setEditId(null);
-        setLeaveData({ type: 'Casual Leave', fromDate: '', toDate: '', reason: '' });
+        setLeaveData({ type: '', fromDate: '', toDate: '', reason: '' });
         setErrors({});
     };
 
@@ -132,7 +132,6 @@ const EmployeeLeaveManagementCom = () => {
                 handleCancelEdit();
             } else {
                 const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/leave/apply`, {
-                    employeeId: user.employee_id,
                     ...leaveData
                 }, getAuthConfig());
                 setSubmitMsg({ text: response.data.message, type: 'success' });
@@ -158,8 +157,8 @@ const EmployeeLeaveManagementCom = () => {
     const handleEditRequest = (req) => {
         setLeaveData({
             type: req.leave_type,
-            fromDate: new Date(req.from_date).toISOString().split('T')[0],
-            toDate: new Date(req.to_date).toISOString().split('T')[0],
+            fromDate: String(req.from_date).slice(0, 10),
+            toDate: String(req.to_date).slice(0, 10),
             reason: req.reason
         });
         setIsEditing(true);
@@ -174,7 +173,7 @@ const EmployeeLeaveManagementCom = () => {
             await axios.delete(`${import.meta.env.VITE_API_URL}/api/leave/${id}`, getAuthConfig());
             fetchData();
         } catch (error) {
-            alert('Failed to withdraw request.');
+            setLoadError(error.response?.data?.message || 'Unable to withdraw the request.');
         }
     };
 
@@ -182,7 +181,6 @@ const EmployeeLeaveManagementCom = () => {
         const str = type.toLowerCase();
         if (str.includes('casual')) return 'bg-[#0437cc]';
         if (str.includes('sick')) return 'bg-red-500';
-        if (str.includes('earned')) return 'bg-[#f77704]';
         if (str.includes('unpaid')) return 'bg-slate-500';
         return 'bg-teal-600';
     };
@@ -191,7 +189,6 @@ const EmployeeLeaveManagementCom = () => {
         const str = type.toLowerCase();
         if (str.includes('casual')) return 'from-[#0437cc] to-[#1f56d6]';
         if (str.includes('sick')) return 'from-red-500 to-rose-500';
-        if (str.includes('earned')) return 'from-[#f77704] to-orange-500';
         if (str.includes('unpaid')) return 'from-slate-500 to-slate-600';
         return 'from-teal-600 to-emerald-500';
     };
@@ -323,6 +320,8 @@ const EmployeeLeaveManagementCom = () => {
                             <div className="bg-slate-50 border border-slate-100 rounded-xl p-3.5">
                                 <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-1.5">Reason</p>
                                 <p className="text-xs sm:text-sm font-medium text-slate-700 leading-relaxed whitespace-pre-wrap">{viewRecord.reason}</p>
+                            {viewRecord.review_remarks && <p className="text-sm mt-2">Review remarks · {viewRecord.review_remarks}</p>}
+                            <div className="mt-2"><LeavePaymentBadge status={viewRecord.status} payment={viewRecord.paid_status} /></div>
                             </div>
                         </div>
                     </div>
@@ -343,6 +342,8 @@ const EmployeeLeaveManagementCom = () => {
                 </div>
             </div>
 
+            {loadError && <p role="alert" className="bg-red-50 text-red-700 rounded-lg p-3">{loadError}</p>}
+            {!loadError && !policy && <p className="bg-amber-50 text-amber-700 rounded-lg p-3">No leave policy is configured for this account.</p>}
             {/* ==================== TABS ==================== */}
             <div className="avg-panel flex overflow-x-auto gap-2 p-1 bg-white rounded-xl shadow-sm border border-slate-100 custom-scrollbar pb-1">
                 {tabs.map((tab) => (
@@ -410,9 +411,9 @@ const EmployeeLeaveManagementCom = () => {
                                         value={leaveData.type}
                                         onChange={handleInputChange}
                                         options={[
-                                            { value: 'Casual Leave', label: 'Casual Leave (Paid)' },
-                                            { value: 'Sick Leave', label: 'Sick Leave (Paid)' },
-                                            { value: 'Earned Leave', label: 'Earned Leave (Paid)' }
+                                            { value: '', label: 'Select a leave type' },
+                                            ...balances.filter(item => Number(item.total_days) > 0 || item.leave_type === leaveData.type)
+                                                .map(item => ({ value: item.leave_type, label: item.leave_type }))
                                         ]}
                                     />
                                 </FieldWrapper>
@@ -462,7 +463,7 @@ const EmployeeLeaveManagementCom = () => {
                                 </FieldWrapper>
 
                                 <div className="pt-3 border-t border-slate-100 flex justify-end">
-                                    <Button type="submit" variant="primary" icon={FaPaperPlane} disabled={isSubmitting} className="avg-action w-full sm:w-auto sm:px-6 shadow-lg shadow-[#0437cc]/20 text-sm py-2.5 rounded-xl">
+                                    <Button type="submit" variant="primary" icon={FaPaperPlane} disabled={isSubmitting || !policy || Boolean(loadError)} className="avg-action w-full sm:w-auto sm:px-6 shadow-lg shadow-[#0437cc]/20 text-sm py-2.5 rounded-xl">
                                         {isSubmitting ? 'Saving...' : (isEditing ? 'Update Request' : 'Submit Request')}
                                     </Button>
                                 </div>
@@ -511,7 +512,6 @@ const EmployeeLeaveManagementCom = () => {
                                                         <div className="flex items-center gap-2.5 min-w-0">
                                                             <span className={`w-2 h-2 rounded-full shrink-0 ${req.leave_type.toLowerCase().includes('casual') ? 'bg-[#0437cc]' :
                                                                 req.leave_type.toLowerCase().includes('sick') ? 'bg-red-500' :
-                                                                    req.leave_type.toLowerCase().includes('earned') ? 'bg-[#f77704]' :
                                                                         'bg-teal-600'
                                                                 }`}></span>
                                                             <div className="min-w-0">
@@ -541,6 +541,7 @@ const EmployeeLeaveManagementCom = () => {
                                                                 }`}></span>
                                                             {req.status}
                                                         </span>
+                                                        <div className="mt-1"><LeavePaymentBadge status={req.status} payment={req.paid_status} /></div>
                                                     </td>
                                                     <td className="px-4 py-3.5 text-right">
                                                         <div className="flex gap-1 justify-end">
@@ -585,7 +586,7 @@ const EmployeeLeaveManagementCom = () => {
                                 {balances.map((leave, i) => {
                                     const used = parseFloat(leave.used_days);
                                     const total = parseFloat(leave.total_days);
-                                    const remaining = total - used;
+                                    const remaining = leave.remaining_days ?? Math.max(0, total - used);
                                     const percentage = total > 0 ? (used / total) * 100 : 0;
                                     const gradient = getLeaveGradient(leave.leave_type);
 
@@ -596,10 +597,6 @@ const EmployeeLeaveManagementCom = () => {
                                             <div className="relative flex justify-between items-start mb-4 gap-2">
                                                 <div className="min-w-0">
                                                     <h3 className="text-sm font-bold text-[#010a1f] capitalize truncate">{leave.leave_type}</h3>
-                                                    <p className={`text-[9px] uppercase font-bold mt-1.5 tracking-wider inline-block px-2 py-0.5 rounded-md border ${leave.paid_status === 'Paid'
-                                                        ? 'text-[#0437cc] bg-blue-50 border-blue-200'
-                                                        : 'text-orange-600 bg-orange-50 border-orange-200'
-                                                        }`}>{leave.paid_status}</p>
                                                 </div>
                                                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-md bg-gradient-to-br ${gradient} shrink-0`}>
                                                     <FaPlaneDeparture className="text-sm" />
@@ -752,12 +749,12 @@ const EmployeeLeaveManagementCom = () => {
                             <div className="relative pl-5">
                                 <div className="absolute -left-[8px] top-0.5 w-3.5 h-3.5 rounded-full bg-gradient-to-br from-[#0437cc] to-[#1f56d6] border-2 border-white shadow-md"></div>
                                 <p className="text-xs font-bold text-[#010a1f]">Apply Leave</p>
-                                <p className="text-[10px] text-slate-500 mt-0.5">Employee submits request</p>
+                                <p className="text-[10px] text-slate-500 mt-0.5">Submit your request</p>
                             </div>
                             <div className="relative pl-5">
                                 <div className="absolute -left-[8px] top-0.5 w-3.5 h-3.5 rounded-full bg-slate-300 border-2 border-white shadow-md"></div>
-                                <p className="text-xs font-semibold text-slate-600">Admin Approval</p>
-                                <p className="text-[10px] text-slate-500 mt-0.5">Review & Approve / Reject</p>
+                                <p className="text-xs font-semibold text-slate-600">Super Admin review</p>
+                                <p className="text-[10px] text-slate-500 mt-0.5">Pending requests are reviewed by Super Admin.</p>
                             </div>
                         </div>
                     </div>

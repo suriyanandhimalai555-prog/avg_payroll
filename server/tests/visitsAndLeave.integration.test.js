@@ -1,0 +1,374 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import pg from 'pg';
+import jwt from 'jsonwebtoken';
+import { addDays, workDate } from '../utils/workDate.js';
+
+const { AVG_TEST_DB_PORT, AVG_TEST_API_PORT, AVG_TEST_JWT_SECRET } = process.env;
+const configured = Boolean(AVG_TEST_DB_PORT && AVG_TEST_API_PORT && AVG_TEST_JWT_SECRET);
+
+test('visits and leave with an isolated PostgreSQL server', { skip: !configured }, async (t) => {
+    const db = new pg.Pool({ host: '127.0.0.1', port: Number(AVG_TEST_DB_PORT), user: 'avg_test',
+        database: 'avg_payroll_test', password: process.env.AVG_TEST_DB_PASSWORD || '' });
+    t.after(() => db.end());
+    const apiBase = `http://127.0.0.1:${Number(AVG_TEST_API_PORT)}`;
+    const suffix = randomUUID().slice(0, 8);
+    const seed = async (sql, params = []) => (await db.query(sql, params)).rows[0];
+    const insertAccount = async (role, table, columns, values) => {
+        const email = `${role}-${randomUUID()}@example.invalid`;
+        const row = await seed(`INSERT INTO ${table} (email,${columns}) VALUES (${[email, ...values].map((_, index) => '$' + (index + 1)).join(',')}) RETURNING id,email`, [email, ...values]);
+        const token = jwt.sign({ id: row.id, email, role }, AVG_TEST_JWT_SECRET, { expiresIn: '30m' });
+        await db.query('INSERT INTO user_sessions (email,role,token) VALUES ($1,$2,$3)', [email, role, token]);
+        return { ...row, token };
+    };
+    const request = async (path, actor, method = 'GET', payload) => {
+        const response = await fetch(`${apiBase}/api${path}`, {
+            method, headers: { ...(actor && { Authorization: `Bearer ${actor.token}` }), ...(payload && { 'Content-Type': 'application/json' }) },
+            body: payload && JSON.stringify(payload)
+        });
+        return { status: response.status, body: response.headers.get('content-type')?.includes('json')
+            ? await response.json() : Buffer.from(await response.arrayBuffer()) };
+    };
+    const expect = async (status, ...args) => {
+        const response = await request(...args);
+        assert.equal(response.status, status, `${args[2] || 'GET'} ${args[0]}: ${response.body?.message || ''}`);
+        return response.body;
+    };
+
+    const company = await seed(`INSERT INTO sa_company_profiles(company_name,email,phone,address,pan,gst,financial_year)
+        VALUES ($1,'qa@example.invalid','000','Fixture','QA','QA','2026') RETURNING id,company_name`, [`QA-${suffix}`]);
+    const branch = await seed(`INSERT INTO sa_branches(company_id,branch_name,branch_code,address)
+        VALUES ($1,'Main',$2,'Fixture') RETURNING id,branch_name`, [company.id, `B-${suffix}`]);
+    const otherBranch = await seed(`INSERT INTO sa_branches(company_id,branch_name,branch_code,address)
+        VALUES ($1,'Other',$2,'Fixture') RETURNING id,branch_name`, [company.id, `O-${suffix}`]);
+    await db.query(`INSERT INTO sa_leave_policies(company_id,casual_leave,sick_leave,maximum_leave_per_month)
+        VALUES ($1,2,5,8)`, [company.id]);
+    const admin = await insertAccount('superadmin', 'sa_superadmins', 'full_name,password', ['Test Admin', 'fixture']);
+    const employeeColumns = 'employee_id,first_name,last_name,phone,dob,gender,joining_date,company,branch,department,designation,manager,status,monthly_salary,basic_salary,uan_no,bank_name,account_holder,account_number,ifsc';
+    const employee = async (code, branchRow) => ({ code, ...await insertAccount('employee', 'sa_employees', employeeColumns, [
+        code,'Test','Employee','000','1990-01-01','Other','2025-01-01',company.company_name,branchRow.branch_name,
+        'Operations','Analyst','QA Manager','Active',30000,30000,'PENDING','N/A','N/A','0','N/A'
+    ]) });
+    const staff = await employee(`E-${suffix}`, branch);
+    const outside = await employee(`X-${suffix}`, otherBranch);
+    const hr = await insertAccount('hr','sa_hr_users','hr_id,first_name,last_name,company,branch', [`H-${suffix}`,'Test','HR',company.company_name,'Main']);
+    const manager = await insertAccount('manager','sa_managers','first_name,last_name,company,branch,permissions',
+        ['QA','Manager',company.company_name,'Main',{ leaveApprovals:{ pending:true,approved:true } }]);
+    const coordinator = async (code, level, headId) => ({ code, ...await insertAccount('coordinator','sa_coordinators',
+        'coordinator_id,coordinator_level,coordinator_head_id,first_name,last_name,phone,joining_date,company_id,company_name,branch_id,branch_name',
+        [code,level,headId,'Test',level,'000','2025-01-01',company.id,company.company_name,branch.id,'Main']) });
+    const head = await coordinator(`HEAD-${suffix}`,'Coordinator Head',null);
+    const coord = await coordinator(`C-${suffix}`,'Coordinator',head.id);
+    const unrelated = await coordinator(`N-${suffix}`,'Coordinator',null);
+    const activeDate = workDate();
+
+    await t.test('all visit sources, ownership, attachment, filters and export parity', async () => {
+        const data = { clientName: `Client ${suffix}`, meetingPurpose:'Discussion', latitude:13.08, longitude:80.27,
+            visitPhotos:['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aFE0AAAAASUVORK5CYII='], visitedAt:new Date().toISOString() };
+        const a = await expect(201, '/client-visits', staff, 'POST', {...data,employeeId:staff.code});
+        const b = await expect(201, '/coordinator-client-visits', head, 'POST', {...data,coordinatorId:head.code,coordinatorLevel:'Coordinator'});
+        await expect(201, '/coordinator-client-visits', coord, 'POST', {...data,coordinatorId:coord.code,coordinatorLevel:'Coordinator Head'});
+        await expect(403, '/client-visits', staff, 'POST', {...data,employeeId:outside.code});
+        await expect(403, `/client-visits/${staff.code}`, outside);
+        await expect(404, `/client-visits/${a.visit.id}`, outside, 'DELETE');
+        await expect(403, '/sa-client-visits', staff);
+        await expect(401, '/sa-client-visits');
+        const filters = `q=${suffix}&period=today`;
+        const visits = await expect(200, `/sa-client-visits?${filters}`, admin);
+        assert.equal(visits.summary.total, 3);
+        assert.equal(new Set(visits.records.map(record => record.key)).size, 3);
+        assert.deepEqual(new Set(visits.records.map(record => record.classification)), new Set(['Employee','Coordinator Head','Coordinator']));
+        const exportData = await expect(200, `/sa-client-visits?${filters}&export=1`, admin);
+        assert.deepEqual(exportData.records, visits.records);
+        assert.equal((await expect(200, `/sa-client-visits?${filters}&page=2`, admin)).records.length, 0);
+        const detail = await expect(200, `/sa-client-visits/coordinator/${b.visit.id}`, admin);
+        assert.equal(detail.classification, 'Coordinator Head');
+        assert.equal(Number(detail.latitude), 13.08);
+        assert.equal(new Date(detail.visited_at).toISOString(), data.visitedAt);
+        assert.ok(Math.abs(Date.parse(detail.created_at) - Date.parse(data.visitedAt)) < 30_000);
+        const own = await expect(200,`/client-visits/${staff.code}`,staff);
+        assert.equal(own.find(row=>row.id===a.visit.id).visited_at, data.visitedAt);
+        assert.equal(detail.visit_photo, undefined);
+        assert.ok((await expect(200, `/sa-client-visits/employee/${a.visit.id}/attachments/1`, admin)).length);
+        await expect(404, `/client-visits/${a.visit.id}/attachments/1`, outside);
+        await expect(200, `/client-visits/${a.visit.id}`, staff, 'PUT', {...data,visitPhotos:a.visit.attachment_paths});
+        await expect(400, '/sa-client-visits?from=2026-02-31', admin);
+        await db.query(`INSERT INTO emp_client_visits (employee_id,client_name,meeting_purpose,visit_photo,visited_at)
+            SELECT $1,$2,'Pagination fixture',$3,CURRENT_TIMESTAMP AT TIME ZONE 'UTC' FROM generate_series(1,25)`,
+        [staff.code,data.clientName,data.visitPhotos[0]]);
+        const firstPage = await expect(200,`/sa-client-visits?${filters}`,admin);
+        const secondPage = await expect(200,`/sa-client-visits?${filters}&page=2`,admin);
+        assert.equal(firstPage.records.length,25);
+        assert.equal(secondPage.records.length,3);
+        assert.equal(new Set([...firstPage.records,...secondPage.records].map(row => row.key)).size,28);
+        const specificRole = await expect(200,`/sa-client-visits?${filters}&classification=Coordinator%20Head`,admin);
+        assert.equal(specificRole.summary.total,1);
+
+    });
+
+    await t.test('personal and team leave, concurrent decisions, attendance and payroll', async () => {
+        const data = (from, to = from, type = 'Casual Leave') => ({type,fromDate:from,toDate:to,reason:'Fixture request'});
+        const next = offset => addDays(activeDate, offset);
+        await expect(400, '/leave/apply', staff, 'POST', data(next(1), activeDate));
+        await expect(403, `/leave/requests/${outside.code}`, staff);
+        const first = (await expect(201, '/leave/apply', staff, 'POST', data(activeDate))).request;
+        const second = (await expect(201, '/leave/apply', staff, 'POST', data(next(1)))).request;
+        const excess = (await expect(201, '/leave/apply', staff, 'POST', data(next(2)))).request;
+        await expect(409, '/leave/apply', staff, 'POST', data(activeDate));
+        await expect(404, `/leave/${first.id}`, outside, 'PUT', data(next(5)));
+        await expect(403, `/leave/status/${first.id}`, staff, 'PUT', {status:'Approved',paid_status:'Paid'});
+        await expect(403, `/leave/status/${first.id}`, manager, 'PUT', {status:'Approved',paid_status:'Paid'});
+        assert.equal((await expect(200,'/leave/balances',staff))[0].used_days,0);
+        assert.equal((await expect(200,'/leave/team',hr)).filter(row => row.employee_id===staff.code).length,3);
+        assert.equal((await expect(200,'/leave/team',manager)).filter(row => row.employee_id===staff.code).length,3);
+
+        const decisions = await Promise.all([first,second,excess].map(row => request(`/leave/status/${row.id}`,admin,'PUT',{status:'Approved',paid_status:'Paid'})));
+        assert.deepEqual(decisions.map(item => item.status).sort(), [200,200,409]);
+        const accepted = decisions.filter(item => item.status===200).map(item => item.body.request.id);
+        const failed = [first,second,excess].find(item => !accepted.includes(item.id));
+        await expect(409,`/leave/status/${accepted[0]}`,admin,'PUT',{status:'Approved',paid_status:'Paid'});
+        await expect(409,`/leave/${accepted[0]}`,staff,'DELETE');
+        await expect(200,`/leave/status/${failed.id}`,admin,'PUT',{status:'Rejected',remarks:'Fixture balance exceeded'});
+        assert.equal((await expect(200,'/leave/balances',staff))[0].used_days,2);
+        assert.ok((await expect(200,'/leave/requests',staff)).some(record => record.review_remarks==='Fixture balance exceeded'));
+
+        const leaveHr = (await expect(201, '/hr-leave/apply', hr, 'POST', data(next(4)))).request;
+        const leaveMgr = (await expect(201, '/leave/apply', manager, 'POST', data(next(4)))).request;
+        const leaveHead = (await expect(201, '/leave/apply', head, 'POST', data(next(4)))).request;
+        const leaveCoord = (await expect(201, '/leave/apply', coord, 'POST', data(next(4)))).request;
+        const leaveOther = (await expect(201, '/leave/apply', unrelated, 'POST', data(next(4)))).request;
+        const leaveOutside = (await expect(201, '/leave/apply', outside, 'POST', data(next(4)))).request;
+        await expect(200, `/leave/${leaveMgr.id}`, manager, 'DELETE');
+        assert.equal((await expect(200,'/leave/requests',manager))[0].status,'Cancelled');
+        assert.equal((await expect(200,'/leave/balances',manager))[0].used_days,0);
+        const scoped = await expect(200,'/leave/team',head);
+        assert.ok(scoped.some(row => row.id===leaveCoord.id));
+        assert.ok(!scoped.some(row => [leaveHead.id,leaveOther.id].includes(row.id)));
+        assert.ok(!(await expect(200,'/leave/team',hr)).some(row => row.id===leaveOutside.id));
+        await expect(403,'/leave/team',coord);
+        const all = await expect(200,`/leave/all?company=${company.company_name}`,admin);
+        assert.ok([leaveHr,leaveHead,leaveCoord].every(item => all.some(row => row.id===item.id)));
+        await expect(200,`/leave/status/${leaveCoord.id}`,admin,'PUT',{status:'Approved',paid_status:'Paid'});
+        assert.ok((await expect(200,`/coordinator-attendance/${coord.code}`,coord)).approved_leaves.length);
+        const teamDay = await expect(200,`/coordinator-attendance/team/${head.id}?date=${next(4)}`,head);
+        assert.equal(teamDay.records.find(row=>row.coordinator_id===coord.code).attendance_status,'On Leave');
+        await expect(403,`/coordinator-attendance/team/${head.id}`,unrelated);
+
+        const approvedDay = [first,second,excess].find(row => accepted.includes(row.id)).from_date.slice(0,10);
+        await db.query("INSERT INTO emp_attendance(employee_id,date,status) VALUES ($1,$2,'Absent')", [staff.code,approvedDay]);
+        const overview = await expect(200,`/sa-attendance/overview?date=${approvedDay}`,admin);
+        assert.equal(overview.records.find(row => row.employee_id===staff.code).status,'On Leave');
+        const logs = await expect(200,`/sa-attendance/history?start_date=${approvedDay}&end_date=${approvedDay}&employee_id=${staff.code}`,admin);
+        assert.equal(logs[0].status,'On Leave');
+        assert.equal(logs[0].paid_status,'Paid');
+        await expect(201, '/leave/admin-assign', admin, 'POST', {
+            ...data(next(5),next(5),'Sick Leave'),paid_status:'Unpaid',companyId:company.id,branchId:branch.id,employeeId:staff.id
+        });
+        const payroll = await expect(200,`/payroll/${staff.code}`,staff);
+        assert.ok(payroll.currentPayroll);
+        const payslips = await expect(200,'/sa-payslips',admin);
+        assert.ok(payslips.some(row => row.employee_id===staff.code));
+    });
+
+    await t.test('paid and unpaid leave affect payroll exactly once', async () => {
+        const day = new Date(activeDate);
+        const paidEmployee = await employee(`P-${suffix}`, branch);
+        const unpaidEmployee = await employee(`U-${suffix}`, branch);
+        const pendingEmployee = await employee(`Q-${suffix}`, branch);
+        const working = (value) => value.getUTCDay() !== 0
+            && !(value.getUTCDay() === 6 && [2, 4].includes(Math.ceil(value.getUTCDate() / 7)));
+        while (!working(day) && day.getUTCDate() > 1) day.setUTCDate(day.getUTCDate() - 1);
+        if (!working(day)) return;
+        const date = day.toISOString().slice(0,10);
+        const data = (type) => ({ type,fromDate:date,toDate:date,reason:'Payroll fixture' });
+        const paid = await expect(201,'/leave/apply',paidEmployee,'POST',data('Casual Leave'));
+        assert.equal(paid.request.paid_status, null);
+        await expect(400,`/leave/status/${paid.request.id}`,admin,'PUT',{status:'Approved'});
+        await expect(400,`/leave/status/${paid.request.id}`,admin,'PUT',{status:'Approved',paid_status:'Other'});
+        const review = (await expect(200,`/leave/status/${paid.request.id}`,admin,'PUT',{status:'Approved',paid_status:'Paid'})).request;
+        assert.equal(review.paid_status, 'Paid');
+        assert.equal(review.reviewed_by, admin.id);
+        assert.ok(review.reviewed_at);
+        await expect(409,`/leave/status/${paid.request.id}`,admin,'PUT',{status:'Approved',paid_status:'Unpaid'});
+        const unpaid = await expect(201,'/leave/apply',unpaidEmployee,'POST',data('Sick Leave'));
+        await expect(200,`/leave/status/${unpaid.request.id}`,admin,'PUT',{status:'Approved',paid_status:'Unpaid'});
+        const pending = await expect(201,'/leave/apply',pendingEmployee,'POST',{...data('Casual Leave'),paid_status:'Paid'});
+        assert.equal(pending.request.paid_status,null);
+        const edited = await expect(200,`/leave/${pending.request.id}`,pendingEmployee,'PUT',{...data('Casual Leave'),paid_status:'Unpaid'});
+        assert.equal(edited.request.paid_status,null);
+        assert.equal((await expect(200,'/leave/balances',unpaidEmployee)).find(row => row.leave_type==='Sick Leave').used_days,0);
+        await expect(400,'/leave/apply',pendingEmployee,'POST',data('Earned Leave'));
+        const paidPayroll = (await expect(200,`/payroll/${paidEmployee.code}`,paidEmployee)).currentPayroll;
+        const unpaidPayroll = (await expect(200,`/payroll/${unpaidEmployee.code}`,unpaidEmployee)).currentPayroll;
+        const pendingPayroll = (await expect(200,`/payroll/${pendingEmployee.code}`,pendingEmployee)).currentPayroll;
+        assert.equal(paidPayroll.paidLeaveDays,1);
+        assert.equal(unpaidPayroll.unpaidLeaveDays,1);
+        assert.equal(pendingPayroll.paidLeaveDays,0);
+        const slips = await expect(200,'/sa-payslips',admin);
+        const slipOf = person => slips.find(row => row.employee_id===person.code);
+        const netOf = person => slipOf(person).netSalary;
+        for (const [person, payroll] of [[paidEmployee,paidPayroll],[unpaidEmployee,unpaidPayroll],[pendingEmployee,pendingPayroll]]) {
+            const slip = slipOf(person);
+            for (const key of Object.keys(payroll)) assert.deepEqual(slip[key],payroll[key],key);
+        }
+        assert.equal(unpaidPayroll.deductions.unpaidLeaveDeduction,unpaidPayroll.dailyRate);
+        assert.equal(paidPayroll.deductions.unpaidLeaveDeduction,0);
+        assert.equal(unpaidPayroll.deductibleMissingDays,pendingPayroll.deductibleMissingDays);
+        assert.equal((await expect(200,`/sa-attendance/history?start_date=${date}&end_date=${date}&employee_id=${unpaidEmployee.code}`,admin))[0].paid_status,'Unpaid');
+        const rejected = await expect(200,`/leave/status/${pending.request.id}`,admin,'PUT',{status:'Rejected',paid_status:'Paid'});
+        assert.equal(rejected.request.paid_status,null);
+        assert.ok(netOf(paidEmployee)>netOf(unpaidEmployee));
+        assert.equal(netOf(unpaidEmployee),netOf(pendingEmployee));
+    });
+
+    await t.test('branch policy override, legacy automatic policy and monthly cap', async () => {
+        const override = {companyId:company.id,branchId:otherBranch.id,casualLeave:5,sickLeave:5,
+            maximumLeavePerMonth:1,carryForwardStatus:'Disabled',maxCarryForward:''};
+        await expect(201,'/sa-leave-policies/create',admin,'POST',override);
+        await expect(409,'/sa-leave-policies/create',admin,'POST',override);
+        await db.query("UPDATE sa_leave_policies SET approval_workflow='Auto-Approve' WHERE branch_id=$1", [otherBranch.id]);
+        await expect(400,'/sa-leave-policies/create',admin,'POST',{...override,branchId:2147483647});
+        const subject = await employee(`A-${suffix}`,otherBranch);
+        assert.equal((await expect(200,'/leave/policy',subject)).branch_id,otherBranch.id);
+        const apply = (date) => ({type:'Casual Leave',fromDate:date,toDate:date,reason:'Branch policy fixture'});
+        const month = activeDate.slice(0,7);
+        const approved = await expect(201,'/leave/apply',subject,'POST',apply(`${month}-01`));
+        assert.equal(approved.request.status,'Pending');
+        assert.equal(approved.request.paid_status,null);
+        await expect(200,`/leave/status/${approved.request.id}`,admin,'PUT',{status:'Approved',paid_status:'Unpaid'});
+        await expect(409,'/leave/apply',subject,'POST',apply(`${month}-02`));
+    });
+
+    await t.test('historical unclassified leave stays visible without inferring payment', async () => {
+        const subject = await employee(`L-${suffix}`,branch);
+        const legacy = await seed(`INSERT INTO emp_leave_requests
+            (employee_id,applicant_role,leave_type,from_date,to_date,total_days,reason,status,paid_status)
+            VALUES($1,'employee','Earned Leave',$2,$2,1,'Legacy fixture','Approved',NULL) RETURNING id`,
+        [subject.code,activeDate]);
+        const history = await expect(200,'/leave/requests',subject);
+        const record = history.find(row => row.id===legacy.id);
+        assert.equal(record.leave_type,'Earned Leave');
+        assert.equal(record.paid_status,null);
+        assert.equal((await expect(200,'/leave/balances',subject)).length,2);
+        assert.ok(!Object.hasOwn(await expect(200,'/leave/policy',subject),'earned_leave'));
+        assert.equal((await seed('SELECT paid_status FROM emp_leave_requests WHERE id=$1',[legacy.id])).paid_status,null);
+    });
+
+    await t.test('leave details return each decision read-only and are restricted to Super Admin', async () => {
+        const date = addDays(activeDate, 20);
+        const create = async (subject) => (await expect(201, '/leave/apply', subject, 'POST', {
+            type:'Sick Leave',fromDate:date,toDate:date,reason:'Leave detail fixture'
+        })).request;
+        const pending = await create(staff);
+        const path = `/leave/details/${pending.id}`;
+        await expect(401, path);
+        for (const actor of [staff, hr, manager, coord, head]) await expect(403, path, actor);
+        await expect(400, '/leave/details/invalid', admin);
+        await expect(404, '/leave/details/2147483647', admin);
+
+        const before = await seed('SELECT to_jsonb(r) AS original FROM emp_leave_requests r WHERE id=$1',[pending.id]);
+        const info = await expect(200, path, admin);
+        assert.equal(info.id,pending.id);
+        assert.equal(info.applicant_code,staff.code);
+        assert.equal(info.designation,'Analyst');
+        assert.equal(info.work_shift_name,'General Shift');
+        assert.equal(info.status,'Pending');
+        assert.equal(info.paid_status,null);
+        assert.deepEqual(await seed('SELECT to_jsonb(r) AS original FROM emp_leave_requests r WHERE id=$1',[pending.id]),before);
+        for (const privateKey of ['email','password','bank_name','account_number']) assert.ok(!Object.hasOwn(info,privateKey));
+
+        for (const [status, payment] of [['Approved','Paid'],['Approved','Unpaid'],['Rejected',null]]) {
+            const subject = await employee(`D-${suffix}-${payment || status}`,branch);
+            const request = await create(subject);
+            await expect(200,`/leave/status/${request.id}`,admin,'PUT',{status,paid_status:payment,remarks:'Reviewed in fixture'});
+            const detail = await expect(200,`/leave/details/${request.id}`,admin);
+            assert.equal(detail.applicant_code,subject.code);
+            assert.equal(detail.status,status);
+            assert.equal(detail.paid_status,payment);
+            assert.equal(detail.reviewed_by,admin.id);
+            assert.equal(detail.reviewer_name,'Test Admin');
+            assert.equal(detail.review_remarks,'Reviewed in fixture');
+            assert.ok(detail.reviewed_at);
+        }
+        const legacy = await seed("SELECT id FROM emp_leave_requests WHERE employee_id=$1 AND leave_type='Earned Leave'",[`L-${suffix}`]);
+        assert.equal((await expect(200,`/leave/details/${legacy.id}`,admin)).paid_status,null);
+        assert.equal((await expect(200,`/leave/details/${pending.id}`,admin)).reviewed_at,null);
+    });
+
+    await t.test('company and shift policy scopes are validated and resolve to a single allowance', async () => {
+        const foreignCompany = await seed(`INSERT INTO sa_company_profiles(company_name,email,phone,address,pan,gst,financial_year)
+            VALUES ($1,'shift@example.invalid','000','Fixture','QA','QA','2026') RETURNING id,company_name`, [`Shift-${suffix}`]);
+        const name = `Morning ${suffix}`;
+        const makeShift = async (companyId, branchId=null) => (await expect(201,'/sa-shifts/create',admin,'POST',{
+            companyId,branchId,shiftName:name,shiftType:'Fixed',startTime:'08:30',endTime:'16:30',status:'Active'
+        })).shift;
+        const general = await makeShift(company.id);
+        const branchShift = await makeShift(company.id,branch.id);
+        const foreignShift = await makeShift(foreignCompany.id);
+        const shiftList = await expect(200,`/sa-shifts?companyId=${company.id}`,admin);
+        assert.deepEqual(new Set(shiftList.map(shift => shift.id)),new Set([general.id,branchShift.id]));
+        await expect(403,`/sa-shifts?companyId=${company.id}`,staff);
+
+        const save = {companyId:company.id,workShiftId:branchShift.id,casualLeave:7,sickLeave:9};
+        await expect(400,'/sa-leave-policies/create',admin,'POST',{...save,workShiftId:foreignShift.id});
+        await expect(400,'/sa-leave-policies/create',admin,'POST',{...save,branchId:otherBranch.id});
+        await expect(400,'/sa-leave-policies/create',admin,'POST',{...save,workShiftId:'invalid'});
+        const companyShift = (await expect(201,'/sa-leave-policies/create',admin,'POST',save)).policy;
+        const branchPolicy = (await expect(201,'/sa-leave-policies/create',admin,'POST',{
+            ...save,branchId:branch.id,casualLeave:8
+        })).policy;
+        await expect(409,'/sa-leave-policies/create',admin,'POST',{...save,branchId:branch.id});
+        const edited = (await expect(200,`/sa-leave-policies/${branchPolicy.id}`,admin,'PUT',{
+            ...save,branchId:branch.id,casualLeave:10
+        })).policy;
+        assert.equal(edited.work_shift_id,branchShift.id);
+        const listings = await expect(200,'/sa-leave-policies',admin);
+        assert.equal(listings.find(row=>row.id===edited.id).work_shift_name,name);
+        assert.equal(listings.find(row=>row.id===companyShift.id).work_shift_id,branchShift.id);
+
+        const selected = await employee(`S-${suffix}`,branch);
+        await db.query('UPDATE sa_employees SET shift=$1 WHERE id=$2',[name,selected.id]);
+        assert.equal((await expect(200,'/leave/policy',selected)).id,edited.id);
+        const balances = await expect(200,'/leave/balances',selected);
+        assert.equal(balances.find(row=>row.leave_type==='Casual Leave').total_days,10);
+        assert.equal((await expect(200,'/leave/policy',outside)).work_shift_id,null);
+        const foreignEmployee = await employee(`SX-${suffix}`,branch);
+        await db.query('UPDATE sa_employees SET company=$1, shift=$2 WHERE id=$3',[foreignCompany.company_name,name,foreignEmployee.id]);
+        assert.equal(await expect(200,'/leave/policy',foreignEmployee),null);
+        await db.query('UPDATE sa_hr_users SET shift=$1 WHERE id=$2',[name,hr.id]);
+        assert.equal((await expect(200,'/hr-leave/policy',hr)).id,edited.id);
+        await db.query("UPDATE sa_coordinators SET shift_id=$1,shift_name='Stale display name' WHERE id=$2",[branchShift.id,coord.id]);
+        assert.equal((await expect(200,'/leave/policy',coord)).id,edited.id);
+        const coordinatorRequest = (await expect(200,'/leave/requests',coord))[0];
+        assert.equal((await expect(200,`/leave/details/${coordinatorRequest.id}`,admin)).work_shift_name,name);
+        const date = addDays(activeDate,23);
+        const newLeave = (await expect(201,'/leave/apply',selected,'POST',{
+            type:'Casual Leave',fromDate:date,toDate:date,reason:'Shift policy fixture'
+        })).request;
+        assert.equal(newLeave.leave_policy_id,edited.id);
+        assert.equal(newLeave.paid_status,null);
+
+        await expect(409,`/sa-shifts/${branchShift.id}`,admin,'DELETE');
+        await db.query("UPDATE sa_work_shifts SET status='Inactive' WHERE id=$1",[branchShift.id]);
+        assert.equal((await expect(200,'/leave/policy',selected)).work_shift_id,null);
+        assert.equal((await expect(200,'/sa-leave-policies',admin)).find(row=>row.id===edited.id).work_shift_status,'Inactive');
+        assert.equal((await seed('SELECT leave_policy_id FROM emp_leave_requests WHERE id=$1',[newLeave.id])).leave_policy_id,edited.id);
+    });
+
+    await t.test('tracking audiences retain their existing employee and coordinator scopes', async () => {
+        await db.query('UPDATE sa_employees SET coordinator_id=$1,coordinator_head_id=$2 WHERE id=$3',
+            [coord.id,head.id,staff.id]);
+        await expect(403,'/coordinator-live-tracking/superadmin',coord);
+        const headTeam = (await expect(200,'/coordinator-live-tracking',head)).allEmployees;
+        assert.ok(headTeam.some(member=>member.employee_id===staff.code));
+        assert.ok(headTeam.some(member=>member.employee_id===coord.code && member.member_type==='coordinator'));
+        assert.ok(!headTeam.some(member=>member.employee_id===outside.code || member.employee_id===unrelated.code));
+        const regularTeam = (await expect(200,'/coordinator-live-tracking',coord)).allEmployees;
+        assert.deepEqual(regularTeam.map(member=>member.employee_id),[staff.code]);
+        const outsiderHistory = `/coordinator-live-tracking/history?employee_id=${outside.code}&start_date=${activeDate}&end_date=${activeDate}`;
+        await expect(403,outsiderHistory,head);
+        await expect(403,outsiderHistory,coord);
+    });
+
+});

@@ -1,3 +1,4 @@
+import { applicantFor, approvedLeave } from '../../services/leaveService.js';
 import pool from '../../config/db.js';
 
 // Resolve the database HR identifier from the verified JWT identity.
@@ -47,7 +48,9 @@ export const getHrAttendanceHistory = async (req, res) => {
             [hrId]
         );
 
-        return res.status(200).json({ history: result.rows });
+        const account = await applicantFor(pool, req.user);
+        const approved_leaves = await approvedLeave(pool, 'hr', account.id);
+        return res.status(200).json({ history: result.rows, approved_leaves });
     } catch (error) {
         console.error('Fetch HR Attendance Error:', error);
         return res.status(500).json({

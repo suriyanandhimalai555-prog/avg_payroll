@@ -1,3 +1,5 @@
+import { LeavePaymentBadge } from '../../leave/LeavePayment';
+import { leaveRowsInPeriod } from '../../leave/leaveCalendar';
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import * as XLSX from 'xlsx';
@@ -163,9 +165,10 @@ const SuperAdminAttendanceLogsCom = () => {
                             getAuthConfig()
                         );
                         const history = attRes.data?.history || [];
+                        const approvedLeaveRows = leaveRowsInPeriod(attRes.data?.approved_leaves || [], startDate, endDate, history);
                         const isHead = coord.coordinator_level === 'Coordinator Head';
 
-                        history.forEach((log) => {
+                        [...history, ...approvedLeaveRows].forEach((log) => {
                             const dateKey = getSafeDateStr(log.date);
                             if (!dateKey || dateKey < startDate || dateKey > endDate) return;
 
@@ -209,6 +212,10 @@ const SuperAdminAttendanceLogsCom = () => {
             );
 
             const processedLogs = Object.values(groupedMap).map((group) => {
+                const leave = group.sessions.find(session => session.status === 'On Leave');
+                if (leave && !group.sessions.some(session => session.clock_in)) {
+                    return { ...group, sessions: [], status: 'On Leave', leave_type: leave.leave_type, paid_status: leave.paid_status };
+                }
                 group.sessions.sort((a, b) => new Date(a.clock_in) - new Date(b.clock_in));
                 group.first_clock_in = group.sessions[0].clock_in;
 
@@ -801,6 +808,7 @@ const SuperAdminAttendanceLogsCom = () => {
                                         <span className={`w-1.5 h-1.5 rounded-full ${getStatusDot(group.status)}`}></span>
                                         {group.status}
                                     </span>
+                                    {group.status === 'On Leave' && <div className="mt-1"><LeavePaymentBadge status="Approved" payment={group.paid_status} /></div>}
                                 </td>
                                 <td className="px-5 py-3.5 text-right">
                                     <button className={`avg-action w-7 h-7 rounded-lg inline-flex items-center justify-center transition-all ${expandedRows.includes(group.compositeKey) ? 'bg-[#0437cc] text-white' : 'bg-slate-50 text-slate-400 group-hover:bg-white group-hover:border group-hover:border-slate-200'}`}>
@@ -1045,15 +1053,15 @@ const SuperAdminAttendanceLogsCom = () => {
                     </div>
                     <div className="p-4 sm:p-5 flex-1 flex flex-col gap-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="flex gap-2 items-center bg-slate-50 border border-slate-200 p-1.5 rounded-xl">
-                                <div className="flex-1">
+                            <div className="grid min-w-0 grid-cols-1 items-center gap-2 min-[540px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] md:grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] bg-slate-50 border border-slate-200 p-1.5 rounded-xl">
+                                <div className="min-w-0">
                                     <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="text-xs py-2 bg-white" />
                                 </div>
-                                <span className="text-slate-400 font-bold text-xs px-1">TO</span>
-                                <div className="flex-1">
+                                <span className="text-slate-500 font-bold text-xs px-1">TO</span>
+                                <div className="min-w-0">
                                     <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="text-xs py-2 bg-white" />
                                 </div>
-                                <Button variant="primary" onClick={handleSearchClick} className="avg-action py-2.5 px-4 rounded-lg shadow-sm text-xs h-full shrink-0">
+                                <Button variant="primary" onClick={handleSearchClick} className="avg-action py-2.5 px-4 rounded-lg shadow-sm text-xs self-stretch">
                                     Fetch
                                 </Button>
                             </div>

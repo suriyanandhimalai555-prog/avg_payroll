@@ -1,17 +1,14 @@
 import express from 'express';
-import { authenticateToken } from '../../middleware/authMiddleware.js';
-import {
-    createClientVisit,
-    getClientVisitsByEmployee,
-    updateClientVisit,
-    deleteClientVisit
-} from '../../controllers/employee/empClientVisitController.js';
+import { authenticateToken, requireRole } from '../../middleware/authMiddleware.js';
+import { createClientVisit, getClientVisitsByEmployee, updateClientVisit, deleteClientVisit, getClientVisitAttachment } from '../../controllers/employee/empClientVisitController.js';
 
 const router = express.Router();
 
-router.post('/', authenticateToken, createClientVisit);
-router.get('/:employeeId', authenticateToken, getClientVisitsByEmployee);
-router.put('/:id', authenticateToken, updateClientVisit);
-router.delete('/:id', authenticateToken, deleteClientVisit);
+router.use(authenticateToken, requireRole('employee'));
+router.post('/', createClientVisit);
+router.get('/:id/attachments/:position', getClientVisitAttachment);
+router.get('/:owner', getClientVisitsByEmployee);
+router.put('/:id', updateClientVisit);
+router.delete('/:id', deleteClientVisit);
 
 export default router;
