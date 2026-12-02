@@ -1,5 +1,6 @@
 import { paidStatusSql } from '../../services/leaveService.js';
-import { isDateKey, workDate } from '../../utils/workDate.js';
+import { attendancePunchFields } from '../../utils/attendancePunches.js';
+import { isDateKey, workDate, workTimeZone } from '../../utils/workDate.js';
 import pool from '../../config/db.js';
 
 // Configurable GPS freshness threshold (default: 2 minutes)
@@ -340,10 +341,12 @@ export const getAttendanceHistoryLogs = async (req, res) => {
             }
         }
         const scope = predicates.length ? `WHERE ${predicates.join(' AND ')}` : '';
+        const punchFields = req.query.include_punch_times === '1'
+            ? `, ${attendancePunchFields('a', `$${params.push(workTimeZone)}`)}` : '';
         const { rows } = await pool.query(`
             WITH members AS (SELECT employee_id FROM sa_employees ${scope}),
                  punches AS (
-                    SELECT a.* FROM emp_attendance a JOIN members m USING(employee_id)
+                    SELECT a.*${punchFields} FROM emp_attendance a JOIN members m USING(employee_id)
                     WHERE a.date BETWEEN $1 AND $2
                  ),
                  leave_days AS (

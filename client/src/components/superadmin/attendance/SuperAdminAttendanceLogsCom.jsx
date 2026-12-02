@@ -1,3 +1,4 @@
+import { formatAttendancePunch, workdayPunches } from './attendanceLogPunches';
 import { LeavePaymentBadge } from '../../leave/LeavePayment';
 import { leaveRowsInPeriod } from '../../leave/leaveCalendar';
 import React, { useState, useEffect, useMemo } from 'react';
@@ -22,12 +23,7 @@ const getAuthConfig = () => ({
     }
 });
 
-const getSafeDateStr = (dateVal) => {
-    if (!dateVal) return '';
-    if (typeof dateVal === 'string' && dateVal.includes('T')) return dateVal.split('T')[0];
-    const d = new Date(dateVal);
-    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
-};
+const attendanceDate = log => log.work_date || log.date?.slice(0, 10) || '';
 
 const getRoleBadgeStyle = (roleType) => {
     if (roleType === 'Coordinator Head') return 'bg-amber-50 text-amber-800 border-amber-200';
@@ -90,7 +86,8 @@ const SuperAdminAttendanceLogsCom = () => {
         try {
             const params = new URLSearchParams({
                 start_date: startDate,
-                end_date: endDate
+                end_date: endDate,
+                include_punch_times: '1'
             });
             if (filterCompany !== 'All') params.append('company', filterCompany);
             if (filterBranch !== 'All') params.append('branch', filterBranch);
@@ -99,7 +96,7 @@ const SuperAdminAttendanceLogsCom = () => {
             const [empRes, coordRes, logRes] = await Promise.all([
                 axios.get(`${import.meta.env.VITE_API_URL}/api/sa-employees`, getAuthConfig()).catch(() => ({ data: [] })),
                 axios.get(`${import.meta.env.VITE_API_URL}/api/sa-coordinators`, getAuthConfig()).catch(() => ({ data: [] })),
-                axios.get(`${import.meta.env.VITE_API_URL}/api/sa-attendance/history?${params.toString()}`, getAuthConfig()).catch(() => ({ data: [] }))
+                axios.get(`${import.meta.env.VITE_API_URL}/api/sa-attendance/history?${params.toString()}`, getAuthConfig())
             ]);
 
             const employees = empRes.data || [];
@@ -110,7 +107,8 @@ const SuperAdminAttendanceLogsCom = () => {
             const groupedMap = {};
 
             rawLogs.forEach((log) => {
-                const dateKey = getSafeDateStr(log.date);
+                const dateKey = attendanceDate(log);
+                if (!dateKey) return;
                 const empKey = log.employee_id;
                 const compositeKey = `${dateKey}_EMP_${empKey}`;
 
@@ -118,8 +116,9 @@ const SuperAdminAttendanceLogsCom = () => {
                     const empInfo = employees.find((e) => e.employee_id === empKey) || {};
                     groupedMap[compositeKey] = {
                         compositeKey,
-                        date: log.date,
+                        date: dateKey,
                         dateStr: dateKey,
+                        workTimeZone: log.work_time_zone,
                         employee_id: empKey,
                         first_name: empInfo.first_name || 'Unknown',
                         last_name: empInfo.last_name || '',
@@ -162,22 +161,23 @@ const SuperAdminAttendanceLogsCom = () => {
                     try {
                         const attRes = await axios.get(
                             `${import.meta.env.VITE_API_URL}/api/coordinator-attendance/${encodeURIComponent(coord.coordinator_id)}`,
-                            getAuthConfig()
+                            { ...getAuthConfig(), params: { include_punch_times: '1' } }
                         );
                         const history = attRes.data?.history || [];
                         const approvedLeaveRows = leaveRowsInPeriod(attRes.data?.approved_leaves || [], startDate, endDate, history);
                         const isHead = coord.coordinator_level === 'Coordinator Head';
 
                         [...history, ...approvedLeaveRows].forEach((log) => {
-                            const dateKey = getSafeDateStr(log.date);
+                            const dateKey = attendanceDate(log);
                             if (!dateKey || dateKey < startDate || dateKey > endDate) return;
 
                             const compositeKey = `${dateKey}_COORD_${coord.coordinator_id}`;
                             if (!groupedMap[compositeKey]) {
                                 groupedMap[compositeKey] = {
                                     compositeKey,
-                                    date: log.date,
+                                    date: dateKey,
                                     dateStr: dateKey,
+                                    workTimeZone: log.work_time_zone,
                                     employee_id: coord.coordinator_id,
                                     first_name: coord.first_name || 'Unknown',
                                     last_name: coord.last_name || '',
@@ -213,15 +213,18 @@ const SuperAdminAttendanceLogsCom = () => {
 
             const processedLogs = Object.values(groupedMap).map((group) => {
                 const leave = group.sessions.find(session => session.status === 'On Leave');
-                if (leave && !group.sessions.some(session => session.clock_in)) {
+                if (leave && !group.sessions.some(session => session.punch_in)) {
                     return { ...group, sessions: [], status: 'On Leave', leave_type: leave.leave_type, paid_status: leave.paid_status };
                 }
-                group.sessions.sort((a, b) => new Date(a.clock_in) - new Date(b.clock_in));
-                group.first_clock_in = group.sessions[0].clock_in;
+                group.sessions.sort((a, b) => {
+                    if (!a.punch_in) return b.punch_in ? 1 : 0;
+                    if (!b.punch_in) return -1;
+                    return Date.parse(a.punch_in) - Date.parse(b.punch_in);
+                });
+                Object.assign(group, workdayPunches(group.sessions));
 
                 const lastSession = group.sessions[group.sessions.length - 1];
-                group.last_clock_out = lastSession.clock_out;
-                group.is_working = !lastSession.clock_out;
+                group.is_working = Boolean(lastSession.punch_in && !lastSession.clock_out);
 
                 let groupTotalMins = 0;
                 let hasLate = false;
@@ -660,14 +663,9 @@ const SuperAdminAttendanceLogsCom = () => {
         }
     };
 
-    const formatTime = (timestamp) => {
-        if (!timestamp) return '—';
-        return new Date(timestamp).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-    };
-
-    const formatDate = (dateString) => {
-        return new Date(dateString).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-    };
+    const formatDate = date => new Date(date).toLocaleDateString('en-GB', {
+        timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric'
+    });
 
     const getStatusStyle = (status) => {
         if (status === 'Present') return 'text-teal-700 bg-teal-50 border-teal-200';
@@ -689,7 +687,8 @@ const SuperAdminAttendanceLogsCom = () => {
         try {
             const exportData = [];
             filteredLogs.forEach((group) => {
-                group.sessions.forEach((session, idx) => {
+                const sessions = group.sessions.length ? group.sessions : [null];
+                sessions.forEach((session, idx) => {
                     exportData.push({
                         'Date': formatDate(group.date),
                         'ID': group.employee_id,
@@ -700,16 +699,18 @@ const SuperAdminAttendanceLogsCom = () => {
                         'Coordinator Head': group.coordinator_head_name || '—',
                         'Coordinator': group.coordinator_name || '—',
                         'Department': group.department,
-                        'Session': `Session ${idx + 1}`,
-                        'Clock In': formatTime(session.clock_in),
-                        'Clock Out': session.clock_out ? formatTime(session.clock_out) : 'Working...',
-                        'Late Mins': session.late_minutes || 0,
-                        'Session Hours': session.total_hours || 'In Progress',
-                        'In Location': session.clock_in_location || 'N/A',
-                        'Out Location': session.clock_out_location || 'N/A',
-                        'Status': session.status || 'Present',
-                        'EOD Update': session.eod_update || 'N/A',
-                        'Late Reason': session.late_reason || 'N/A'
+                        'Session': session ? `Session ${idx + 1}` : '—',
+                        'First In': formatAttendancePunch(group.first_clock_in, group.workTimeZone),
+                        'Last Out': formatAttendancePunch(group.last_clock_out, group.workTimeZone),
+                        'Clock In': formatAttendancePunch(session?.punch_in, group.workTimeZone),
+                        'Clock Out': formatAttendancePunch(session?.punch_out, group.workTimeZone),
+                        'Late Mins': session?.late_minutes || 0,
+                        'Session Hours': session ? (session.total_hours || 'In Progress') : '—',
+                        'In Location': session?.clock_in_location || 'N/A',
+                        'Out Location': session?.clock_out_location || 'N/A',
+                        'Status': session ? (session.status || 'Present') : group.status,
+                        'EOD Update': session?.eod_update || 'N/A',
+                        'Late Reason': session?.late_reason || 'N/A'
                     });
                 });
             });
@@ -785,11 +786,11 @@ const SuperAdminAttendanceLogsCom = () => {
                                     <div className="space-y-1">
                                         <p className="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
                                             <FaSignInAlt className="text-green-500 text-[9px]" />
-                                            {formatTime(group.first_clock_in)}
+                                            {formatAttendancePunch(group.first_clock_in, group.workTimeZone)}
                                         </p>
                                         <p className={`text-[11px] font-bold flex items-center gap-1.5 ${group.last_clock_out ? 'text-slate-700' : 'text-green-600'}`}>
                                             <FaSignOutAlt className={`${group.last_clock_out ? 'text-red-400' : 'text-green-500'} text-[9px]`} />
-                                            {group.is_working ? 'Working...' : formatTime(group.last_clock_out)}
+                                            {formatAttendancePunch(group.last_clock_out, group.workTimeZone)}
                                         </p>
                                     </div>
                                 </td>
@@ -840,7 +841,7 @@ const SuperAdminAttendanceLogsCom = () => {
                                                                     </span>
                                                                 )}
                                                             </div>
-                                                            <p className="text-sm font-bold text-slate-800 tabular-nums">{formatTime(session.clock_in)}</p>
+                                                            <p className="text-sm font-bold text-slate-800 tabular-nums">{formatAttendancePunch(session.punch_in, group.workTimeZone)}</p>
                                                             <p className="text-[10px] text-slate-500 mt-1.5 flex items-start gap-1.5 line-clamp-2" title={session.clock_in_location || session.location_in}>
                                                                 <FaMapMarkerAlt className="shrink-0 text-slate-300 mt-0.5" />
                                                                 {session.clock_in_location || session.location_in || 'N/A'}
@@ -860,7 +861,7 @@ const SuperAdminAttendanceLogsCom = () => {
                                                             </div>
                                                             {session.clock_out ? (
                                                                 <>
-                                                                    <p className="text-sm font-bold text-slate-800 tabular-nums">{formatTime(session.clock_out)}</p>
+                                                                    <p className="text-sm font-bold text-slate-800 tabular-nums">{formatAttendancePunch(session.punch_out, group.workTimeZone)}</p>
                                                                     <p className="text-[10px] text-slate-500 mt-1.5 flex items-start gap-1.5 line-clamp-2" title={session.clock_out_location || session.location_out}>
                                                                         <FaMapMarkerAlt className="shrink-0 text-slate-300 mt-0.5" />
                                                                         {session.clock_out_location || session.location_out || 'N/A'}

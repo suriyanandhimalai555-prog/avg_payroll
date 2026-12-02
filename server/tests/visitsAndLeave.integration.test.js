@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import jwt from 'jsonwebtoken';
 import { addDays, workDate } from '../utils/workDate.js';
+import { formatAttendancePunch, workdayPunches } from '../../client/src/components/superadmin/attendance/attendanceLogPunches.js';
 
 const { AVG_TEST_DB_PORT, AVG_TEST_API_PORT, AVG_TEST_JWT_SECRET } = process.env;
 const configured = Boolean(AVG_TEST_DB_PORT && AVG_TEST_API_PORT && AVG_TEST_JWT_SECRET);
@@ -369,6 +370,81 @@ test('visits and leave with an isolated PostgreSQL server', { skip: !configured 
         const outsiderHistory = `/coordinator-live-tracking/history?employee_id=${outside.code}&start_date=${activeDate}&end_date=${activeDate}`;
         await expect(403,outsiderHistory,head);
         await expect(403,outsiderHistory,coord);
+    });
+
+    await t.test('historical attendance returns valid workday punches without changing legacy records', async () => {
+        const date = '2025-02-14';
+        const overnightDate = addDays(date, 1);
+        const nextDate = addDays(overnightDate, 1);
+        const at = (day, time) => `${day}T${time}:00+05:30`;
+        const insertPunch = (code, day, checkIn, checkOut, hours = null, status = 'Present') => seed(`
+            INSERT INTO emp_attendance(employee_id,date,clock_in,clock_out,total_hours,status)
+            VALUES($1,$2,$3::timestamptz AT TIME ZONE current_setting('TimeZone'),
+                $4::timestamptz AT TIME ZONE current_setting('TimeZone'),$5,$6) RETURNING id`,
+        [code,day,checkIn,checkOut,hours,status]);
+
+        const early = await insertPunch(staff.code,date,at(date,'09:00'),at(date,'18:05'));
+        await insertPunch(staff.code,date,at(date,'13:00'),at(date,'17:00'));
+        await insertPunch(staff.code,date,at(date,'18:45'),null);
+        const auto = await insertPunch(staff.code,date,at(date,'20:00'),at(overnightDate,'01:00'),'Missed Checkout');
+        const reversed = await insertPunch(staff.code,date,at(date,'19:00'),at(date,'02:00'));
+        await insertPunch(outside.code,date,at(date,'08:30'),at(date,'17:30'));
+        const open = await employee(`OPEN-${suffix}`,branch);
+        await insertPunch(open.code,date,at(date,'09:10'),null);
+        const noPunch = await employee(`NONE-${suffix}`,branch);
+        const absent = await employee(`ABS-${suffix}`,branch);
+        await insertPunch(absent.code,date,null,null,null,'Absent');
+
+        const night = await employee(`NIGHT-${suffix}`,branch);
+        const shiftName = `Night ${suffix}`;
+        await db.query(`
+            INSERT INTO sa_work_shifts(company_id,branch_id,shift_name,start_time,end_time,shift_type,status)
+            VALUES($1,$2,$3,'22:00','06:00','Fixed','Active')`,[company.id,branch.id,shiftName]);
+        await db.query('UPDATE sa_employees SET shift=$1 WHERE id=$2',[shiftName,night.id]);
+        await insertPunch(night.code,overnightDate,at(overnightDate,'22:00'),at(nextDate,'06:00'));
+
+        for (const [payment, day] of [['Paid',date],['Unpaid',overnightDate]]) {
+            await db.query(`INSERT INTO emp_leave_requests(employee_id,applicant_role,leave_type,from_date,to_date,total_days,reason,status,paid_status)
+                VALUES($1,'employee','Sick Leave',$2,$2,1,'Attendance fixture','Approved',$3)`,[noPunch.code,day,payment]);
+        }
+        const history = (from, to, filters = '', withPunches = true) =>
+            expect(200,`/sa-attendance/history?start_date=${from}&end_date=${to}${withPunches ? '&include_punch_times=1' : ''}${filters}`,admin);
+        const scoped = `&company=${encodeURIComponent(company.company_name)}&branch=Main`;
+        const rows = await history(date,date,scoped);
+        const own = rows.filter(row => row.employee_id===staff.code);
+        assert.equal(own.length,5);
+        assert.ok(!rows.some(row => row.employee_id===outside.code));
+        assert.ok(rows.every(row => row.date===date));
+        assert.equal(own.find(row=>row.id===early.id).work_time_zone,'Asia/Kolkata');
+        assert.equal(own.find(row=>row.id===auto.id).punch_out,null);
+        assert.equal(own.find(row=>row.id===reversed.id).punch_out,null);
+        const display = (punches) => {
+            const { first_clock_in, last_clock_out } = workdayPunches(punches);
+            return [first_clock_in,last_clock_out].map(value => formatAttendancePunch(value,punches[0]?.work_time_zone));
+        };
+        assert.deepEqual(display(own),['09:00 AM','06:05 PM']);
+        assert.deepEqual(display(rows.filter(row=>row.employee_id===open.code)),['09:10 AM','—']);
+        assert.deepEqual(display(rows.filter(row=>row.employee_id===absent.code)),['—','—']);
+        assert.deepEqual(display(rows.filter(row=>row.employee_id===noPunch.code)),['—','—']);
+        assert.equal(rows.find(row=>row.employee_id===noPunch.code).paid_status,'Paid');
+        const legacy = (await history(date,date,`&employee_id=${staff.code}`,false)).find(row=>row.id===early.id);
+        assert.ok(legacy.clock_in && legacy.clock_out);
+        assert.ok(!Object.hasOwn(legacy,'punch_in'));
+        assert.equal(rows.find(row=>row.id===early.id).clock_in,legacy.clock_in);
+        assert.deepEqual(display(await history(overnightDate,overnightDate,`&employee_id=${night.code}`)),['10:00 PM','06:00 AM']);
+        assert.equal((await history(nextDate,nextDate,`&employee_id=${night.code}`)).length,0);
+        assert.equal((await history(overnightDate,overnightDate,`&employee_id=${noPunch.code}`))[0].paid_status,'Unpaid');
+        assert.equal((await history(nextDate,nextDate,`&employee_id=${noPunch.code}`)).length,0);
+        assert.equal(formatAttendancePunch('Invalid Date'),'—');
+
+        const coordURL = `/coordinator-attendance/${coord.code}`;
+        await expect(200,coordURL,coord);
+        await db.query(`INSERT INTO coord_attendance(coordinator_id,date,clock_in,clock_out) VALUES(
+            $1,$2,$3::timestamptz AT TIME ZONE current_setting('TimeZone'),$4::timestamptz AT TIME ZONE current_setting('TimeZone'))`,
+        [coord.code,date,at(date,'09:00'),at(date,'18:05')]);
+        assert.deepEqual(display((await expect(200,`${coordURL}?include_punch_times=1`,admin)).history),['09:00 AM','06:05 PM']);
+        assert.ok(!Object.hasOwn((await expect(200,coordURL,coord)).history[0],'punch_in'));
+        await expect(403,`${coordURL}?include_punch_times=1`,unrelated);
     });
 
 });
