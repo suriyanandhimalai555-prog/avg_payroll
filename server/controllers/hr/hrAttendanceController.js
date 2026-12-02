@@ -1,23 +1,26 @@
+import { OfficeCheckInError, verifyAssignedOffice } from '../../services/officeCheckInService.js';
 import { applicantFor, approvedLeave } from '../../services/leaveService.js';
 import pool from '../../config/db.js';
 
 // Resolve the database HR identifier from the verified JWT identity.
 // Never authorize attendance operations using a client-supplied hrId.
-const getAuthenticatedHrId = async (req) => {
+const getAuthenticatedHrAccount = async (req) => {
     if (req.user?.role !== 'hr' || !req.user?.email) {
         return null;
     }
 
     const result = await pool.query(
-        `SELECT hr_id
+        `SELECT hr_id, company, branch
          FROM sa_hr_users
          WHERE LOWER(email) = LOWER($1)
          LIMIT 1`,
         [req.user.email]
     );
 
-    return result.rows[0]?.hr_id ?? null;
+    return result.rows[0] ?? null;
 };
+
+const getAuthenticatedHrId = async req => (await getAuthenticatedHrAccount(req))?.hr_id ?? null;
 
 const rejectUnknownHr = (res) => res.status(403).json({
     message: 'HR account not found or not authorized.'
@@ -61,15 +64,17 @@ export const getHrAttendanceHistory = async (req, res) => {
 
 export const clockInHr = async (req, res) => {
     try {
-        const hrId = await getAuthenticatedHrId(req);
-        if (hrId == null) return rejectUnknownHr(res);
+        const account = await getAuthenticatedHrAccount(req);
+        if (!account) return rejectUnknownHr(res);
+        const hrId = account.hr_id;
 
-        const { todayDate, locationData, deviceInfo } = req.body ?? {};
+        const { todayDate, locationData, deviceInfo, latitude, longitude, accuracy } = req.body ?? {};
 
         if (!isValidAttendanceDate(todayDate)) {
             return res.status(400).json({ message: 'Invalid attendance date.' });
         }
 
+        const officeVerification = await verifyAssignedOffice(req.user, { latitude, longitude, accuracy });
         const now = new Date();
 
         const doubleCheckRes = await pool.query(
@@ -159,9 +164,11 @@ export const clockInHr = async (req, res) => {
 
         return res.status(201).json({
             message: 'Clocked in successfully',
-            record: result.rows[0]
+            record: result.rows[0],
+            ...(officeVerification && { officeVerification })
         });
     } catch (error) {
+        if (error instanceof OfficeCheckInError) return res.status(error.status).json(error.payload);
         console.error('HR Clock In Error:', error);
         return res.status(500).json({ message: 'Error processing clock in' });
     }

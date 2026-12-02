@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import jwt from 'jsonwebtoken';
+import initializeSAOfficeLocationModel from '../models/superadmin/SAOfficeLocation.js';
 import { addDays, workDate } from '../utils/workDate.js';
 import { formatAttendancePunch, workdayPunches } from '../../client/src/components/superadmin/attendance/attendanceLogPunches.js';
 
@@ -445,6 +446,187 @@ test('visits and leave with an isolated PostgreSQL server', { skip: !configured 
         assert.deepEqual(display((await expect(200,`${coordURL}?include_punch_times=1`,admin)).history),['09:00 AM','06:05 PM']);
         assert.ok(!Object.hasOwn((await expect(200,coordURL,coord)).history[0],'punch_in'));
         await expect(403,`${coordURL}?include_punch_times=1`,unrelated);
+    });
+
+    await t.test('the office migration replaces the fixed constraint and preserves saved radius and roster on reinitialization', async () => {
+        const client = await db.connect();
+        const schema = `office_migration_${suffix}`;
+        try {
+            await client.query('BEGIN');
+            await client.query(`CREATE SCHEMA "${schema}"; SET LOCAL search_path TO "${schema}"`);
+            await client.query('CREATE TABLE sa_branches(id INT PRIMARY KEY); INSERT INTO sa_branches VALUES (1), (2);');
+            await client.query('CREATE TABLE sa_superadmins(id INT PRIMARY KEY); INSERT INTO sa_superadmins VALUES (1);');
+            await initializeSAOfficeLocationModel(client);
+            await client.query(`
+                ALTER TABLE sa_branch_office_locations DROP CONSTRAINT sa_branch_office_locations_allowed_radius_m_check;
+                ALTER TABLE sa_branch_office_locations ADD CONSTRAINT sa_branch_office_locations_fixed_radius CHECK (allowed_radius_m=200);
+                INSERT INTO sa_branch_office_locations(branch_id,latitude,longitude,allowed_radius_m,is_enabled,created_by,updated_by)
+                VALUES (1,12,76,200,true,1,1), (2,13,77,200,false,1,1);
+                INSERT INTO sa_office_location_users(user_role,user_id,branch_id,assigned_by) VALUES ('employee',1,1,1)`);
+            const locations = async () => (await client.query('SELECT * FROM sa_branch_office_locations ORDER BY branch_id')).rows;
+            const roster = async () => (await client.query('SELECT * FROM sa_office_location_users')).rows;
+            const before = await locations();
+            const assigned = await roster();
+            await initializeSAOfficeLocationModel(client);
+            assert.deepEqual(await locations(),before);
+            assert.deepEqual(await roster(),assigned);
+            await client.query('UPDATE sa_branch_office_locations SET allowed_radius_m=CASE branch_id WHEN 1 THEN 100 ELSE 300 END');
+            await initializeSAOfficeLocationModel(client);
+            assert.deepEqual(await locations(),before.map((office, index) => ({...office, allowed_radius_m:index === 0 ? 100 : 300})));
+            assert.deepEqual(await roster(),assigned);
+        } finally {
+            await client.query('ROLLBACK');
+            client.release();
+        }
+    });
+
+    await t.test('office geofences apply only to explicitly assigned accounts in their current branch', async () => {
+        const route = '/sa-office-location-settings';
+        const settings = { companyId:company.id, latitude:0, longitude:0 };
+        const branchRoute = `${route}/${branch.id}`;
+        const siblingRoute = `${route}/${otherBranch.id}`;
+        const office = endpoint => expect(200,`${endpoint}?companyId=${company.id}`,admin);
+        const checkIn = (status, actor, payload = {}, day = activeDate) => expect(status,'/attendance/check-in',actor,'POST',{
+            employeeId:actor.code,todayDate:day,locationData:'Fixture office',deviceInfo:'Fixture', ...payload
+        });
+        const gps = meters => ({latitude:meters * 180 / (6371000 * Math.PI),longitude:0,accuracy:8});
+
+        await expect(401,route);
+        await expect(403,route,staff);
+        await expect(403,branchRoute,staff,'PUT',settings);
+        await expect(403,`${branchRoute}/disable`,hr,'PATCH',{companyId:company.id});
+        const branches = await expect(200,`${route}?companyId=${company.id}`,admin);
+        assert.deepEqual(new Set(branches.map(row=>row.branch_id)),new Set([branch.id,otherBranch.id]));
+        const unconfigured = await office(branchRoute);
+        assert.equal(unconfigured.latitude,null);
+        assert.equal(unconfigured.allowed_radius_m,200);
+        const unrelatedCompany = await seed("SELECT id FROM sa_company_profiles WHERE id<>$1 ORDER BY id LIMIT 1",[company.id]);
+        await expect(404,`${branchRoute}?companyId=${unrelatedCompany.id}`,admin);
+        await expect(404,branchRoute,admin,'PUT',{...settings,companyId:unrelatedCompany.id});
+        await expect(400,branchRoute,admin,'PUT',{...settings,latitude:' '});
+
+        const precision = await expect(200,branchRoute,admin,'PUT',{...settings,latitude:13.123456789});
+        assert.equal(precision.latitude,13.123456789);
+        assert.equal(precision.allowed_radius_m,200);
+        for (const invalid of [null,'','nonnumeric',0,-100,5000.01]) {
+            await expect(400,branchRoute,admin,'PUT',{...settings,allowed_radius_m:invalid});
+        }
+        assert.equal((await office(branchRoute)).latitude,precision.latitude);
+        await expect(200,branchRoute,admin,'PUT',settings);
+        assert.equal((await office(branchRoute)).allowed_radius_m,200);
+        assert.equal((await office(branchRoute)).assigned_count,0);
+        assert.equal((await office(siblingRoute)).is_enabled,false);
+        assert.equal(Number((await seed('SELECT count(*) AS count FROM sa_branch_office_locations WHERE branch_id=$1',[branch.id])).count),1);
+        assert.equal((await seed('SELECT updated_by FROM sa_branch_office_locations WHERE branch_id=$1',[branch.id])).updated_by,admin.id);
+
+        // A fixed fixture without hours isolates the geofence from the real-time shift cutoff.
+        const shiftName = `Office Fixture ${suffix}`;
+        await db.query("INSERT INTO sa_work_shifts(company_id,shift_name,shift_type,status) VALUES($1,$2,'Fixed','Active')",[company.id,shiftName]);
+        const remote = await employee(`WFH-${suffix}`,branch);
+        const unrestricted = await employee(`FREE-${suffix}`,branch);
+        await db.query('UPDATE sa_employees SET shift=$1 WHERE id=ANY($2)',[shiftName,[staff.id,outside.id,remote.id,unrestricted.id]]);
+        await db.query("UPDATE sa_employees SET location='WFH' WHERE id=$1",[remote.id]);
+        const day = addDays(activeDate,-10);
+        assert.ok(!Object.hasOwn(await checkIn(201,staff,{},addDays(day,-3)),'officeVerification'));
+        const identity = (user_role, { id }) => ({ user_role, user_id:id });
+        const selections = [identity('employee',staff),identity('employee',remote),identity('hr',hr),
+            identity('coordinator',coord),identity('coordinator',head),identity('manager',manager)];
+        const assigned = await expect(200,branchRoute,admin,'PUT',{...settings,assignments:[...selections,selections[0]]});
+        assert.equal(assigned.assigned_count,6);
+        assert.equal(assigned.eligible_users.some(row=>row.code===outside.code),false);
+        assert.equal(assigned.assigned_users.find(row=>row.user_role==='manager').attendance_supported,false);
+        assert.equal(assigned.assigned_users.find(row=>row.code===head.code).coordinator_level,'Coordinator Head');
+        assert.ok(assigned.assigned_users.every(row=>row.assigned_at));
+        await expect(400,branchRoute,admin,'PUT',{...settings,latitude:34,assignments:[identity('employee',outside)]});
+        const afterError = await office(branchRoute);
+        assert.equal(afterError.latitude,0);
+        assert.deepEqual(afterError.assigned_users,assigned.assigned_users);
+
+        const narrow = await expect(200,branchRoute,admin,'PUT',{...settings,allowed_radius_m:100});
+        assert.equal(narrow.allowed_radius_m,100);
+        assert.deepEqual(narrow.assigned_users,assigned.assigned_users);
+        const listed = await expect(200,`${route}?companyId=${company.id}`,admin);
+        assert.equal(listed.find(row=>row.branch_id===branch.id).allowed_radius_m,100);
+        await assert.rejects(db.query('UPDATE sa_branch_office_locations SET allowed_radius_m=5001 WHERE branch_id=$1',[branch.id]),
+            { code:'23514' });
+
+        const oldCheckout = await seed("INSERT INTO emp_attendance(employee_id,date,clock_in,status) VALUES($1,$2,CURRENT_TIMESTAMP,'Present') RETURNING id",
+            [staff.code,addDays(day,-1)]);
+
+        assert.equal((await checkIn(422,staff)).code,'OFFICE_LOCATION_REQUIRED');
+        assert.equal((await checkIn(422,staff,{latitude:91,longitude:0,accuracy:8})).code,'OFFICE_LOCATION_REQUIRED');
+        assert.equal((await checkIn(422,staff,{...gps(0),accuracy:151})).code,'OFFICE_LOW_ACCURACY');
+        const outsideRadius = await checkIn(422,staff,{...gps(101),companyId:unrelatedCompany.id,branchId:otherBranch.id,distanceM:0,allowed_radius_m:5000},day);
+        assert.equal(outsideRadius.code,'OFFICE_OUTSIDE_RADIUS');
+        assert.equal(outsideRadius.distanceM,101);
+        assert.equal(outsideRadius.allowedRadiusM,100);
+        assert.equal(outsideRadius.message,'You must be within 100 metres of your assigned office location to check in.');
+        assert.equal((await seed('SELECT clock_out FROM emp_attendance WHERE id=$1',[oldCheckout.id])).clock_out,null);
+        assert.equal(await seed('SELECT id FROM emp_attendance WHERE employee_id=$1 AND date=$2',[staff.code,day]),undefined);
+        await checkIn(403,staff,{employeeId:outside.code,...gps(0)},day);
+        assert.equal((await checkIn(422,remote,gps(101),day)).code,'OFFICE_OUTSIDE_RADIUS');
+
+        const boundary = await checkIn(201,staff,gps(100),day);
+        assert.equal(boundary.officeVerification.allowedRadiusM,100);
+        assert.equal(boundary.record.employee_id,staff.code);
+        const checkout = await expect(200,'/attendance/check-out',staff,'PUT',{
+            employeeId:staff.code,todayDate:day,eodUpdate:'Completed fixture shift',locationData:'Outside fixture office',...gps(300)
+        });
+        assert.ok(checkout.record.clock_out);
+        for (const actor of [outside,unrestricted]) {
+            assert.ok(!Object.hasOwn(await checkIn(201,actor,{},day),'officeVerification'));
+        }
+        const widened = await expect(200,branchRoute,admin,'PUT',{...settings,allowed_radius_m:300,assignments:selections});
+        assert.equal((await office(branchRoute)).allowed_radius_m,300);
+        assert.deepEqual(widened.assigned_users,assigned.assigned_users);
+        const hrCheckIn = (status, payload) => expect(status,'/hr-attendance/check-in',hr,'POST',{todayDate:day,...payload});
+        assert.equal((await hrCheckIn(422,gps(301))).code,'OFFICE_OUTSIDE_RADIUS');
+        assert.equal((await hrCheckIn(201,gps(250))).officeVerification.allowedRadiusM,300);
+
+        const coordinatorCheckIn = (status, actor, payload) => expect(status,'/coordinator-attendance/check-in',actor,'POST',
+            {coordinatorId:actor.code,todayDate:day,lateReason:'Fixture',...payload});
+        await coordinatorCheckIn(403,coord,{coordinatorId:head.code,...gps(0)});
+        for (const actor of [head,coord]) {
+            assert.equal((await coordinatorCheckIn(422,actor,{})).code,'OFFICE_LOCATION_REQUIRED');
+            assert.equal((await coordinatorCheckIn(422,actor,gps(301))).code,'OFFICE_OUTSIDE_RADIUS');
+            assert.equal(await seed('SELECT id FROM coord_attendance WHERE coordinator_id=$1 AND date=$2',[actor.code,day]),undefined);
+            assert.equal((await coordinatorCheckIn(201,actor,gps(300))).officeVerification.allowedRadiusM,300);
+        }
+
+        // The legacy Coordinator dashboard writes employee attendance only for a linked account.
+        const linked = await employee(coord.code,branch);
+        await db.query('UPDATE sa_employees SET email=$1,shift=$2 WHERE id=$3',[coord.email,shiftName,linked.id]);
+        assert.equal((await checkIn(422,coord,gps(301),day)).code,'OFFICE_OUTSIDE_RADIUS');
+        assert.equal(await seed('SELECT id FROM emp_attendance WHERE employee_id=$1 AND date=$2',[coord.code,day]),undefined);
+        assert.equal((await checkIn(201,coord,gps(300),day)).officeVerification.allowedRadiusM,300);
+
+        await expect(200,siblingRoute,admin,'PUT',{...settings,latitude:1,longitude:1});
+        const disabled = await expect(200,`${branchRoute}/disable`,admin,'PATCH',{companyId:company.id});
+        assert.deepEqual([disabled.is_enabled,disabled.latitude,disabled.longitude,disabled.allowed_radius_m],[false,0,0,300]);
+        assert.deepEqual((await office(branchRoute)).assigned_users,assigned.assigned_users);
+        assert.equal((await office(siblingRoute)).is_enabled,true);
+        assert.ok(!Object.hasOwn(await checkIn(201,staff,{},addDays(day,1)),'officeVerification'));
+
+        const reenabled = await expect(200,branchRoute,admin,'PUT',settings);
+        assert.equal(reenabled.is_enabled,true);
+        assert.equal(reenabled.allowed_radius_m,300);
+        assert.equal(reenabled.assigned_count,6);
+        assert.equal((await checkIn(422,staff,{},addDays(day,2))).code,'OFFICE_LOCATION_REQUIRED');
+        const withoutRemote = selections.filter(row => row !== selections[1]);
+        const removed = await expect(200,branchRoute,admin,'PUT',{...settings,assignments:withoutRemote});
+        assert.equal(removed.assigned_count,5);
+        assert.ok(!Object.hasOwn(await checkIn(201,remote,{},day),'officeVerification'));
+
+        await db.query('UPDATE sa_employees SET branch=$1 WHERE id=$2',[otherBranch.branch_name,staff.id]);
+        assert.equal((await office(branchRoute)).assigned_count,4);
+        assert.ok(!Object.hasOwn(await checkIn(201,staff,{},addDays(day,2)),'officeVerification'));
+        const reassigned = await expect(200,siblingRoute,admin,'PUT',{...settings,assignments:[identity('employee',staff)]});
+        assert.equal(reassigned.assigned_count,1);
+        assert.equal((await checkIn(422,staff,{},addDays(day,3))).code,'OFFICE_LOCATION_REQUIRED');
+        const cleared = await expect(200,siblingRoute,admin,'PUT',{...settings,latitude:1,longitude:1,allowed_radius_m:100,assignments:[]});
+        assert.equal(cleared.assigned_count,0);
+        assert.ok(!Object.hasOwn(await checkIn(201,staff,{},addDays(day,3)),'officeVerification'));
+
     });
 
 });

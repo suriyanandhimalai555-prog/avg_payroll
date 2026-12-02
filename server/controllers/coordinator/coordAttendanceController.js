@@ -1,7 +1,8 @@
+import { OfficeCheckInError, verifyAssignedOffice } from '../../services/officeCheckInService.js';
 import { applicantFor, approvedLeave } from '../../services/leaveService.js';
 import { attendancePunchFields } from '../../utils/attendancePunches.js';
 import { isDateKey, workDate, workTimeZone } from '../../utils/workDate.js';
-import { sendRequestError } from '../../utils/requestError.js';
+import { RequestError, sendRequestError } from '../../utils/requestError.js';
 import pool from '../../config/db.js';
 import initializeCoordAttendanceModel from '../../models/coordinator/CoordAttendance.js';
 
@@ -96,9 +97,8 @@ export const getCoordinatorAttendance = async (req, res) => {
 
 export const checkIn = async (req, res) => {
     try {
-        await initializeCoordAttendanceModel();
         const {
-            coordinatorId,
+            coordinatorId: claimedCoordinatorId,
             todayDate,
             locationData,
             latitude,
@@ -106,11 +106,20 @@ export const checkIn = async (req, res) => {
             accuracy,
             deviceInfo,
             lateReason
-        } = req.body;
+        } = req.body ?? {};
 
-        if (!coordinatorId || !todayDate) {
+        if (typeof claimedCoordinatorId !== 'string' || !claimedCoordinatorId.trim() || !todayDate) {
             return res.status(400).json({ message: 'Coordinator ID and date are required.' });
         }
+
+        if (req.user.role !== 'coordinator') throw new RequestError(403, 'You can only check in under your Coordinator account.');
+        const account = await applicantFor(pool,req.user);
+        const coordinatorId = account.code;
+        if (claimedCoordinatorId.trim().toUpperCase() !== coordinatorId.toUpperCase()) {
+            throw new RequestError(403, 'You can only check in under your Coordinator account.');
+        }
+        const officeVerification = await verifyAssignedOffice(req.user, { latitude, longitude, accuracy });
+        await initializeCoordAttendanceModel();
 
         const openCheck = await pool.query(
             'SELECT id FROM coord_attendance WHERE UPPER(coordinator_id) = UPPER($1) AND clock_out IS NULL LIMIT 1',
@@ -178,8 +187,10 @@ export const checkIn = async (req, res) => {
             ).catch(() => {});
         }
 
-        res.status(201).json({ message: 'Clocked in successfully.', record });
+        res.status(201).json({ message: 'Clocked in successfully.', record, ...(officeVerification && { officeVerification }) });
     } catch (error) {
+        if (error instanceof OfficeCheckInError) return res.status(error.status).json(error.payload);
+        if (error instanceof RequestError) return sendRequestError(res,error,'Failed to clock in.');
         console.error('Coordinator Check-In Error:', error);
         res.status(500).json({ message: 'Failed to clock in.', error: error.message });
     }

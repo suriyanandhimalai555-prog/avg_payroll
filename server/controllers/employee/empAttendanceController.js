@@ -1,3 +1,4 @@
+import { employeeCheckInAccount, OfficeCheckInError, verifyAssignedOffice } from '../../services/officeCheckInService.js';
 import pool from '../../config/db.js';
 
 export const getMyShiftDetails = async (req, res) => {
@@ -47,7 +48,14 @@ export const getAttendanceHistory = async (req, res) => {
 
 export const clockIn = async (req, res) => {
     try {
-        const { employeeId, todayDate, locationData, deviceInfo, lateReason, latitude, longitude, accuracy } = req.body;
+        const { employeeId: claimedId, todayDate, locationData, deviceInfo, lateReason, latitude, longitude, accuracy } = req.body ?? {};
+        const account = await employeeCheckInAccount(req.user, claimedId);
+        if (!account) return res.status(403).json({ message: 'You can only check in under your authorized attendance account.' });
+        const employeeId = account.employee_id;
+        const gps = { latitude, longitude, accuracy };
+        const employeeVerification = await verifyAssignedOffice({ role: 'employee', id: account.id, email: account.email }, gps);
+        const coordinatorVerification = req.user.role === 'coordinator' ? await verifyAssignedOffice(req.user, gps) : null;
+        const officeVerification = employeeVerification || coordinatorVerification;
         
         const doubleCheckQuery = `
             SELECT id FROM emp_attendance 
@@ -170,8 +178,9 @@ export const clockIn = async (req, res) => {
             }
         }
 
-        res.status(201).json({ message: 'Clocked in successfully', record: newRecord });
+        res.status(201).json({ message: 'Clocked in successfully', record: newRecord, ...(officeVerification && { officeVerification }) });
     } catch (error) {
+        if (error instanceof OfficeCheckInError) return res.status(error.status).json(error.payload);
         console.error('Clock In Error:', error);
         res.status(500).json({ message: 'Error processing clock in' });
     }
