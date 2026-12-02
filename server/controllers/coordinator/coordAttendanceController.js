@@ -89,7 +89,7 @@ export const getCoordinatorAttendance = async (req, res) => {
 
         const id = account?.id || (await pool.query('SELECT id FROM sa_coordinators WHERE upper(coordinator_id)=upper($1)', [coordinatorId])).rows[0]?.id;
         const approved_leaves = id ? await approvedLeave(pool, 'coordinator', id) : [];
-        res.status(200).json({ history: result.rows, approved_leaves });
+        res.json({ history: result.rows, approved_leaves, work_date: workDate(), work_time_zone: workTimeZone });
     } catch (error) {
         return sendRequestError(res, error, 'Failed to fetch attendance history.');
     }

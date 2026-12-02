@@ -1,3 +1,4 @@
+import { calculateEmployeePayroll, payrollEmployeeQuery, payrollInputs, payrollPeriods } from '../../services/employeePayrollService.js';
 import { paidStatusSql } from '../../services/leaveService.js';
 import { attendancePunchFields } from '../../utils/attendancePunches.js';
 import { isDateKey, workDate, workTimeZone } from '../../utils/workDate.js';
@@ -22,27 +23,24 @@ const calcDistanceKm = (lat1, lon1, lat2, lon2) => {
 export const getAttendanceOverview = async (req, res) => {
     try {
         const { date, company, branch, department } = req.query;
-        const targetDate = date || workDate();
+        const today = workDate();
+        const targetDate = date || today;
         if (!isDateKey(targetDate)) return res.status(400).json({ message: 'Invalid attendance date.' });
 
-        let empQuery = `
-            SELECT employee_id, first_name, last_name, company, branch, department, location, shift, basic_salary
-            FROM sa_employees
-            WHERE status = 'Active'
-        `;
+        let empQuery = `${payrollEmployeeQuery} WHERE e.status = 'Active'`;
         const empParams = [];
         
         if (company && company !== 'All') {
             empParams.push(company);
-            empQuery += ` AND company = $${empParams.length}`;
+            empQuery += ` AND e.company = $${empParams.length}`;
         }
         if (branch && branch !== 'All') {
             empParams.push(branch);
-            empQuery += ` AND branch = $${empParams.length}`;
+            empQuery += ` AND e.branch = $${empParams.length}`;
         }
         if (department && department !== 'All') {
             empParams.push(department);
-            empQuery += ` AND department = $${empParams.length}`;
+            empQuery += ` AND e.department = $${empParams.length}`;
         }
 
         const empResult = await pool.query(empQuery, empParams);
@@ -59,7 +57,13 @@ export const getAttendanceOverview = async (req, res) => {
             WHERE date = $1 AND employee_id = ANY($2::varchar[])
             ORDER BY clock_in ASC
         `;
-        const attResult = await pool.query(attQuery, [targetDate, empIds]);
+        const periods = payrollPeriods(1, targetDate);
+        // Salary structures are overwritten in place. Older periods have no effective-dated rate.
+        const hasApplicableStructure = periods[0].firstDay === payrollPeriods(1, today)[0].firstDay;
+        const [attResult, inputs] = await Promise.all([
+            pool.query(attQuery, [targetDate, empIds]),
+            hasApplicableStructure ? payrollInputs(employees, periods) : null
+        ]);
         
         const attendanceMap = {};
         attResult.rows.forEach(row => {
@@ -130,12 +134,8 @@ export const getAttendanceOverview = async (req, res) => {
                 absent++;
             }
 
-            let calculatedPay = 0;
-            if (status === 'Present' || status === 'WFH') {
-                calculatedPay = (parseFloat(emp.basic_salary) || 0) / 30;
-            } else if (status === 'Absent (Pending Approval)') {
-                calculatedPay = ((parseFloat(emp.basic_salary) || 0) / 30) / 2;
-            }
+            const payroll = inputs && calculateEmployeePayroll(emp, periods[0], inputs.get(emp.employee_id), today);
+            const perDaySalary = payroll?.grossSalary > 0 && Number.isFinite(payroll.dailyRate) ? payroll.dailyRate : null;
 
             return {
                 id: emp.employee_id,
@@ -152,7 +152,9 @@ export const getAttendanceOverview = async (req, res) => {
                 total_hours,
                 is_working,
                 status,
-                calculated_pay: calculatedPay,
+                per_day_salary: perDaySalary,
+                per_day_salary_status: !inputs ? 'period_unavailable' : perDaySalary === null ? 'not_configured' : 'available',
+                calculated_pay: perDaySalary,
                 daily_logs: logs || [],
                 leave_type: status === 'On Leave' ? leave.leave_type : null,
                 paid_status: status === 'On Leave' ? leave.paid_status : null

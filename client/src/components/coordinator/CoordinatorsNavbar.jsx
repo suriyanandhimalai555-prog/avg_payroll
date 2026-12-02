@@ -97,7 +97,7 @@ const CoordinatorsNavbar = ({
     const roleLabel = isHead ? 'Coordinator Head' : 'Coordinator';
 
     return (
-        <header className="avg-navbar">
+        <header className="avg-navbar" data-tour="workspace-navigation">
             <div className="avg-toolbar">
                 <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-5 flex-1 min-w-0">
                     <button type="button" aria-label="Open dashboard"

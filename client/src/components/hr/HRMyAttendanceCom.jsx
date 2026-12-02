@@ -1,8 +1,8 @@
+import AttendanceCalendar from '../attendance/AttendanceCalendar';
+import { dateAtWork, dateKey, defaultWorkZone, historyDays, monthLabel, moveMonth } from '../attendance/attendanceDays';
 import OfficeCheckInFeedback from '../attendance/OfficeCheckInFeedback';
 import useOfficeCheckInFeedback from '../attendance/useOfficeCheckInFeedback';
-import { leavePaymentLabel } from '../leave/leavePaymentLabel.js';
-import { leaveOnDate } from '../leave/leaveCalendar';
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import Countdown from 'react-countdown';
 import {
@@ -30,7 +30,9 @@ const HRMyAttendanceCom = () => {
     const [fullHistory, setFullHistory] = useState([]);
     const [holidays, setHolidays] = useState([]);
     const [shiftDetails, setShiftDetails] = useState(null);
-    const [joiningDate, setJoiningDate] = useState(null);
+    const [joiningDate, setJoiningDate] = useState('');
+    const [workTimeZone, setWorkTimeZone] = useState(defaultWorkZone);
+    const [attendanceError, setAttendanceError] = useState('');
 
     // Accordion State
     const [expandedDates, setExpandedDates] = useState([]);
@@ -60,31 +62,23 @@ const HRMyAttendanceCom = () => {
             return;
         }
         try {
-            const [attRes, hrListRes, shiftRes, holRes] = await Promise.all([
+            const [attRes, holRes] = await Promise.all([
                 axios.get(
                     `${import.meta.env.VITE_API_URL}/api/hr-attendance/${hrIdentifier}`,
                     { headers: { Authorization: `Bearer ${sessionStorage.getItem('token')}` } }
                 ),
-                axios.get(`${import.meta.env.VITE_API_URL}/api/sa-hr-users`).catch(() => ({ data: [] })),
-                axios.get(`${import.meta.env.VITE_API_URL}/api/sa-shifts`).catch(() => ({ data: [] })),
-                axios.get(`${import.meta.env.VITE_API_URL}/api/leave/holidays`).catch(() => ({ data: [] }))
+                axios.get(`${import.meta.env.VITE_API_URL}/api/leave/holidays`, { headers: { Authorization: `Bearer ${sessionStorage.getItem('token')}` } }).catch(() => ({ data: [], failed: true }))
             ]);
 
             const fetchedHistory = attRes.data?.history || (Array.isArray(attRes.data) ? attRes.data : []);
             setFullHistory(fetchedHistory);
+            setWorkTimeZone(attRes.data?.work_time_zone || defaultWorkZone);
+            setAttendanceError(holRes.failed ? 'The company holiday calendar could not load.' : '');
             setApprovedLeaves(attRes.data?.approved_leaves || []);
             setHolidays(holRes.data || []);
 
-            // Establish HR Joining Date for Calendar Boundary
-            const allHrs = hrListRes.data || [];
-            const currentHr = allHrs.find(h => h.hr_id === user?.hr_id || h.email === user?.email) || user;
-            
-            const joinStr = currentHr?.joining_date || currentHr?.created_at || user?.joining_date || user?.created_at;
-            if (joinStr) {
-                const jd = new Date(joinStr);
-                jd.setHours(0, 0, 0, 0); // Normalize to midnight
-                setJoiningDate(jd);
-            }
+            setJoiningDate(attRes.data?.joined_on || dateKey(user?.joining_date || user?.created_at));
+            setShiftDetails(attRes.data?.shift || null);
 
             const todayDateStr = new Date().toLocaleDateString('en-CA');
             const todays = fetchedHistory.filter(record => {
@@ -104,12 +98,8 @@ const HRMyAttendanceCom = () => {
             });
             setCompletedMsToday(previousMs);
 
-            const hrShiftName = currentHr?.shift;
-            const allShifts = shiftRes.data || [];
-            const assignedShift = allShifts.find(s => s.shift_name === hrShiftName) || allShifts[0] || null;
-            setShiftDetails(assignedShift);
-
         } catch (error) {
+            setAttendanceError('Attendance history could not load.');
             console.error('Error fetching HR attendance data', error);
         } finally {
             setLoading(false);
@@ -295,131 +285,17 @@ const HRMyAttendanceCom = () => {
     };
 
     // Build standard month options based on the past 12 months
-    const monthOptions = useMemo(() => {
-        const options = [];
-        const curr = new Date();
-        for (let i = 0; i < 12; i++) {
-            const d = new Date(curr.getFullYear(), curr.getMonth() - i, 1);
-            options.push(`${d.toLocaleString('en-US', { month: 'long' })} ${d.getFullYear()}`);
-        }
-        if (!selectedMonthYear && options.length > 0) setSelectedMonthYear(options[0]);
-        return options;
-    }, [selectedMonthYear]);
-
-    // ====================================================================================
-    // ADVANCED DATE CONTINUITY GENERATOR: 
-    // Constructs an unbroken timeline mapping missing days to "Absent", "Week Off" or "Holiday"
-    // ====================================================================================
-    const getDisplayedHistory = () => {
-        let startDate, endDate;
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-
-        if (activeTab === 'today') {
-            startDate = new Date(today);
-            endDate = new Date(today);
-        } else if (activeTab === 'history' || activeTab === 'timesheet') {
-            startDate = new Date(today);
-            startDate.setDate(today.getDate() - 9); // Last 10 days
-            endDate = new Date(today);
-        } else if (activeTab === 'monthly' && selectedMonthYear) {
-            const [monthStr, yearStr] = selectedMonthYear.split(' ');
-            const monthIdx = new Date(`${monthStr} 1, ${yearStr}`).getMonth();
-            startDate = new Date(yearStr, monthIdx, 1);
-            endDate = new Date(yearStr, monthIdx + 1, 0);
-            if (endDate > today) endDate = new Date(today); // Cap at today
-        } else {
-            startDate = new Date(today);
-            endDate = new Date(today);
-        }
-
-        // ==================================================================
-        // ONBOARDING BOUNDARY LOGIC
-        // Prevent showing "Absent" for days before the HR member joined.
-        // ==================================================================
-        if (joiningDate && startDate < joiningDate) {
-            startDate = new Date(joiningDate);
-        }
-
-        const dateArray = [];
-        for (let d = new Date(endDate); d >= startDate; d.setDate(d.getDate() - 1)) {
-            dateArray.push(new Date(d));
-        }
-
-        const displayData = dateArray.map(dateObj => {
-            const dateStr = dateObj.toLocaleDateString('en-CA');
-            const sessions = fullHistory.filter(r => new Date(r.date).toLocaleDateString('en-CA') === dateStr);
-            const holidayRecord = holidays.find(h => new Date(h.holiday_date).toLocaleDateString('en-CA') === dateStr && h.status !== 'Draft');
-
-            let totalMins = 0;
-            let first_clock_in = null;
-            let last_clock_out = null;
-            let late_minutes = 0;
-            let is_working = false;
-
-            if (sessions.length > 0) {
-                sessions.sort((a, b) => new Date(a.clock_in) - new Date(b.clock_in));
-                first_clock_in = sessions[0].clock_in;
-                const lastSession = sessions[sessions.length - 1];
-                last_clock_out = lastSession.clock_out;
-                is_working = !lastSession.clock_out;
-                late_minutes = sessions[0].late_minutes || 0;
-
-                sessions.forEach(s => {
-                    if (s.total_hours && s.total_hours !== 'In Progress' && s.total_hours !== 'Missed Checkout') {
-                        const [h, m] = s.total_hours.replace(' Hrs', '').split(':').map(Number);
-                        if (!isNaN(h)) totalMins += (h * 60) + (m || 0);
-                    }
-                });
-            }
-
-            let total_hours_sum = null;
-            if (totalMins > 0) {
-                const hrs = Math.floor(totalMins / 60).toString().padStart(2, '0');
-                const mins = (totalMins % 60).toString().padStart(2, '0');
-                total_hours_sum = `${hrs}:${mins} Hrs`;
-            }
-
-            // Core Status Evaluation Logic
-            const leave = leaveOnDate(approvedLeaves, dateStr);
-            let status = 'Absent';
-            if (sessions.length > 0) {
-                status = late_minutes > 0 ? 'Late' : 'Present';
-            } else if (holidayRecord) {
-                status = (holidayRecord.type === 'WEEKLY_OFF' || holidayRecord.type === 'Weekend Holiday') ? 'Week Off' : 'Holiday';
-            } else if (dateObj.getDay() === 0 || dateObj.getDay() === 6) {
-                status = 'Week Off'; // Fallback if weekend generation was not run
-            } else if (leave) {
-                status = 'On Leave';
-            }
-
-            return {
-                date: dateObj.toISOString(),
-                dateStr: dateStr,
-                sessions: sessions,
-                first_clock_in,
-                last_clock_out,
-                is_working,
-                late_minutes,
-                total_hours_sum,
-                status,
-                leaveName: status === 'On Leave' ? `${leave.leave_type} · ${leavePaymentLabel('Approved', leave.paid_status)}` : null,
-                holidayName: holidayRecord ? holidayRecord.holiday_name : null
-            };
-        });
-
-        // Filter Logic
-        let finalData = displayData;
-        if (activeTab === 'history' && historyFilterStatus !== 'All') {
-            finalData = finalData.filter(g => g.status === historyFilterStatus || (historyFilterStatus === 'Late' && g.status === 'Late'));
-        }
-        return finalData;
-    };
+    const workToday = dateAtWork(new Date(), workTimeZone);
+    const monthKeys = Array.from({ length:12 }, (_, index) => moveMonth(workToday,-index));
+    const monthOptions = monthKeys.map(monthLabel);
+    const reportMonth = monthKeys[monthOptions.indexOf(selectedMonthYear)] || monthKeys[0];
+    const attendanceData = { history:fullHistory, holidays, leaves:approvedLeaves, joining:joiningDate, role:'hr', today:workToday };
+    const displayedHistory = historyDays(attendanceData,activeTab,reportMonth,historyFilterStatus);
 
     const toggleAccordion = (idStr) => setExpandedDates(prev => prev.includes(idStr) ? prev.filter(d => d !== idStr) : [...prev, idStr]);
     
     const formatTime = (timestamp) => !timestamp ? '—' : new Date(timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-    const formatDate = (dateString) => new Date(dateString).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const formatDate = (dateString) => new Date(dateString).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
     
     const format12Hour = (time24) => {
         if (!time24) return '—';
@@ -519,6 +395,29 @@ const HRMyAttendanceCom = () => {
             </div>
         );
     }
+
+    const attendanceActions = (
+        <>
+            <Button tour="attendance-check-in"
+                variant="outline"
+                icon={FaSignInAlt}
+                onClick={handleCheckIn}
+                disabled={isClockedIn || isActionLoading}
+                className={`avg-action w-full sm:w-auto shadow-sm text-sm py-2.5 rounded-xl transition-all ${isClockedIn ? 'border-slate-200 text-slate-400 bg-slate-50' : 'border-green-500 text-green-600 hover:bg-green-500 hover:text-white'}`}
+            >
+                {isActionLoading ? 'Processing...' : (isClockedIn ? 'Shift Active' : (hasWorkedToday ? 'Resume Shift' : 'Clock In'))}
+            </Button>
+            <Button tour="attendance-check-out"
+                variant="primary"
+                icon={FaSignOutAlt}
+                onClick={initiateCheckOut}
+                disabled={!isClockedIn || isActionLoading}
+                className={`avg-action w-full sm:w-auto shadow-sm border-none text-sm py-2.5 rounded-xl transition-all ${!isClockedIn ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-red-600 hover:bg-red-700 focus:ring-red-600 shadow-lg shadow-red-500/20'}`}
+            >
+                {isPendingOldCheckout ? 'Resolve Pending Checkout' : 'Clock Out'}
+            </Button>
+        </>
+    );
 
     return (
         <div className="space-y-5 sm:space-y-6 pb-10 relative w-full overflow-hidden">
@@ -663,36 +562,22 @@ const HRMyAttendanceCom = () => {
                         <p className="text-xs sm:text-sm text-slate-500 mt-1 truncate">Manage your daily logs, timesheets, and view shift rules.</p>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 w-full md:w-auto shrink-0">
-                        <Button
-                            variant="outline"
-                            icon={FaSignInAlt}
-                            onClick={handleCheckIn}
-                            disabled={isClockedIn || isActionLoading}
-                            className={`avg-action w-full sm:w-auto shadow-sm text-sm py-2.5 rounded-xl transition-all ${isClockedIn ? 'border-slate-200 text-slate-400 bg-slate-50' : 'border-green-500 text-green-600 hover:bg-green-500 hover:text-white'}`}
-                        >
-                            {isActionLoading ? 'Processing...' : (isClockedIn ? 'Shift Active' : (hasWorkedToday ? 'Resume Shift' : 'Clock In'))}
-                        </Button>
-                        <Button
-                            variant="primary"
-                            icon={FaSignOutAlt}
-                            onClick={initiateCheckOut}
-                            disabled={!isClockedIn || isActionLoading}
-                            className={`avg-action w-full sm:w-auto shadow-sm border-none text-sm py-2.5 rounded-xl transition-all ${!isClockedIn ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-red-600 hover:bg-red-700 focus:ring-red-600 shadow-lg shadow-red-500/20'}`}
-                        >
-                            {isPendingOldCheckout ? 'Resolve Pending Checkout' : 'Clock Out'}
-                        </Button>
-                    </div>
+                    {activeTab !== 'today' && (
+                        <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 w-full md:w-auto shrink-0">
+                            {attendanceActions}
+                        </div>
+                    )}
                 </div>
             </div>
 
-            <OfficeCheckInFeedback status={officeCheckIn.status} />
+            {activeTab !== 'today' && <OfficeCheckInFeedback status={officeCheckIn.status} />}
 
             {/* ==================== TABS ==================== */}
-            <div className="avg-panel flex overflow-x-auto gap-2 p-1 bg-white rounded-xl shadow-sm border border-slate-100 custom-scrollbar pb-1">
+            <div data-tour="attendance-tabs" className="avg-panel flex overflow-x-auto gap-2 p-1 bg-white rounded-xl shadow-sm border border-slate-100 custom-scrollbar pb-1">
                 {tabsNav.map((tab) => (
                     <button
                         key={tab.id}
+                        aria-pressed={activeTab === tab.id}
                         onClick={() => setActiveTab(tab.id)}
                         className={`avg-action flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-lg text-xs sm:text-[13px] font-semibold transition-all whitespace-nowrap shrink-0 ${activeTab === tab.id
                             ? 'bg-gradient-to-r from-[#0437cc] to-[#1f56d6] text-white shadow-md shadow-[#0437cc]/20'
@@ -704,13 +589,9 @@ const HRMyAttendanceCom = () => {
                     </button>
                 ))}
             </div>
-
-            {/* ==================== MAIN LAYOUT ==================== */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
-
-                {/* ==================== LEFT: TODAY'S WIDGET ==================== */}
+            <div className={activeTab === 'today' ? 'avg-today-workspace' : 'grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6'}>
                 <div className="lg:col-span-1">
-                    <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden h-full flex flex-col">
+                    <div className="avg-panel avg-attendance-live relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden h-full flex flex-col">
                         <div className={`absolute -top-24 -right-24 w-56 h-56 rounded-full blur-3xl pointer-events-none transition-colors duration-500 ${isClockedIn ? 'bg-green-200/30' : 'bg-[#0437cc]/[0.04]'}`}></div>
 
                         {/* Header */}
@@ -719,12 +600,19 @@ const HRMyAttendanceCom = () => {
                                 <span className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
                                     <FaClock className="text-[#0437cc] text-sm" />
                                 </span>
-                                <h2 className="text-sm sm:text-[15px] font-bold text-[#010a1f]">Today's Status</h2>
+                                <h2 className="text-sm sm:text-[15px] font-bold text-[#010a1f]">Current shift</h2>
                             </div>
                             <span className="text-[10px] font-bold text-slate-500 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/70 shadow-sm shrink-0 uppercase tracking-wider">
                                 {new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}
                             </span>
                         </div>
+
+                        {activeTab === 'today' && (
+                            <div className="avg-current-shift-actions">
+                                <div>{attendanceActions}</div>
+                                <OfficeCheckInFeedback status={officeCheckIn.status} />
+                            </div>
+                        )}
 
                         <div className="relative p-5 flex-1 flex flex-col">
 
@@ -773,7 +661,7 @@ const HRMyAttendanceCom = () => {
                                 )}
 
                                 {/* Clock Icon with Progress Ring */}
-                                <div className="relative mt-2 mb-5">
+                                <div data-tour="attendance-clock" className="relative mt-2 mb-5">
                                     {isClockedIn && !isPendingOldCheckout && (
                                         <div className="absolute inset-0 rounded-full" style={{ background: 'conic-gradient(from 0deg, #0437cc, #22c55e, #0437cc)', padding: '3px', animation: 'ringRotate 3s linear infinite' }}>
                                             <div className="w-full h-full rounded-full bg-white"></div>
@@ -901,7 +789,8 @@ const HRMyAttendanceCom = () => {
                                             : 'text-slate-500 bg-slate-50 border-slate-200'
                                         }`}>
                                         {isClockedIn && <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>}
-                                        {isClockedIn ? 'Currently Working' : (hasWorkedToday ? 'Shift Paused / Completed' : 'Not Checked In')}
+                                        {activeTab === 'today' && isPendingOldCheckout ? 'Previous shift awaiting checkout'
+                                            : isClockedIn ? 'Currently Working' : hasWorkedToday ? 'Shift Paused / Completed' : 'Not Checked In'}
                                     </div>
                                 </div>
                             </div>
@@ -932,6 +821,10 @@ const HRMyAttendanceCom = () => {
                 </div>
 
                 {/* ==================== RIGHT: DYNAMIC CONTENT ==================== */}
+                {activeTab === 'today' ? (
+                    <AttendanceCalendar data={attendanceData} shift={shiftDetails?.shift_name}
+                        timeZone={workTimeZone} error={attendanceError} retry={fetchAttendanceData} />
+                ) : (
                 <div className="lg:col-span-2">
                     <div className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col h-full">
 
@@ -942,11 +835,10 @@ const HRMyAttendanceCom = () => {
                                     <span className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
                                         {activeTab === 'monthly' ? <FaCalendarAlt className="text-[#0437cc] text-sm" />
                                             : activeTab === 'timesheet' ? <FaTasks className="text-[#0437cc] text-sm" />
-                                                : activeTab === 'today' ? <FaCalendarDay className="text-[#0437cc] text-sm" />
-                                                    : <FaHistory className="text-[#0437cc] text-sm" />}
+                                                : <FaHistory className="text-[#0437cc] text-sm" />}
                                     </span>
                                     <h2 className="text-sm sm:text-[15px] font-bold text-[#010a1f] truncate">
-                                        {activeTab === 'monthly' ? 'Monthly Records' : activeTab === 'timesheet' ? 'Timesheet Logs' : activeTab === 'today' ? "Today's Logs" : 'History (Last 10 Days)'}
+                                        {activeTab === 'monthly' ? 'Monthly Records' : activeTab === 'timesheet' ? 'Timesheet Logs' : 'History (Last 10 Days)'}
                                     </h2>
                                 </div>
                                 <p className="text-[11px] text-slate-400 mt-1 truncate pl-10">
@@ -988,7 +880,7 @@ const HRMyAttendanceCom = () => {
 
                             {activeTab === 'monthly' && (
                                 <select
-                                    value={selectedMonthYear}
+                                    value={selectedMonthYear || monthOptions[0]}
                                     onChange={(e) => setSelectedMonthYear(e.target.value)}
                                     className="text-[11px] font-semibold text-[#010a1f] border border-slate-200 px-3 py-2 rounded-xl hover:bg-slate-50 transition-colors bg-white outline-none cursor-pointer w-full md:w-auto shrink-0 shadow-sm"
                                 >
@@ -1003,7 +895,7 @@ const HRMyAttendanceCom = () => {
                         <div className="avg-table-wrap overflow-x-auto flex-1 w-full custom-scrollbar">
                             {activeTab === 'timesheet' ? (
                                 <div className="p-4 sm:p-5">
-                                    {getDisplayedHistory().length === 0 ? (
+                                    {displayedHistory.length === 0 ? (
                                         <div className="text-center py-12">
                                             <div className="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center mx-auto mb-3">
                                                 <FaTasks className="text-xl text-slate-300" />
@@ -1012,7 +904,7 @@ const HRMyAttendanceCom = () => {
                                         </div>
                                     ) : (
                                         <div className="space-y-3">
-                                            {getDisplayedHistory().map((group, idx) => {
+                                            {displayedHistory.map((group, idx) => {
                                                 const isExpanded = expandedDates.includes(`ts-${group.dateStr}`);
                                                 return (
                                                     <div key={idx} className={`border rounded-2xl overflow-hidden shadow-sm transition-all duration-300 ${isExpanded ? 'border-[#0437cc]/30 shadow-md shadow-[#0437cc]/5' : 'border-slate-200 hover:border-slate-300'}`}>
@@ -1112,7 +1004,7 @@ const HRMyAttendanceCom = () => {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100">
-                                        {getDisplayedHistory().length === 0 ? (
+                                        {displayedHistory.length === 0 ? (
                                             <tr>
                                                 <td colSpan="6" className="px-4 py-12 text-center">
                                                     <div className="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center mx-auto mb-3">
@@ -1122,7 +1014,7 @@ const HRMyAttendanceCom = () => {
                                                 </td>
                                             </tr>
                                         ) : (
-                                            getDisplayedHistory().map((group, i) => (
+                                            displayedHistory.map((group, i) => (
                                                 <React.Fragment key={i}>
                                                     <tr
                                                         className="hover:bg-slate-50/60 transition-colors cursor-pointer group"
@@ -1265,6 +1157,7 @@ const HRMyAttendanceCom = () => {
                     </div>
                 </div>
 
+                )}
             </div>
         </div>
     );

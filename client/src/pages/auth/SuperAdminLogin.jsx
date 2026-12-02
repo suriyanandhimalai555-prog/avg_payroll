@@ -42,7 +42,7 @@ const SuperAdminLogin = () => {
 
     if (authLoading) {
         return (
-            <AuthenticationLayout>
+            <AuthenticationLayout admin>
                 <div className="avg-auth-loading" role="status">
                 <div className="w-10 h-10 border-3 border-[#0437cc]/20 border-t-[#0437cc] rounded-full animate-spin"></div>
                 <p className="text-sm font-bold text-[#0437cc] uppercase tracking-widest">Loading Portal...</p>
@@ -104,14 +104,14 @@ const SuperAdminLogin = () => {
     };
 
     return (
-        <AuthenticationLayout back={
+        <AuthenticationLayout admin back={
             <button
                 type="button"
                 onClick={() => navigate('/login')}
                 className="avg-auth-back"
             >
                 <FaArrowLeft className="text-xs" />
-                <span>Back to Login</span>
+                <span>Back to staff sign-in</span>
             </button>
         }>
             <div className="avg-auth-form">
@@ -132,11 +132,12 @@ const SuperAdminLogin = () => {
                     <div className="space-y-5">
                         <div className="space-y-1.5">
                             <label htmlFor="email" className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider">
-                                Admin Email
+                                Admin email
                             </label>
                             <Input
                                 type="email"
                                 name="email"
+                                autoComplete="username"
                                 placeholder="superadmin@company.com"
                                 icon={FaEnvelope}
                                 value={credentials.email}
@@ -148,13 +149,14 @@ const SuperAdminLogin = () => {
 
                         <div className="space-y-1.5">
                             <label htmlFor="password" className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider">
-                                Master Password
+                                Password
                             </label>
                             <Input
                                 type="password"
                                 accessiblePasswordToggle
                                 name="password"
-                                placeholder="Enter your master password"
+                                autoComplete="current-password"
+                                placeholder="Enter your password"
                                 icon={FaLock}
                                 value={credentials.password}
                                 onChange={handleChange}
@@ -183,7 +185,7 @@ const SuperAdminLogin = () => {
                                 </span>
                             ) : (
                                 <span className="flex items-center justify-center gap-2">
-                                    <FaShieldAlt className="text-sm" /> Secure Login
+                                    <FaShieldAlt className="text-sm" /> Sign in as Super Admin
                                 </span>
                             )}
                         </Button>

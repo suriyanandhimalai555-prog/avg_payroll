@@ -11,6 +11,7 @@ const Button = ({
     icon: Icon,
     className = '',
     fullWidth = false,
+    tour,
 }) => {
     const baseStyles =
         'relative inline-flex items-center justify-center font-semibold tracking-tight transition-all duration-200 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98] select-none min-w-0 max-w-full overflow-hidden';
@@ -38,6 +39,7 @@ const Button = ({
 
     return (
         <button
+            data-tour={tour}
             type={type}
             onClick={onClick}
             disabled={isDisabled}

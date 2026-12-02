@@ -1,173 +1,126 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { FaUserShield, FaUserTie, FaUsers, FaUser, FaShieldAlt, FaArrowRight } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
+import {
+    FaArrowRight, FaBars, FaCalendarCheck, FaClock, FaFileInvoiceDollar, FaMapMarkerAlt,
+    FaRoute, FaUser, FaUserShield, FaUsers, FaUserTie
+} from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
+import { ThemeSwitcher } from '../workspace/WorkspaceNavigation';
+import './website.css';
 
-const HeroCom = () => {
-    const navigate = useNavigate();
+const roles = [
+    ['employee','Employee','Personal attendance, leave, and payslips',FaUser],
+    ['hr','HR','Employee records and attendance workflows',FaUsers],
+    ['coordinator','Coordinator','Field visits and coordinator attendance',FaRoute],
+    ['manager','Manager','Team summaries and available approvals',FaUserTie],
+    ['superadmin','Super Admin','Organization and payroll administration',FaUserShield]
+];
+
+const features = [
+    ['Employee management','Organize employee records, roles, departments, and branches.',FaUsers],
+    ['Attendance and shifts','Review punches, assignments, and the workday’s attendance history.',FaClock],
+    ['Office check-in','Configure a location and radius for the users assigned to check in there.',FaMapMarkerAlt],
+    ['Leave management','Manage requests, balances, and paid or unpaid approval decisions.',FaCalendarCheck],
+    ['Payroll and payslips','Manage salary structures, payroll periods, and payslip access.',FaFileInvoiceDollar],
+    ['Client visits and live tracking','Review recorded visits and available routes within your role’s scope.',FaRoute]
+];
+
+function Wordmark() {
+    return <a href="#top" className="avg-site-wordmark"><img src="/logo.jpg" alt="" width="36" height="36" /> AVG Payroll</a>;
+}
+
+const menuLinks = <><a href="#features">Features</a><a href="#portals">Workspaces</a></>;
+
+function ProductPreview() {
+    return (
+        <figure className="avg-site-preview" aria-labelledby="avg-preview-caption">
+            <figcaption id="avg-preview-caption"><FaCalendarCheck aria-hidden="true" /> Attendance workspace</figcaption>
+            <div className="avg-site-preview-body">
+                <div className="avg-site-preview-summary"><p>My Attendance & Shifts</p><span>Monthly calendar</span></div>
+                <div className="avg-site-preview-keys">
+                    {[
+                        ['P','Present','present'], ['PL','Paid Leave','leave'], ['WO','Weekly Off','off'],
+                        ['UL','Unpaid Leave','unpaid']
+                    ].map(([code,label,tone]) => <div key={code} data-tone={tone}><strong>{code}</strong><span>{label}</span></div>)}
+                </div>
+                <div className="avg-site-preview-row"><span><FaClock aria-hidden="true" /> First In / Last Out</span><span>Workday punches</span></div>
+                <div className="avg-site-preview-row"><span><FaCalendarCheck aria-hidden="true" /> Timesheet &amp; EOD</span><span>Shift summaries</span></div>
+                <div className="avg-site-preview-row"><span><FaMapMarkerAlt aria-hidden="true" /> Office check-in</span><span>Assigned users</span></div>
+            </div>
+        </figure>
+    );
+}
+
+export default function HeroCom() {
     const { user } = useAuth();
-
-    const handleRoleNavigation = (role) => {
-        if (user && user.role === role) {
-            if (role === 'superadmin') return navigate('/superadmin');
-            if (role === 'manager') return navigate('/manager');
-            if (role === 'hr') return navigate('/hr');
-            if (role === 'coordinator') return navigate('/coordinator');
-            if (role === 'employee') return navigate('/employee');
-        }
-
-        if (role === 'superadmin') {
-            navigate('/portal/superadmin-secure-auth');
-        } else {
-            navigate(`/login?role=${role}`, { state: { role } });
-        }
-    };
-
-    const roleCards = [
-        {
-            id: 'superadmin',
-            label: 'System Admin',
-            tagline: 'Master system control',
-            icon: FaUserShield,
-            onClick: () => handleRoleNavigation('superadmin'),
-        },
-        {
-            id: 'manager',
-            label: 'Manager Login',
-            tagline: 'Team & approvals',
-            icon: FaUserTie,
-            onClick: () => handleRoleNavigation('manager'),
-        },
-        {
-            id: 'hr',
-            label: 'HR Login',
-            tagline: 'People operations',
-            icon: FaUsers,
-            onClick: () => handleRoleNavigation('hr'),
-        },
-        {
-            id: 'coordinator',
-            label: 'Coordinator Login',
-            tagline: 'Field & team coordination',
-            icon: FaShieldAlt,
-            onClick: () => handleRoleNavigation('coordinator'),
-        },
-        {
-            id: 'employee',
-            label: 'Employee Login',
-            tagline: 'Self-service portal',
-            icon: FaUser,
-            onClick: () => handleRoleNavigation('employee'),
-        },
-    ];
+    const destination = role => user?.role === role ? `/${role}` :
+        role === 'superadmin' ? '/portal/superadmin-secure-auth' : `/login?role=${role}`;
+    const signIn = user ? `/${user.role}` : '/login';
 
     return (
-        <div
-            className="relative flex flex-col items-center justify-center min-h-screen px-4 py-12 sm:py-16 overflow-hidden bg-slate-50"
-            style={{ fontFamily: "'DM Sans', sans-serif" }}
-        >
-            <style>
-                {`@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800;900&display=swap');`}
-            </style>
-
-            <div className="absolute top-0 left-0 w-full h-96 bg-gradient-to-br from-[#0437cc]/10 via-[#0437cc]/5 to-transparent -translate-y-20 transform skew-y-3 -z-10 pointer-events-none"></div>
-            <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[30rem] h-[30rem] bg-[#0437cc] rounded-full blur-[120px] opacity-[0.10] pointer-events-none"></div>
-            <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-[#f77704]/[0.06] rounded-full blur-3xl -z-10 translate-x-1/3 translate-y-1/3 pointer-events-none"></div>
-            <div className="absolute top-0 left-0 w-[300px] h-[300px] bg-[#0437cc]/[0.06] rounded-full blur-3xl -z-10 -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
-
-            <div
-                className="absolute inset-0 -z-10 opacity-[0.035] pointer-events-none"
-                style={{
-                    backgroundImage:
-                        'linear-gradient(to right, #010a1f 1px, transparent 1px), linear-gradient(to bottom, #010a1f 1px, transparent 1px)',
-                    backgroundSize: '48px 48px',
-                    maskImage: 'radial-gradient(ellipse at center, black 40%, transparent 80%)',
-                    WebkitMaskImage: 'radial-gradient(ellipse at center, black 40%, transparent 80%)',
-                }}
-            ></div>
-
-            <div className="relative z-10 flex flex-col items-center text-center w-full max-w-4xl">
-
-                <div className="relative mb-8 sm:mb-10 animate-in fade-in zoom-in-95 duration-700">
-                    <div className="absolute inset-0 bg-[#0437cc]/20 rounded-3xl blur-2xl scale-110"></div>
-                    <div className="absolute inset-0 rounded-3xl border border-[#0437cc]/20 animate-ping opacity-30" style={{ animationDuration: '3s' }}></div>
-                    <div className="relative p-3 rounded-3xl bg-white border border-[#0437cc]/10 shadow-2xl shadow-[#0437cc]/10">
-                        <img
-                            src="/logo.jpg"
-                            alt="Company Logo"
-                            className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 object-cover rounded-2xl"
-                        />
+        <div id="top" className="avg-site">
+            <header className="avg-site-nav">
+                <div className="avg-site-container">
+                    <Wordmark />
+                    <nav className="avg-site-desktop" aria-label="Site navigation">{menuLinks}</nav>
+                    <div className="avg-site-nav-actions">
+                        <ThemeSwitcher />
+                        <Link className="avg-site-link avg-site-nav-signin" to={signIn}>{user ? 'Dashboard' : 'Sign in'}</Link>
+                        <details className="avg-site-mobile">
+                            <summary aria-label="Open navigation"><FaBars aria-hidden="true" /></summary>
+                            <nav aria-label="Mobile site navigation" onClick={event => {
+                                if (event.target.closest('a')) event.currentTarget.parentElement.open = false;
+                            }}>
+                                {menuLinks}
+                                <Link to={signIn}>{user ? 'Dashboard' : 'Sign in'}</Link>
+                            </nav>
+                        </details>
                     </div>
                 </div>
+            </header>
 
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm mb-5 sm:mb-6 animate-in fade-in slide-in-from-bottom-2 duration-700">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-                    <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-[0.15em]">
-                        Secure Portal Access
-                    </span>
-                </div>
+            <main>
+                <section className="avg-site-hero avg-site-container" aria-labelledby="avg-site-title">
+                    <div>
+                        <p className="avg-site-category">Workforce management and payroll</p>
+                        <h1 id="avg-site-title">Manage attendance, leave, and payroll in one workspace.</h1>
+                        <p className="avg-site-hero-copy">Give employees, HR, and field teams a workspace for their day-to-day records. Manage attendance and pay from the same platform.</p>
+                        <div className="avg-site-actions">
+                            <a href="#portals" className="avg-site-button">Find your workspace <FaArrowRight aria-hidden="true" /></a>
+                            <a href="#features" className="avg-site-link">Explore features</a>
+                        </div>
+                    </div>
+                    <ProductPreview />
+                </section>
 
-                <h1 className="font-heading text-3xl sm:text-5xl md:text-6xl font-black text-[#010a1f] mb-4 sm:mb-5 tracking-tight leading-[1.1] animate-in fade-in slide-in-from-bottom-3 duration-700">
-                    Welcome to{' '}
-                    <span className="relative inline-block">
-                        <span className="relative z-10 text-[#0437cc]">AVG</span>{' '}
-                        <span className="relative z-10 text-[#984409]">Payroll</span>
-                        <span className="absolute -bottom-1 sm:-bottom-2 left-0 right-0 h-1.5 sm:h-2 bg-gradient-to-r from-[#0437cc]/30 via-[#f77704]/30 to-transparent rounded-full blur-sm"></span>
-                    </span>
-                </h1>
+                <section id="features" className="avg-site-product" aria-labelledby="avg-site-features">
+                    <div className="avg-site-container">
+                        <h2 id="avg-site-features">Tools for each part of the workday</h2>
+                        <div className="avg-site-features">
+                            {features.map(([title,description,Icon]) => (
+                                <article key={title}>
+                                    <Icon aria-hidden="true" />
+                                    <div><h3>{title}</h3><p>{description}</p></div>
+                                </article>
+                            ))}
+                        </div>
+                    </div>
+                </section>
 
-                <p className="text-slate-600 max-w-xl mb-10 sm:mb-12 text-sm sm:text-base md:text-lg font-medium leading-relaxed animate-in fade-in slide-in-from-bottom-4 duration-700 px-2">
-                    Select your designated role to securely access the centralized management and payroll portal.
-                </p>
+                <section id="portals" className="avg-site-portals avg-site-container" aria-labelledby="avg-site-workspaces">
+                    <div><h2 id="avg-site-workspaces">Choose your workspace</h2><p>Use the role assigned to your account.</p></div>
+                    <div className="avg-site-role-list">
+                        {roles.map(([role,title,description,Icon]) => <Link key={role} to={destination(role)} className="avg-site-role">
+                            <Icon aria-hidden="true" /><span><strong>{title}</strong><small>{description}</small></span>
+                            <FaArrowRight aria-hidden="true" />
+                        </Link>)}
+                    </div>
+                </section>
+            </main>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 w-full max-w-3xl animate-in fade-in slide-in-from-bottom-5 duration-700">
-                    {roleCards.map((role, index) => {
-                        const Icon = role.icon;
-                        const isLastOdd = roleCards.length % 2 === 1 && index === roleCards.length - 1;
-
-                        return (
-                            <button
-                                key={role.id}
-                                type="button"
-                                onClick={role.onClick}
-                                className={`group relative flex items-center gap-4 w-full text-left bg-white border border-slate-200 rounded-2xl px-5 py-4 sm:px-6 sm:py-5 transition-all duration-300 hover:border-[#0437cc]/40 hover:shadow-[0_12px_30px_-10px_rgba(4,55,204,0.25)] hover:-translate-y-1 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0437cc]/40 focus-visible:ring-offset-2 overflow-hidden ${
-                                    isLastOdd ? 'sm:col-span-2 sm:max-w-[calc(50%-0.625rem)] sm:mx-auto' : ''
-                                }`}
-                            >
-                                <span className="absolute inset-0 bg-gradient-to-br from-[#0437cc]/[0.03] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></span>
-
-                                <span className="relative shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-slate-50 to-white border border-slate-200 flex items-center justify-center shadow-sm group-hover:from-[#0437cc] group-hover:to-[#1f56d6] group-hover:border-[#0437cc] transition-all duration-300">
-                                    <Icon className="text-lg sm:text-xl text-[#010a1f] group-hover:text-white transition-colors duration-300" />
-                                </span>
-
-                                <span className="relative flex flex-col min-w-0 flex-1">
-                                    <span className="text-[15px] sm:text-base font-bold text-[#010a1f] group-hover:text-[#0437cc] transition-colors duration-300 truncate">
-                                        {role.label}
-                                    </span>
-                                    <span className="text-[11px] sm:text-xs font-semibold text-slate-600 mt-0.5 truncate">
-                                        {role.tagline}
-                                    </span>
-                                </span>
-
-                                <span className="relative shrink-0 w-8 h-8 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-400 group-hover:bg-[#0437cc] group-hover:border-[#0437cc] group-hover:text-white transition-all duration-300 group-hover:translate-x-0.5">
-                                    <FaArrowRight className="text-[10px]" />
-                                </span>
-                            </button>
-                        );
-                    })}
-                </div>
-
-                <div className="flex items-center justify-center gap-3 mt-10 sm:mt-14 animate-in fade-in duration-1000">
-                    <span className="h-px w-8 sm:w-12 bg-slate-200"></span>
-                    <p className="text-[10px] sm:text-[11px] font-bold text-slate-600 uppercase tracking-[0.15em] text-center">
-                        © {new Date().getFullYear()} AVG Prime Tech
-                    </p>
-                    <span className="h-px w-8 sm:w-12 bg-slate-200"></span>
-                </div>
-
-            </div>
+            <footer className="avg-site-footer"><div className="avg-site-container">
+                <Wordmark /><p>© {new Date().getFullYear()} AVG Prime Tech</p>
+                <nav aria-label="Footer navigation">{menuLinks}<Link to={signIn}>{user ? 'Dashboard' : 'Sign in'}</Link></nav>
+            </div></footer>
         </div>
     );
-};
-
-export default HeroCom;
+}

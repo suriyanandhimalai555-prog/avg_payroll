@@ -329,7 +329,7 @@ const EmployeeLeaveManagementCom = () => {
             )}
 
             {/* ==================== PAGE HEADER ==================== */}
-            <div className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div data-tour="personal-leave" className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
 
                 <div className="relative min-w-0">
@@ -345,7 +345,7 @@ const EmployeeLeaveManagementCom = () => {
             {loadError && <p role="alert" className="bg-red-50 text-red-700 rounded-lg p-3">{loadError}</p>}
             {!loadError && !policy && <p className="bg-amber-50 text-amber-700 rounded-lg p-3">No leave policy is configured for this account.</p>}
             {/* ==================== TABS ==================== */}
-            <div className="avg-panel flex overflow-x-auto gap-2 p-1 bg-white rounded-xl shadow-sm border border-slate-100 custom-scrollbar pb-1">
+            <div data-tour="leave-navigation" className="avg-panel flex overflow-x-auto gap-2 p-1 bg-white rounded-xl shadow-sm border border-slate-100 custom-scrollbar pb-1">
                 {tabs.map((tab) => (
                     <button
                         key={tab.id}

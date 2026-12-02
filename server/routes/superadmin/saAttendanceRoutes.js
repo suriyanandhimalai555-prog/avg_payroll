@@ -11,7 +11,7 @@ import {
 
 const router = express.Router();
 
-router.get('/overview', authenticateToken, getAttendanceOverview);
+router.get('/overview', authenticateToken, requireRole('superadmin'), getAttendanceOverview);
 router.get('/history', authenticateToken, getAttendanceHistoryLogs);
 router.get('/live-tracking', authenticateToken, requireRole('superadmin'), getLiveTrackingData);
 router.get('/roaming/:attendanceId', authenticateToken, requireRole('superadmin'), getSessionRoamingLogs);

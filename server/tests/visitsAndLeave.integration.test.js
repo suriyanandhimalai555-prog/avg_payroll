@@ -448,6 +448,92 @@ test('visits and leave with an isolated PostgreSQL server', { skip: !configured 
         await expect(403,`${coordURL}?include_punch_times=1`,unrelated);
     });
 
+    await t.test('personal calendar history is scoped and returns canonical work dates and punches', async () => {
+        const day = addDays(activeDate,-17);
+        await db.query(`INSERT INTO emp_attendance(employee_id,date,status,clock_in,clock_out,total_hours)
+            VALUES($1,$2,'Present','2026-01-20 19:00','2026-01-21 04:00','09:00 Hrs')`, [staff.code,day]);
+        await expect(401,`/attendance/${staff.code}`);
+        await expect(403,`/attendance/${staff.code}`,outside);
+        await expect(403,`/attendance/${staff.code}`,coord);
+        assert.deepEqual((await expect(200,`/attendance/${coord.code}`,coord)).history,[]);
+        const own = await expect(200,`/attendance/${staff.code}`,staff);
+        assert.equal(own.work_date,activeDate);
+        const punch = own.history.find(row=>row.work_date===day);
+        assert.ok(Date.parse(punch.punch_out) > Date.parse(punch.punch_in));
+        assert.equal(punch.work_time_zone,own.work_time_zone);
+        await expect(200,`/attendance/${staff.code}`,admin);
+        const eodUpdate = 'Calendar and timesheet share this recorded summary.';
+        await expect(200,'/attendance/eod-update',staff,'PUT',{recordId:punch.id,eodUpdate});
+        const refreshed = await expect(200,`/attendance/${staff.code}`,staff);
+        assert.equal(refreshed.history.find(row=>row.id===punch.id).eod_update,eodUpdate);
+
+        const hrId = (await seed('SELECT hr_id FROM sa_hr_users WHERE id=$1',[hr.id])).hr_id;
+        const shiftName = `HR calendar shift ${suffix}`;
+        await db.query("INSERT INTO sa_work_shifts(company_id,shift_name,shift_type,status) VALUES($1,$2,'Fixed','Active')",[company.id,shiftName]);
+        await db.query('UPDATE sa_hr_users SET shift=$1,joining_date=$2 WHERE id=$3',[shiftName,day,hr.id]);
+        const hrHistory = await expect(200,`/hr-attendance/${hrId}`,hr);
+        assert.equal(hrHistory.work_date,activeDate);
+        assert.equal(hrHistory.joined_on,day);
+        assert.equal(hrHistory.shift.shift_name,shiftName);
+        await expect(403,`/hr-attendance/${staff.code}`,hr);
+        assert.equal((await expect(200,`/coordinator-attendance/${coord.code}`,coord)).work_date,activeDate);
+        assert.equal((await expect(200,`/coordinator-attendance/${head.code}`,head)).work_date,activeDate);
+        await expect(403,`/coordinator-attendance/${coord.code}`,head);
+    });
+
+    await t.test('attendance overview returns the authorized payroll rate independently of day status', async () => {
+        const first = await employee(`SAL-${suffix}`,branch);
+        const second = await employee(`SALTWO-${suffix}`,otherBranch);
+        const unconfigured = await employee(`SALNONE-${suffix}`,branch);
+        await db.query('UPDATE sa_employees SET basic_salary=18550,hra=8125,conveyance=800,monthly_salary=99000 WHERE id=$1',[first.id]);
+        await db.query('UPDATE sa_employees SET basic_salary=21000,hra=6200,medical=650 WHERE id=$1',[second.id]);
+        await db.query('UPDATE sa_employees SET basic_salary=0,monthly_salary=49000 WHERE id=$1',[unconfigured.id]);
+
+        const month = activeDate.slice(0,7);
+        const days = [10,11,12,13].map(day => `${month}-${day}`);
+        await db.query(`INSERT INTO emp_attendance(employee_id,date,status,clock_in,clock_out,total_hours)
+            VALUES($1,$2,'Present',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,'04:00 Hrs')`,[first.code,days[0]]);
+        await db.query(`INSERT INTO emp_leave_requests(employee_id,leave_type,from_date,to_date,total_days,reason,status,paid_status,applicant_role)
+            VALUES($1,'Casual Leave',$2,$2,1,'Salary fixture','Approved','Paid','employee'),
+                  ($1,'Sick Leave',$3,$3,1,'Salary fixture','Approved','Unpaid','employee')`,[first.code,days[1],days[2]]);
+
+        const branchHoliday = Array.from({length:7},(_,index) => `${month}-${14+index}`)
+            .find(date => [1,2,3,4,5].includes(new Date(date).getUTCDay()));
+        await db.query(`INSERT INTO sa_holidays(company_id,branch_id,holiday_name,holiday_date,type,status)
+            VALUES($1,$2,'Payroll calendar fixture',$3,'Public Holiday','Active')`,[company.id,otherBranch.id,branchHoliday]);
+
+        const get = (date, branchName) => `/sa-attendance/overview?${new URLSearchParams({
+            date,company:company.company_name,department:'Operations',...(branchName && {branch:branchName})
+        })}`;
+        await expect(401,get(days[0]));
+        for (const actor of [first,hr,manager,coord,head]) await expect(403,get(days[0]),actor);
+        const payslips = await expect(200,'/sa-payslips',admin);
+        const firstSlip = payslips.find(row=>row.employee_id===first.code);
+        const secondSlip = payslips.find(row=>row.employee_id===second.code);
+        assert.notEqual(firstSlip.dailyRate,secondSlip.dailyRate);
+        assert.equal(secondSlip.holidayDays,firstSlip.holidayDays+1);
+
+        for (const [i,date] of days.entries()) {
+            const { records } = await expect(200,get(date,branch.branch_name),admin);
+            const row = records.find(record=>record.employee_id===first.code);
+            const missing = records.find(record=>record.employee_id===unconfigured.code);
+            assert.equal(row.status,['Present','On Leave','On Leave','Absent'][i]);
+            assert.equal(row.paid_status,[null,'Paid','Unpaid',null][i]);
+            assert.equal(row.per_day_salary,firstSlip.dailyRate);
+            assert.equal(row.calculated_pay,firstSlip.dailyRate);
+            assert.equal(row.per_day_salary_status,'available');
+            assert.equal(missing.per_day_salary,null);
+            assert.equal(missing.per_day_salary_status,'not_configured');
+            assert.ok(!records.some(record=>record.employee_id===second.code));
+        }
+        const { records:other } = await expect(200,get(days[0],otherBranch.branch_name),admin);
+        assert.equal(other.find(record=>record.employee_id===second.code).per_day_salary,secondSlip.dailyRate);
+        const lastMonth = addDays(`${month}-01`,-1);
+        const { records:historical } = await expect(200,get(lastMonth,branch.branch_name),admin);
+        assert.equal(historical.find(record=>record.employee_id===first.code).per_day_salary,null);
+        assert.equal(historical.find(record=>record.employee_id===first.code).per_day_salary_status,'period_unavailable');
+    });
+
     await t.test('the office migration replaces the fixed constraint and preserves saved radius and roster on reinitialization', async () => {
         const client = await db.connect();
         const schema = `office_migration_${suffix}`;

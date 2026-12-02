@@ -1,11 +1,10 @@
-import HeroCom from "../../components/website/HeroCom";
+import WorkspaceShell from '../../components/workspace/WorkspaceShell';
+import HeroCom from '../../components/website/HeroCom';
 
-const Index = () => {
-    return (
-        <main className="min-h-screen bg-[#010a1f]">
-            <HeroCom />
-        </main>
-    );
-};
+const Index = () => (
+    <WorkspaceShell role="website">
+        <HeroCom />
+    </WorkspaceShell>
+);
 
 export default Index;

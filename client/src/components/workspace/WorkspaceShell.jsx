@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import './workspace.css';
+import WorkspaceTour from './WorkspaceTour';
 
 import { WorkspaceAppearance, appearanceStorageKey, readAppearance, storeAppearance } from './workspaceAppearance';
 
 const systemQuery = '(prefers-color-scheme: dark)';
 
-const WorkspaceShell = ({ role, children }) => {
+const WorkspaceShell = ({ role, children, tourReady = true }) => {
     const [appearance, setPreference] = useState(readAppearance);
     const [systemDark, setSystemDark] = useState(() => window.matchMedia(systemQuery).matches);
 
@@ -33,7 +34,7 @@ const WorkspaceShell = ({ role, children }) => {
     return (
         <div className="avg-workspace" data-workspace-role={role} data-theme={theme} data-appearance={appearance}>
             <WorkspaceAppearance.Provider value={{ appearance, chooseAppearance }}>
-                {children}
+                <WorkspaceTour role={role} ready={tourReady}>{children}</WorkspaceTour>
             </WorkspaceAppearance.Provider>
         </div>
     );

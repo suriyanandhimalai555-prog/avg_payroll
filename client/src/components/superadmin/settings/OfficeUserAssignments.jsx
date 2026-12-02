@@ -42,7 +42,7 @@ export default function OfficeUserAssignments({ users, selectedKeys, setSelected
 
     return (
         <div className="space-y-5">
-            <section aria-labelledby="office-assign-users" className="space-y-3">
+            <section data-tour="office-assign-users" aria-labelledby="office-assign-users" className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 id="office-assign-users" className="font-semibold">Assign Users</h3>
                     <p aria-live="polite" className="text-sm font-semibold">{selected.length} selected</p>

@@ -1,3 +1,7 @@
+import { attendancePunchFields } from '../../utils/attendancePunches.js';
+import { applicantFor } from '../../services/leaveService.js';
+import { sendRequestError } from '../../utils/requestError.js';
+import { workDate, workTimeZone } from '../../utils/workDate.js';
 import { employeeCheckInAccount, OfficeCheckInError, verifyAssignedOffice } from '../../services/officeCheckInService.js';
 import pool from '../../config/db.js';
 
@@ -33,16 +37,21 @@ export const getMyShiftDetails = async (req, res) => {
 export const getAttendanceHistory = async (req, res) => {
     try {
         const { employeeId } = req.params;
-        const query = `
-            SELECT * FROM emp_attendance 
-            WHERE employee_id = $1 
-            ORDER BY date DESC, clock_in DESC;
-        `;
-        const result = await pool.query(query, [employeeId]);
-        res.status(200).json({ history: result.rows });
+        const calendar = { work_date: workDate(), work_time_zone: workTimeZone };
+        if (req.user.role !== 'superadmin' && !await employeeCheckInAccount(req.user, employeeId)) {
+            // The Coordinator dashboard still requests its legacy employee history, even without a linked employee.
+            if (req.user.role === 'coordinator' && (await applicantFor(pool,req.user)).code === employeeId) {
+                return res.json({ history: [], ...calendar });
+            }
+            return res.status(403).json({ message: 'Attendance history is outside your scope.' });
+        }
+        const result = await pool.query(`
+            SELECT a.*, ${attendancePunchFields('a', '$2')}
+            FROM emp_attendance a WHERE a.employee_id=$1
+            ORDER BY a.date DESC, a.clock_in DESC`, [employeeId, workTimeZone]);
+        res.json({ history: result.rows, ...calendar });
     } catch (error) {
-        console.error('Fetch Attendance Error:', error);
-        res.status(500).json({ message: 'Error fetching attendance history.' });
+        return sendRequestError(res,error,'Error fetching attendance history.');
     }
 };
 

@@ -31,6 +31,25 @@ const getSafeDateStr = (dateVal) => {
     return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
 };
 
+const dailySalaryExportColumn = 'Per-Day Salary (₹)';
+const dailySalaryDecimal = new Intl.NumberFormat('en-IN', { useGrouping: false, maximumFractionDigits: 2 });
+const dailySalaryUnavailable = {
+    period_unavailable: 'No saved salary rate for this payroll period',
+    not_configured: 'Salary is not configured',
+    unsupported_role: 'This role has no calculated payroll rate'
+};
+
+function attendanceWorksheet(rows) {
+    const sheet = XLSX.utils.json_to_sheet(rows);
+    const column = Object.keys(rows[0]).indexOf(dailySalaryExportColumn);
+    rows.forEach((row, index) => {
+        if (!Number.isFinite(row[dailySalaryExportColumn])) return;
+        const cell = sheet[XLSX.utils.encode_cell({ r:index + 1, c:column })];
+        cell.z = '"₹"#,##0.00';
+    });
+    return sheet;
+}
+
 const SuperAdminAttendanceOverviewCom = () => {
     const { user } = useAuth();
     const [attendanceData, setAttendanceData] = useState([]);
@@ -156,10 +175,6 @@ const SuperAdminAttendanceOverviewCom = () => {
                         ? `${String(Math.floor(totalMins / 60)).padStart(2, '0')}:${String(totalMins % 60).padStart(2, '0')} Hrs`
                         : null;
 
-                    const monthlySal = parseFloat(coord.monthly_salary || coord.basic_salary || 0);
-                    const dailyRate = monthlySal > 0 ? monthlySal / 30 : 0;
-                    const calculatedPay = sessions.length > 0 ? Math.round(dailyRate) : 0;
-
                     return {
                         id: coord.id,
                         employee_id: coord.coordinator_id,
@@ -174,7 +189,8 @@ const SuperAdminAttendanceOverviewCom = () => {
                         last_clock_out: lastClockOut,
                         is_working: isWorking,
                         total_hours: totalHoursStr,
-                        calculated_pay: calculatedPay,
+                        per_day_salary: null,
+                        per_day_salary_status: 'unsupported_role',
                         status,
                         paid_status: leave?.paid_status,
                         daily_logs: sessions,
@@ -557,10 +573,9 @@ const SuperAdminAttendanceOverviewCom = () => {
         return new Date(timestamp).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
     };
 
-    const formatCurrency = (amount) => {
-        if (amount === undefined || amount === null) return '₹0';
-        return `₹${parseFloat(amount).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
-    };
+    const formatCurrency = (amount) => amount.toLocaleString('en-IN', {
+        style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2
+    });
 
     const getStatusStyle = (status) => {
         switch (status) {
@@ -597,7 +612,7 @@ const SuperAdminAttendanceOverviewCom = () => {
         'Check In': record.first_clock_in ? formatTime(record.first_clock_in) : 'Not Clocked In',
         'Check Out': record.is_working ? 'Working...' : (record.last_clock_out ? formatTime(record.last_clock_out) : 'Not Clocked Out'),
         'Total Hours': record.is_working ? 'Working...' : (record.total_hours || '0:00 Hrs'),
-        'Est. Daily Pay (₹)': Math.round(record.calculated_pay || 0),
+        [dailySalaryExportColumn]: Number.isFinite(record.per_day_salary) ? Number(dailySalaryDecimal.format(record.per_day_salary)) : '—',
         'Status': record.status
     });
 
@@ -614,7 +629,6 @@ const SuperAdminAttendanceOverviewCom = () => {
         const absentCount = rows.filter((r) => r.status === 'Absent').length;
         const pendingCount = rows.filter((r) => r.status === 'Absent (Pending Approval)').length;
         const leaveCount = rows.filter((r) => r.status === 'On Leave').length;
-        const totalPay = rows.reduce((sum, r) => sum + (Math.round(r.calculated_pay) || 0), 0);
 
         return {
             'ID': 'SUMMARY',
@@ -629,7 +643,7 @@ const SuperAdminAttendanceOverviewCom = () => {
             'Check In': '',
             'Check Out': '',
             'Total Hours': `${presentCount + wfhCount} Present / ${absentCount} Absent / ${pendingCount} Pending / ${leaveCount} Leave`,
-            'Est. Daily Pay (₹)': totalPay,
+            [dailySalaryExportColumn]: '',
             'Status': `Total Records: ${rows.length}`
         };
     };
@@ -641,7 +655,7 @@ const SuperAdminAttendanceOverviewCom = () => {
             const wb = XLSX.utils.book_new();
             const overallRows = filteredRecords.map(buildExportRow);
             overallRows.push(buildSummaryTotals(filteredRecords));
-            const overallSheet = XLSX.utils.json_to_sheet(overallRows);
+            const overallSheet = attendanceWorksheet(overallRows);
             XLSX.utils.book_append_sheet(wb, overallSheet, 'Overall Summary');
 
             const uniqueCompanies = [...new Set(filteredRecords.map((r) => r.company).filter(Boolean))];
@@ -650,7 +664,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                 if (companyRows.length === 0) return;
                 const rows = companyRows.map(buildExportRow);
                 rows.push(buildSummaryTotals(companyRows));
-                const ws = XLSX.utils.json_to_sheet(rows);
+                const ws = attendanceWorksheet(rows);
                 let sheetName = sanitizeSheetName(company);
                 let suffix = 1;
                 while (wb.SheetNames.includes(sheetName)) {
@@ -688,7 +702,7 @@ const SuperAdminAttendanceOverviewCom = () => {
                         <th className="px-5 py-3 font-bold whitespace-nowrap">Employee</th>
                         <th className="px-5 py-3 font-bold whitespace-nowrap">Department &amp; Shift</th>
                         <th className="px-5 py-3 font-bold whitespace-nowrap">Time Log</th>
-                        <th className="px-5 py-3 font-bold text-right whitespace-nowrap">Est. Daily Pay</th>
+                        <th className="px-5 py-3 font-bold text-right whitespace-nowrap">Per-Day Salary</th>
                         <th className="px-5 py-3 font-bold text-center whitespace-nowrap">Status</th>
                         <th className="px-5 py-3 font-bold text-right whitespace-nowrap">Actions</th>
                     </tr>
@@ -745,12 +759,13 @@ const SuperAdminAttendanceOverviewCom = () => {
                                 </div>
                             </td>
                             <td className="px-5 py-3.5 text-right">
-                                {record.status === 'Absent' || record.status === 'On Leave' ? (
-                                    <span className="text-sm font-bold text-slate-300">—</span>
+                                {!Number.isFinite(record.per_day_salary) ? (
+                                    <span className="text-sm font-semibold text-slate-500"
+                                        title={dailySalaryUnavailable[record.per_day_salary_status]}>—</span>
                                 ) : (
                                     <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-black text-green-700 bg-green-50 px-2.5 py-1 rounded-lg border border-green-200 whitespace-nowrap tabular-nums">
                                         <FaMoneyBillWave className="text-[10px] text-green-600" />
-                                        {formatCurrency(record.calculated_pay)}
+                                        {formatCurrency(record.per_day_salary)}
                                     </span>
                                 )}
                             </td>

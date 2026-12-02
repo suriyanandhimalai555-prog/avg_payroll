@@ -1,6 +1,7 @@
 import { useContext } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FaChevronRight, FaAdjust } from 'react-icons/fa';
+import { FaChevronRight, FaAdjust, FaQuestionCircle } from 'react-icons/fa';
+import { WorkspaceTourContext } from './workspaceTourContext';
 import { WorkspaceAppearance, appearanceOptions } from './workspaceAppearance';
 
 const labels = {
@@ -43,6 +44,7 @@ export const WorkspaceBreadcrumbs = () => {
 };
 
 export const ThemeSwitcher = () => {
+    const guide = useContext(WorkspaceTourContext);
     const { appearance, chooseAppearance } = useContext(WorkspaceAppearance);
 
     const closeMenu = (menu) => {
@@ -51,7 +53,21 @@ export const ThemeSwitcher = () => {
     };
 
     return (
-        <details
+        <>
+            {guide && <details className="avg-appearance avg-tour-menu" data-tour="workspace-help"
+                onKeyDown={event => { if (event.key === 'Escape') closeMenu(event.currentTarget); }}>
+                <summary aria-label="Guided Tours" title="Guided Tours"><FaQuestionCircle aria-hidden="true" /></summary>
+                <fieldset className="avg-tour-options">
+                    <legend>Guided Tours</legend>
+                    {[guide.dashboard, ...guide.sections].map(tour => (
+                        <button type="button" key={tour.path} onClick={event => {
+                            closeMenu(event.currentTarget.closest('details'));
+                            guide.start(tour);
+                        }}>{tour.title}{tour.path === guide.route && tour !== guide.dashboard ? ' · This page' : ''}</button>
+                    ))}
+                </fieldset>
+            </details>}
+        <details data-tour="workspace-appearance"
             className="avg-appearance"
             onKeyDown={(event) => {
                 if (event.key === 'Escape' && event.currentTarget.open) closeMenu(event.currentTarget);
@@ -78,5 +94,6 @@ export const ThemeSwitcher = () => {
                 ))}
             </fieldset>
         </details>
+        </>
     );
 };

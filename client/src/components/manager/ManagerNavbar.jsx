@@ -3,7 +3,7 @@ import { FaBars, FaAlignLeft } from 'react-icons/fa';
 
 const ManagerNavbar = ({ toggleMobileSidebar, toggleDesktopSidebar, isDesktopCollapsed }) => {
     return (
-        <header className="avg-navbar">
+        <header className="avg-navbar" data-tour="workspace-navigation">
             <div className="avg-toolbar">
 
                 {/* Left side - navigation */}
