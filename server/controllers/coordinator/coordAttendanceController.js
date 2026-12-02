@@ -1,5 +1,6 @@
 import { applicantFor, approvedLeave } from '../../services/leaveService.js';
-import { isDateKey, workDate } from '../../utils/workDate.js';
+import { attendancePunchFields } from '../../utils/attendancePunches.js';
+import { isDateKey, workDate, workTimeZone } from '../../utils/workDate.js';
 import { sendRequestError } from '../../utils/requestError.js';
 import pool from '../../config/db.js';
 import initializeCoordAttendanceModel from '../../models/coordinator/CoordAttendance.js';
@@ -75,11 +76,14 @@ export const getCoordinatorAttendance = async (req, res) => {
             return res.status(403).json({ message: 'Attendance history is outside your scope.' });
         }
 
+        const params = [coordinatorId];
+        const punchFields = req.query.include_punch_times === '1'
+            ? `, ${attendancePunchFields('a', `$${params.push(workTimeZone)}`)}` : '';
         const result = await pool.query(
-            `SELECT * FROM coord_attendance
+            `SELECT a.*${punchFields} FROM coord_attendance a
              WHERE UPPER(coordinator_id) = UPPER($1)
              ORDER BY date DESC, clock_in DESC`,
-            [coordinatorId]
+            params
         );
 
         const id = account?.id || (await pool.query('SELECT id FROM sa_coordinators WHERE upper(coordinator_id)=upper($1)', [coordinatorId])).rows[0]?.id;
