@@ -1,3 +1,5 @@
+import OfficeCheckInFeedback from '../attendance/OfficeCheckInFeedback';
+import useOfficeCheckInFeedback from '../attendance/useOfficeCheckInFeedback';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -60,6 +62,7 @@ const CoordinatorsDashboardCom = () => {
 
     const [loading, setLoading] = useState(true);
     const [isActionLoading, setIsActionLoading] = useState(false);
+    const officeCheckIn = useOfficeCheckInFeedback();
     const [todayLogs, setTodayLogs] = useState([]);
     const [fullHistory, setFullHistory] = useState([]);
     const [shiftDetails, setShiftDetails] = useState(null);
@@ -98,7 +101,7 @@ const CoordinatorsDashboardCom = () => {
         return `${osName} - ${browserName}`;
     };
 
-    const fetchLocationData = () => {
+    const fetchLocationData = (forCheckIn = false) => {
         return new Promise((resolve) => {
             if (!navigator.geolocation) {
                 resolve({ address: 'Location Unavailable (Browser unsupported)', latitude: null, longitude: null, accuracy: null });
@@ -122,7 +125,7 @@ const CoordinatorsDashboardCom = () => {
                     console.warn('Geolocation failed:', error.message);
                     resolve({ address: 'Location Unavailable (Check Device Settings)', latitude: null, longitude: null, accuracy: null });
                 },
-                { enableHighAccuracy: false, timeout: 20000, maximumAge: 30000 }
+                { enableHighAccuracy: forCheckIn, timeout: 20000, maximumAge: forCheckIn ? 0 : 30000 }
             );
         });
     };
@@ -426,13 +429,14 @@ const CoordinatorsDashboardCom = () => {
             return;
         }
 
+        officeCheckIn.clear();
         setIsActionLoading(true);
         try {
-            const locObj = await fetchLocationData();
+            const locObj = await fetchLocationData(true);
             const deviceData = getDeviceInfo();
             const todayDate = getSafeDateStr(now);
 
-            await axios.post(`${import.meta.env.VITE_API_URL}/api/attendance/check-in`, {
+            const { data } = await axios.post(`${import.meta.env.VITE_API_URL}/api/attendance/check-in`, {
                 employeeId: userIdentifier,
                 todayDate,
                 locationData: locObj.address,
@@ -443,10 +447,15 @@ const CoordinatorsDashboardCom = () => {
                 lateReason: providedLateReason
             }, getAuthConfig());
 
+            officeCheckIn.complete(data.officeVerification);
             setIsLateModalOpen(false);
             setLateReasonInput('');
             await fetchDashboardData();
         } catch (error) {
+            if (officeCheckIn.showError(error)) {
+                setIsLateModalOpen(false);
+                return;
+            }
             if (error.response?.status === 428 && error.response?.data?.message === 'LATE_REASON_REQUIRED') {
                 setIsLateModalOpen(true);
             } else {
@@ -908,6 +917,7 @@ const CoordinatorsDashboardCom = () => {
                     </div>
                 </div>
             </div>
+            <OfficeCheckInFeedback status={officeCheckIn.status} />
 
             <div className="avg-metrics grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4 lg:gap-5">
                 {topCards.map((card, index) => (

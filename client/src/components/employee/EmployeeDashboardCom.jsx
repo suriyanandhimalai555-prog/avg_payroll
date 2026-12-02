@@ -1,3 +1,5 @@
+import OfficeCheckInFeedback from '../attendance/OfficeCheckInFeedback';
+import useOfficeCheckInFeedback from '../attendance/useOfficeCheckInFeedback';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -50,6 +52,7 @@ const getGreeting = () => {
 };
 
 const EmployeeDashboardCom = () => {
+    const officeCheckIn = useOfficeCheckInFeedback();
     const { user } = useAuth();
     const navigate = useNavigate();
 
@@ -98,7 +101,7 @@ const EmployeeDashboardCom = () => {
     };
 
     // --- Geolocation Helper (Laptop/Wi-Fi friendly, returns structured coords + address) ---
-    const fetchLocationData = () => {
+    const fetchLocationData = (forCheckIn = false) => {
         return new Promise((resolve) => {
             if (!navigator.geolocation) {
                 resolve({ address: 'Location Unavailable (Browser unsupported)', latitude: null, longitude: null, accuracy: null });
@@ -122,7 +125,7 @@ const EmployeeDashboardCom = () => {
                     console.warn("Geolocation failed:", error.message);
                     resolve({ address: 'Location Unavailable (Check Device Settings)', latitude: null, longitude: null, accuracy: null });
                 },
-                { enableHighAccuracy: false, timeout: 20000, maximumAge: 30000 }
+                { enableHighAccuracy: forCheckIn, timeout: 20000, maximumAge: forCheckIn ? 0 : 30000 }
             );
         });
     };
@@ -420,13 +423,14 @@ const EmployeeDashboardCom = () => {
             return;
         }
 
+        officeCheckIn.clear();
         setIsActionLoading(true);
         try {
-            const locObj = await fetchLocationData();
+            const locObj = await fetchLocationData(true);
             const deviceData = getDeviceInfo();
             const todayDate = getSafeDateStr(now);
 
-            await axios.post(`${import.meta.env.VITE_API_URL}/api/attendance/check-in`, {
+            const { data } = await axios.post(`${import.meta.env.VITE_API_URL}/api/attendance/check-in`, {
                 employeeId: user.employee_id,
                 todayDate: todayDate,
                 locationData: locObj.address,
@@ -437,10 +441,15 @@ const EmployeeDashboardCom = () => {
                 lateReason: providedLateReason
             }, getAuthConfig());
 
+            officeCheckIn.complete(data.officeVerification);
             setIsLateModalOpen(false);
             setLateReasonInput('');
             await fetchDashboardData();
         } catch (error) {
+            if (officeCheckIn.showError(error)) {
+                setIsLateModalOpen(false);
+                return;
+            }
             if (error.response?.status === 428 && error.response?.data?.message === 'LATE_REASON_REQUIRED') {
                 setIsLateModalOpen(true);
             } else {
@@ -770,6 +779,8 @@ const EmployeeDashboardCom = () => {
                     </div>
                 </div>
             </div>
+
+            <OfficeCheckInFeedback status={officeCheckIn.status} />
 
             {/* ==================== STAT CARDS ==================== */}
             <div className="avg-metrics grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4 lg:gap-5">

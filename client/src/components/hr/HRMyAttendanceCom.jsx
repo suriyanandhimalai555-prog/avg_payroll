@@ -1,3 +1,5 @@
+import OfficeCheckInFeedback from '../attendance/OfficeCheckInFeedback';
+import useOfficeCheckInFeedback from '../attendance/useOfficeCheckInFeedback';
 import { leavePaymentLabel } from '../leave/leavePaymentLabel.js';
 import { leaveOnDate } from '../leave/leaveCalendar';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -14,6 +16,7 @@ import Button from '../../components/common/Button';
 import { useAuth } from '../../context/AuthContext';
 
 const HRMyAttendanceCom = () => {
+    const officeCheckIn = useOfficeCheckInFeedback();
     const { user } = useAuth();
     const [activeTab, setActiveTab] = useState('today');
 
@@ -171,17 +174,17 @@ const HRMyAttendanceCom = () => {
             }
             navigator.geolocation.getCurrentPosition(
                 async (position) => {
-                    const { latitude, longitude } = position.coords;
+                    const { latitude, longitude, accuracy } = position.coords;
                     try {
                         const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
                         const data = await response.json();
-                        resolve(`${data.display_name} (Lat: ${latitude.toFixed(4)}, Lng: ${longitude.toFixed(4)})`);
+                        resolve({ address: `${data.display_name} (Lat: ${latitude.toFixed(4)}, Lng: ${longitude.toFixed(4)})`, latitude, longitude, accuracy });
                     } catch (err) {
-                        resolve(`Lat: ${latitude.toFixed(4)}, Lng: ${longitude.toFixed(4)}`);
+                        resolve({ address: `Lat: ${latitude.toFixed(4)}, Lng: ${longitude.toFixed(4)}`, latitude, longitude, accuracy });
                     }
                 },
-                () => {
-                    reject('Location access is strictly required to punch in/out.');
+                error => {
+                    reject(error.code === 1 ? 'Location permission was denied. Allow location access and try again.' : 'Location access is strictly required to punch in/out.');
                 },
                 { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
             );
@@ -199,23 +202,27 @@ const HRMyAttendanceCom = () => {
             return;
         }
 
+        officeCheckIn.clear();
         setIsActionLoading(true);
         try {
-            const locationData = await fetchLocationData();
+            const { address: locationData, latitude, longitude, accuracy } = await fetchLocationData();
             const deviceData = getDeviceInfo();
             const todayDate = now.toLocaleDateString('en-CA');
 
-            await axios.post(
+            const { data } = await axios.post(
                 `${import.meta.env.VITE_API_URL}/api/hr-attendance/check-in`,
                 {
                     todayDate,
                     locationData,
+                    latitude, longitude, accuracy,
                     deviceInfo: deviceData
                 },
                 { headers: { Authorization: `Bearer ${sessionStorage.getItem('token')}` } }
             );
+            officeCheckIn.complete(data.officeVerification);
             await fetchAttendanceData();
         } catch (error) {
+            if (officeCheckIn.showError(error)) return;
             alert(typeof error === 'string' ? error : error.response?.data?.message || 'Error clocking in');
         } finally {
             setIsActionLoading(false);
@@ -231,7 +238,7 @@ const HRMyAttendanceCom = () => {
         setIsSubmittingEod(true);
         setIsActionLoading(true);
         try {
-            const locationData = await fetchLocationData();
+            const { address: locationData } = await fetchLocationData();
             const deviceData = getDeviceInfo();
             const recordToClose = activeSession;
             const targetDate = new Date(recordToClose.date).toLocaleDateString('en-CA');
@@ -678,6 +685,8 @@ const HRMyAttendanceCom = () => {
                     </div>
                 </div>
             </div>
+
+            <OfficeCheckInFeedback status={officeCheckIn.status} />
 
             {/* ==================== TABS ==================== */}
             <div className="avg-panel flex overflow-x-auto gap-2 p-1 bg-white rounded-xl shadow-sm border border-slate-100 custom-scrollbar pb-1">

@@ -5,6 +5,7 @@ const Input = ({
     label,
     name,
     type = 'text',
+    step,
     placeholder,
     value,
     onChange,
@@ -49,6 +50,7 @@ const Input = ({
                     id={name}
                     name={name}
                     type={inputType}
+                    step={step}
                     placeholder={placeholder}
                     value={value}
                     onChange={onChange}

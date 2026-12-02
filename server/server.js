@@ -22,6 +22,7 @@ import saLocationRoutes from './routes/superadmin/saLocationRoutes.js';
 import saShiftRoutes from './routes/superadmin/saShiftRoutes.js';
 import saHolidayRoutes from './routes/superadmin/saHolidayRoutes.js';
 import saLeavePolicyRoutes from './routes/superadmin/saLeavePolicyRoutes.js';
+import saOfficeLocationRoutes from './routes/superadmin/saOfficeLocationRoutes.js';
 import saAttendanceRoutes from './routes/superadmin/saAttendanceRoutes.js';
 import saHrUserRoutes from './routes/superadmin/saHrUserRoutes.js';
 import saManagerRoutes from './routes/superadmin/saManagerRoutes.js';
@@ -52,6 +53,7 @@ import coordClientVisitRoutes from './routes/coordinator/coordClientVisitRoutes.
 import initializeSASuperAdminModel from './models/superadmin/SASuperAdmin.js';
 import initializeSAEmployeeModel from './models/superadmin/SAEmployee.js';
 import initializeSACompanyProfileModel from './models/superadmin/SACompanyProfile.js';
+import initializeSAOfficeLocationModel from './models/superadmin/SAOfficeLocation.js';
 import initializeSABranchModel from './models/superadmin/SABranch.js';
 import initializeSADepartmentModel from './models/superadmin/SADepartment.js';
 import initializeSADesignationModel from './models/superadmin/SADesignation.js';
@@ -78,6 +80,7 @@ const initializeDatabase = async () => {
         // Organizational Data Hierarchy
         await initializeSACompanyProfileModel();
         await initializeSABranchModel();
+        await initializeSAOfficeLocationModel();
         await initializeSADepartmentModel();
         await initializeSADesignationModel();
         await initializeSALocationModel();
@@ -196,6 +199,7 @@ if (cluster.isPrimary) {
     app.use('/api/sa-coordinators', saCoordinatorRoutes);
     app.use('/api/sa-employees', saEmployeeRoutes);
     app.use('/api/sa-attendance', saAttendanceRoutes);
+    app.use('/api/sa-office-location-settings', saOfficeLocationRoutes);
     app.use('/api/sa-reimbursements', saReimbursementRoutes);
     app.use('/api/sa-salary-structure', saSalaryRoutes);
     app.use('/api/sa-payslips', saPayslipRoutes);
