@@ -34,7 +34,7 @@ export const getMyBalances = handle(async (req, res) => res.json(await balancesF
 export const getMyHolidays = handle(async (req, res) => {
     const account = await self(req);
     const { rows } = await pool.query(`
-        SELECT h.* FROM sa_holidays h
+        SELECT h.*, h.holiday_date::text AS work_date FROM sa_holidays h
         JOIN sa_company_profiles c ON c.id=h.company_id
         LEFT JOIN sa_branches b ON b.id=h.branch_id AND b.company_id=c.id
         LEFT JOIN sa_departments d ON d.id=h.department_id

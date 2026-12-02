@@ -98,7 +98,7 @@ const EmployeeLayout = () => {
         user && (locationStatus === 'denied' || locationStatus === 'prompt' || locationStatus === 'unsupported');
 
     return (
-        <WorkspaceShell role="employee">
+        <WorkspaceShell role="employee" tourReady={locationStatus === 'granted'}>
             <EmployeeSidebar isDesktopCollapsed={isDesktopCollapsed} />
 
             <div className="flex flex-col flex-1 overflow-hidden w-full transition-all duration-300">
@@ -110,7 +110,7 @@ const EmployeeLayout = () => {
                     isRequestingLocation={isRequestingLocation}
                 />
 
-                <main id="workspace-content" className="avg-content">
+                <main data-tour="workspace-page" id="workspace-content" className="avg-content">
                     <div className="avg-column"><Outlet /></div>
                 </main>
             </div>

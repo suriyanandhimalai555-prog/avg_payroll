@@ -1,3 +1,6 @@
+import { attendancePunchFields } from '../../utils/attendancePunches.js';
+import { workDate, workTimeZone } from '../../utils/workDate.js';
+import { sendRequestError } from '../../utils/requestError.js';
 import { OfficeCheckInError, verifyAssignedOffice } from '../../services/officeCheckInService.js';
 import { applicantFor, approvedLeave } from '../../services/leaveService.js';
 import pool from '../../config/db.js';
@@ -38,27 +41,33 @@ const isValidAttendanceDate = (value) => {
         date.getUTCDate() === day;
 };
 
+const hrShift = async (hrId) => {
+    const { rows: [shift] } = await pool.query(`
+        SELECT s.* FROM sa_work_shifts s
+        JOIN sa_hr_users h ON s.shift_name=h.shift
+        WHERE h.hr_id=$1`, [hrId]);
+    return shift ?? null;
+};
+
 export const getHrAttendanceHistory = async (req, res) => {
     try {
-        const hrId = await getAuthenticatedHrId(req);
-        if (hrId == null) return rejectUnknownHr(res);
-
-        const result = await pool.query(
-            `SELECT *
-             FROM hr_attendance
-             WHERE hr_id = $1
-             ORDER BY date DESC, clock_in DESC`,
-            [hrId]
-        );
-
         const account = await applicantFor(pool, req.user);
-        const approved_leaves = await approvedLeave(pool, 'hr', account.id);
-        return res.status(200).json({ history: result.rows, approved_leaves });
-    } catch (error) {
-        console.error('Fetch HR Attendance Error:', error);
-        return res.status(500).json({
-            message: 'Error fetching HR attendance history.'
+        if (![account.code,account.email].some(value => value?.toLowerCase() === req.params.hrId.toLowerCase())) {
+            return rejectUnknownHr(res);
+        }
+        const [history, leaves, shift, profile] = await Promise.all([
+            pool.query(`SELECT a.*, ${attendancePunchFields('a', '$2')}
+                FROM hr_attendance a WHERE a.hr_id=$1 ORDER BY a.date DESC,a.clock_in DESC`, [account.code,workTimeZone]),
+            approvedLeave(pool, 'hr', account.id),
+            hrShift(account.code),
+            pool.query('SELECT coalesce(joining_date,created_at::date)::text AS joined_on FROM sa_hr_users WHERE id=$1', [account.id])
+        ]);
+        return res.json({
+            history: history.rows, approved_leaves: leaves, shift, joined_on: profile.rows[0]?.joined_on,
+            work_date: workDate(), work_time_zone: workTimeZone
         });
+    } catch (error) {
+        return sendRequestError(res, error, 'Error fetching HR attendance history.');
     }
 };
 
@@ -110,20 +119,11 @@ export const clockInHr = async (req, res) => {
             );
         }
 
-        const shiftRes = await pool.query(
-            `SELECT s.*
-             FROM sa_work_shifts s
-             JOIN sa_hr_users h ON s.shift_name = h.shift
-             WHERE h.hr_id = $1`,
-            [hrId]
-        );
-
+        const shift = await hrShift(hrId);
         let lateMinutes = 0;
         let status = 'Present';
 
-        if (shiftRes.rows.length > 0) {
-            const shift = shiftRes.rows[0];
-
+        if (shift) {
             if (shift.shift_type === 'Flexible') {
                 const fivePM = new Date(now);
                 fivePM.setHours(17, 0, 0, 0);

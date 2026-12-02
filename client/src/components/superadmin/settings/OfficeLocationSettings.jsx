@@ -185,7 +185,7 @@ export default function OfficeLocationSettings() {
             {directory?.error && <p role="alert" className="text-red-700">{directory.error}</p>}
             {directory?.companies && (
                 <>
-                    <div className="space-y-3">
+                    <div data-tour="office-target" className="space-y-3">
                         <h3 ref={scopeHeading} className="scroll-mt-16 font-semibold">Organizational Target Scope</h3>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Select label="Target Company" name="officeCompany" required value={companyId} onChange={e => choose(e.target.value)}
@@ -198,7 +198,7 @@ export default function OfficeLocationSettings() {
                     {branchId && !current && <p role="status" className="text-slate-600">Loading branch office settings…</p>}
                     {current?.error && <p role="alert" className="text-red-700">{current.error}</p>}
                     <div className="space-y-3">
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div data-tour="office-coordinates" className="flex flex-wrap items-center gap-2">
                             <h3 className="font-semibold">Office Location Configuration</h3>
                             {office && <Status office={office} />}
                         </div>

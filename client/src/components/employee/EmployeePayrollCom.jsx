@@ -527,7 +527,7 @@ const EmployeePayrollCom = () => {
         <div className="avg-payroll dm-sans-root space-y-5 sm:space-y-6 pb-10 w-full overflow-hidden">
 
             {/* ==================== PAGE HEADER ==================== */}
-            <div className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div data-tour="employee-payroll" className="avg-panel avg-page-header relative bg-white p-5 sm:p-6 lg:p-7 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
                 <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-[#f77704]/[0.03] rounded-full blur-3xl pointer-events-none"></div>
 

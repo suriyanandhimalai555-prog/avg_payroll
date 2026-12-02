@@ -22,7 +22,7 @@ const SuperAdminNavbar = ({ toggleMobileSidebar, toggleDesktopSidebar, isDesktop
     }, []);
 
     return (
-        <header className="avg-navbar">
+        <header className="avg-navbar" data-tour="workspace-navigation">
             <div className="avg-toolbar">
 
                 {/* ==================== NAVIGATION ==================== */}

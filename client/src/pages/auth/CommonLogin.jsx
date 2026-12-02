@@ -4,12 +4,12 @@ import { useNavigate, useLocation, useSearchParams, Navigate } from 'react-route
 import axios from 'axios';
 import {
     FaUser, FaLock, FaSignInAlt, FaUserTie,
-    FaShieldAlt, FaArrowLeft, FaEye, FaEyeSlash, FaEnvelope, FaKey
+    FaShieldAlt, FaArrowLeft, FaUsers, FaEye, FaEyeSlash, FaEnvelope, FaKey
 } from 'react-icons/fa';
 import Button from '../../components/common/Button';
 import { useAuth } from '../../context/AuthContext';
 
-const VALID_ROLES = ['employee', 'hr', 'coordinator'];
+const VALID_ROLES = ['employee', 'hr', 'coordinator', 'manager'];
 
 const CommonLogin = () => {
     const navigate = useNavigate();
@@ -86,6 +86,7 @@ const CommonLogin = () => {
         if (user.role === 'employee') return <Navigate to="/employee" replace />;
         if (user.role === 'hr') return <Navigate to="/hr" replace />;
         if (user.role === 'coordinator') return <Navigate to="/coordinator" replace />;
+        if (user.role === 'manager') return <Navigate to="/manager" replace />;
         if (user.role === 'superadmin') return <Navigate to="/superadmin" replace />;
     }
 
@@ -110,9 +111,7 @@ const CommonLogin = () => {
 
                 login(response.data.user, response.data.token);
 
-                if (loginRole === 'hr') navigate('/hr', { replace: true });
-                else if (loginRole === 'coordinator') navigate('/coordinator', { replace: true });
-                else navigate('/employee', { replace: true });
+                navigate(`/${response.data.user.role}`, { replace: true });
             }
         } catch (err) {
             let newAttempts = loginAttempts;
@@ -216,17 +215,20 @@ const CommonLogin = () => {
         { id: 'employee', label: 'Employee', icon: FaUser },
         { id: 'hr', label: 'HR', icon: FaUserTie },
         { id: 'coordinator', label: 'Coordinator', icon: FaShieldAlt },
+        { id: 'manager', label: 'Manager', icon: FaUsers },
     ];
 
     const getIdentifierLabel = () => {
         if (loginRole === 'employee') return 'Employee ID / Email';
         if (loginRole === 'coordinator') return 'Coordinator ID / Email';
+        if (loginRole === 'manager') return 'Manager ID / Email';
         return 'Official Email';
     };
 
     const getIdentifierPlaceholder = () => {
         if (loginRole === 'employee') return 'AVG-2026-001 or email';
         if (loginRole === 'coordinator') return 'CRD-001 or email';
+        if (loginRole === 'manager') return 'Manager ID or email';
         return 'Enter your email address';
     };
 
@@ -246,9 +248,9 @@ const CommonLogin = () => {
 
                 {flowView === 'login' && (
                     <>
-                        <div className="mb-5 sm:mb-6 text-center">
-                            <h2 className="text-lg sm:text-[20px] font-bold text-[#010a1f] leading-tight">Sign in</h2>
-                            <p className="text-xs sm:text-[13px] text-slate-500 font-medium mt-1.5">Select your role to continue</p>
+                        <div className="avg-auth-section">
+                            <h1>Sign in to your workspace</h1>
+                            <p>Choose your account role and enter your credentials.</p>
                         </div>
 
                         <div className="avg-auth-roles" role="group" aria-label="Account role">
@@ -262,10 +264,7 @@ const CommonLogin = () => {
                                         type="button"
                                         disabled={blockCountdown > 0}
                                         onClick={() => { setLoginRole(r.id); setError(''); }}
-                                        className={`flex-1 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 text-[10px] sm:text-[11px] font-bold rounded-xl transition-all ${isActive
-                                            ? 'bg-white text-[#0437cc] shadow-sm shadow-[#0437cc]/10 ring-1 ring-[#0437cc]/10'
-                                            : 'text-slate-500 hover:text-slate-700'
-                                            } ${blockCountdown > 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                        className="avg-auth-role"
                                     >
                                         <Icon className="w-3.5 h-3.5" />
                                         <span>{r.label}</span>
@@ -285,7 +284,7 @@ const CommonLogin = () => {
                                     </div>
                                     <input id="login-identifier"
                                         type="text"
-                                        name="identifier"
+                                        name="identifier" autoComplete="username" autoCapitalize="none" spellCheck={false}
                                         value={identifier}
                                         onChange={(e) => { setIdentifier(e.target.value); setError(''); }}
                                         onFocus={() => setFocusedField('identifier')}
@@ -307,7 +306,7 @@ const CommonLogin = () => {
                                         onClick={() => { setFlowView('request'); setError(''); }}
                                         className={`text-[10px] sm:text-[11px] font-bold text-[#0437cc] hover:underline focus:outline-none ${blockCountdown > 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
                                     >
-                                        Forgot?
+                                        Forgot password?
                                     </button>
                                 </div>
                                 <div className="relative group">
@@ -316,7 +315,7 @@ const CommonLogin = () => {
                                     </div>
                                     <input id="login-password"
                                         type={showPassword ? 'text' : 'password'}
-                                        name="password"
+                                        name="password" autoComplete="current-password"
                                         value={password}
                                         onChange={(e) => { setPassword(e.target.value); setError(''); }}
                                         onFocus={() => setFocusedField('password')}
@@ -371,7 +370,7 @@ const CommonLogin = () => {
                                         </span>
                                     ) : (
                                         <span className="flex items-center justify-center gap-2">
-                                            <FaSignInAlt className="text-sm" /> Sign In to Portal
+                                            <FaSignInAlt className="text-sm" /> Sign in
                                         </span>
                                     )}
                                 </Button>

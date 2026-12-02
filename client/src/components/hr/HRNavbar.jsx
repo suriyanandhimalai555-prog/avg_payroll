@@ -8,7 +8,7 @@ const HRNavbar = ({ toggleMobileSidebar, toggleDesktopSidebar, isDesktopCollapse
     const navigate = useNavigate();
 
     return (
-        <header className="avg-navbar">
+        <header className="avg-navbar" data-tour="workspace-navigation">
             <div className="avg-toolbar">
 
                 {/* ==================== LEFT: NAVIGATION ==================== */}

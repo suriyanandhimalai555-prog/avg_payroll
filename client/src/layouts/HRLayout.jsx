@@ -37,7 +37,7 @@ const HRLayout = () => {
                     isDesktopCollapsed={isDesktopCollapsed}
                 />
 
-                <main id="workspace-content" className="avg-content">
+                <main data-tour="workspace-page" id="workspace-content" className="avg-content">
                     <div className="avg-column"><Outlet /></div>
                 </main>
             </div>

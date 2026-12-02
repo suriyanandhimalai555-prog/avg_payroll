@@ -6,6 +6,7 @@ const Input = ({
     name,
     type = 'text',
     step,
+    autoComplete,
     placeholder,
     value,
     onChange,
@@ -51,6 +52,7 @@ const Input = ({
                     name={name}
                     type={inputType}
                     step={step}
+                    autoComplete={autoComplete}
                     placeholder={placeholder}
                     value={value}
                     onChange={onChange}

@@ -51,7 +51,7 @@ const SuperAdminLayout = () => {
                 />
 
                 {/* Dynamic Page Content */}
-                <main className="avg-content">
+                <main data-tour="workspace-page" className="avg-content">
                     <div className="avg-column"><Outlet /></div>
                 </main>
             </div>

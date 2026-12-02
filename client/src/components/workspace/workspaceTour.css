@@ -1,0 +1,29 @@
+.avg-tour-dialog { border:0; margin:0; padding:0; inset:0; width:100%; height:100%; max-width:none; max-height:none; position:fixed; background:transparent; color:var(--avg-text); }
+.avg-tour-dialog::backdrop { background:transparent; }
+.avg-tour-shade { position:fixed; inset:0; background:var(--avg-overlay); }
+.avg-tour-highlight { position:fixed; border:2px solid var(--avg-active); border-radius:9px; box-shadow:0 0 0 200vmax var(--avg-overlay); }
+.avg-tour-panel {
+    position:fixed; width:min(calc(100vw - 24px),340px); max-height:calc(100dvh - 24px); overflow:auto;
+    border:1px solid var(--avg-border); border-radius:12px; background:var(--avg-elevated); color:var(--avg-text);
+    box-shadow:var(--avg-shadow); padding:18px; left:50%; top:50%; transform:translate(-50%,-50%);
+}
+.avg-tour-panel[data-positioned="true"] { transform:none; }
+.avg-tour-panel h2 { font-size:1.16rem; margin:0 24px 7px 0; line-height:1.2; }
+.avg-tour-panel p { color:var(--avg-subtle); font-size:.85rem; line-height:1.45; }
+.avg-tour-panel .avg-tour-progress { color:var(--avg-active); margin-bottom:7px; padding-right:22px; font-weight:700; font-size:.73rem; }
+.avg-tour-close { position:absolute; right:8px; top:8px; width:32px; height:32px; border-radius:6px; font-size:1.2rem; }
+.avg-tour-close:hover { background:var(--avg-hover); }
+.avg-tour-actions { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; margin-top:15px; }
+.avg-tour-actions button { min-height:38px; border-radius:6px; border:1px solid var(--avg-border); padding-inline:9px; font-size:.79rem; font-weight:650; }
+.avg-tour-actions button:hover:not(:disabled) { background:var(--avg-hover); }
+.avg-tour-actions button:disabled { opacity:.55; }
+.avg-tour-actions button.avg-tour-primary { background:var(--avg-primary); color:white; border-color:var(--avg-primary); }
+.avg-tour-actions button.avg-tour-primary:hover { background:var(--avg-primary-hover); }
+.avg-tour-menu .avg-tour-options { max-height:min(60vh,410px); overflow:auto; min-width:min(244px,calc(100vw - 24px)); padding:8px; }
+.avg-tour-menu .avg-tour-options button { text-align:left; min-height:35px; }
+@media (max-width:650px) {
+    .avg-workspace .avg-tour-menu .avg-tour-options {
+        position:fixed; inset-inline-end:12px; top:calc(var(--avg-navbar-height) + 8px);
+        width:min(290px,calc(100vw - 24px));
+    }
+}
