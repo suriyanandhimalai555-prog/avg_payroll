@@ -45,6 +45,9 @@ import empAssetRoutes from './routes/employee/empAssetRoutes.js';
 import empClientVisitRoutes from './routes/employee/empClientVisitRoutes.js';
 
 import coordAttendanceRoutes from './routes/coordinator/coordAttendanceRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
+import initializeUserNotificationModel from './models/UserNotification.js';
+import initializeCoordAttendanceModel from './models/coordinator/CoordAttendance.js';
 import coordLiveTrackingRoutes from './routes/coordinator/coordLiveTrackingRoutes.js';
 import coordProfileRoutes from './routes/coordinator/coordProfileRoutes.js';
 import coordSettingsRoutes from './routes/coordinator/coordSettingsRoutes.js';
@@ -97,6 +100,8 @@ const initializeDatabase = async () => {
         await initializeSALeavePolicyModel();
         await initializeHrAttendanceModel();
         await initializeAttendanceModel();
+        await initializeCoordAttendanceModel();
+        await initializeUserNotificationModel();
         await initializeLeaveModels();
         await initializeReimbursementModels();
         await initializeEmpAssetModel();
@@ -203,6 +208,7 @@ if (cluster.isPrimary) {
     app.use('/api/sa-reimbursements', saReimbursementRoutes);
     app.use('/api/sa-salary-structure', saSalaryRoutes);
     app.use('/api/sa-payslips', saPayslipRoutes);
+    app.use('/api/notifications', notificationRoutes);
 
     app.use('/api/sa-app-version', saAppVersionRoutes);
 

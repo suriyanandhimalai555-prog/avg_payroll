@@ -6,6 +6,7 @@ import jwt from 'jsonwebtoken';
 import initializeSAOfficeLocationModel from '../models/superadmin/SAOfficeLocation.js';
 import { addDays, workDate } from '../utils/workDate.js';
 import { formatAttendancePunch, workdayPunches } from '../../client/src/components/superadmin/attendance/attendanceLogPunches.js';
+import { generateShiftNotifications } from '../services/shiftReminderService.js';
 
 const { AVG_TEST_DB_PORT, AVG_TEST_API_PORT, AVG_TEST_JWT_SECRET } = process.env;
 const configured = Boolean(AVG_TEST_DB_PORT && AVG_TEST_API_PORT && AVG_TEST_JWT_SECRET);
@@ -532,6 +533,110 @@ test('visits and leave with an isolated PostgreSQL server', { skip: !configured 
         const { records:historical } = await expect(200,get(lastMonth,branch.branch_name),admin);
         assert.equal(historical.find(record=>record.employee_id===first.code).per_day_salary,null);
         assert.equal(historical.find(record=>record.employee_id===first.code).per_day_salary_status,'period_unavailable');
+    });
+
+    await t.test('shift notifications persist by account and workday and support retryable toast delivery', async () => {
+        const actor = await employee(`NOTICE-${suffix}`, branch);
+        const shiftName = `Notification shift ${suffix}`;
+        const createDepartment = name => seed(`INSERT INTO sa_departments(branch_id,department_name,department_code,department_head)
+            VALUES($1,$2,$3,'Fixture') RETURNING id`, [branch.id, name, `${name}-${suffix}`]);
+        const operations = await createDepartment('Operations');
+        const support = await createDepartment('Support');
+        const assignShift = async (branchId, startTime, endTime, departmentId) => (await expect(201, '/sa-shifts/create', admin, 'POST', {
+            companyId: company.id, branchId, departmentId, shiftName, shiftType: 'Fixed', startTime, endTime, status: 'Active'
+        })).shift;
+        const shift = await assignShift(branch.id, '22:00', '06:00', operations.id);
+        await assignShift(branch.id, '20:00', '04:00');
+        await assignShift(branch.id, '21:00', '05:00', support.id);
+        await assignShift(otherBranch.id, '19:00', '03:00');
+        await db.query('UPDATE sa_employees SET shift=$1 WHERE id=$2', [shiftName, actor.id]);
+        const identity = { id: actor.id, email: actor.email, role: 'employee' };
+        const run = instant => generateShiftNotifications(identity, new Date(instant), db);
+        await expect(401, '/notifications');
+        await run('2026-12-03T16:19:59Z');
+        assert.equal((await expect(200, '/notifications/unread-count', actor)).unread, 0);
+        await Promise.all(Array.from({ length: 5 }, () => run('2026-12-03T16:20:00Z')));
+        const start = (await expect(200, '/notifications', actor)).notifications;
+        assert.equal(start.length, 1);
+        assert.equal(start[0].scheduled_at, '2026-12-03T16:20:00.000Z');
+        assert.match(start[0].message, /10:00 PM/);
+        assert.deepEqual((await expect(200, '/notifications', outside)).notifications, []);
+        await expect(404, `/notifications/${start[0].id}/read`, outside, 'PATCH');
+        assert.equal((await expect(200, `/notifications/${start[0].id}/read`, actor, 'PATCH')).unread, 0);
+        assert.ok((await expect(200, '/notifications', actor)).notifications[0].read_at);
+
+        await db.query(`INSERT INTO emp_attendance(employee_id,date,clock_in,status)
+            VALUES($1,'2026-12-04','2026-12-03T21:00:00Z'::timestamptz AT TIME ZONE current_setting('TimeZone'),'Present')`, [actor.code]);
+        await run('2026-12-04T00:39:59Z');
+        assert.equal((await expect(200, '/notifications/unread-count', actor)).unread, 0);
+        await Promise.all([run('2026-12-04T00:40:00Z'), run('2026-12-04T00:45:00Z')]);
+        const [end] = (await expect(200, '/notifications?filter=unread', actor)).notifications;
+        assert.equal(end.notification_type, 'shift_check_out');
+        assert.equal(end.scheduled_at, '2026-12-04T00:40:00.000Z');
+        assert.match(end.message, /06:00 AM/);
+        const persisted = await seed('SELECT shift_id,attendance_workday::text FROM user_notifications WHERE id=$1', [end.id]);
+        assert.deepEqual(persisted, { shift_id: shift.id, attendance_workday: '2026-12-03' });
+        assert.equal((await seed('SELECT clock_out FROM emp_attendance WHERE employee_id=$1', [actor.code])).clock_out, null);
+
+        await db.query('UPDATE sa_employees SET shift=NULL WHERE id=$1', [actor.id]);
+        await db.query("UPDATE user_notifications SET scheduled_at=CURRENT_TIMESTAMP - interval '1 minute' WHERE id=$1", [end.id]);
+        const concurrent = await Promise.all(Array.from({ length: 4 }, () => expect(200, '/notifications/sync', actor, 'POST')));
+        const [first] = concurrent.filter(item => item.toasts.length);
+        assert.equal(concurrent.flatMap(item => item.toasts).length, 1);
+        assert.equal(first.toasts[0].id, end.id);
+        // Simulate a lost response and lease expiry without waiting for the real clock.
+        await db.query("UPDATE user_notifications SET toast_claimed_until=CURRENT_TIMESTAMP - interval '1 second' WHERE id=$1", [end.id]);
+        const retry = await expect(200, '/notifications/sync', actor, 'POST');
+        assert.equal(retry.toasts[0].id, end.id);
+        assert.notEqual(retry.receipt, first.receipt);
+        await expect(200, '/notifications/toast-delivered', outside, 'POST', { receipt: retry.receipt });
+        assert.equal((await seed('SELECT toast_delivered_at FROM user_notifications WHERE id=$1', [end.id])).toast_delivered_at, null);
+        await expect(200, '/notifications/toast-delivered', actor, 'POST', { receipt: retry.receipt });
+        assert.equal((await expect(200, '/notifications/sync', actor, 'POST')).toasts.length, 0);
+        assert.equal((await expect(200, '/notifications/read-all', actor, 'PATCH')).unread, 0);
+        assert.equal((await expect(200, '/notifications', actor)).notifications.length, 2);
+        assert.deepEqual(await expect(200, '/notifications/unread-count', manager), { unread: 0 });
+        assert.deepEqual(await expect(200, '/notifications/unread-count', admin), { unread: 0 });
+    });
+
+    await t.test('HR and both coordinator levels use their assigned organization shift and reminder preferences', async () => {
+        const shiftName = `Morning notice ${suffix}`;
+        const shift = (await expect(201, '/sa-shifts/create', admin, 'POST', {
+            companyId: company.id, branchId: branch.id, shiftName, shiftType: 'Fixed',
+            startTime: '08:00', endTime: '17:00', status: 'Active'
+        })).shift;
+        const hrAccount = await insertAccount('hr', 'sa_hr_users', 'hr_id,first_name,last_name,company,branch,shift,joining_date',
+            [`NOTICE-HR-${suffix}`, 'Notice', 'HR', company.company_name, branch.branch_name, shiftName, '2025-01-01']);
+        const noticesHead = await coordinator(`NOTICE-HEAD-${suffix}`, 'Coordinator Head', null);
+        const noticesCoord = await coordinator(`NOTICE-COORD-${suffix}`, 'Coordinator', noticesHead.id);
+        await db.query('UPDATE sa_coordinators SET shift_id=$1,shift_name=$2 WHERE id=ANY($3)',
+            [shift.id, shiftName, [noticesHead.id, noticesCoord.id]]);
+        for (const [role, actor] of [['hr', hrAccount], ['coordinator', noticesHead], ['coordinator', noticesCoord]]) {
+            await generateShiftNotifications({ ...actor, role }, new Date('2026-11-30T02:20:00Z'), db);
+            const [item] = (await expect(200, '/notifications?filter=unread', actor)).notifications;
+            assert.equal(item.notification_type, 'shift_check_in');
+            assert.match(item.message, /08:00 AM/);
+            assert.equal(item.scheduled_at, '2026-11-30T02:20:00.000Z');
+            const [table, column, code] = role === 'hr'
+                ? ['hr_attendance', 'hr_id', `NOTICE-HR-${suffix}`]
+                : ['coord_attendance', 'coordinator_id', actor.code];
+            await db.query(`INSERT INTO ${table}(${column},date,clock_in,status)
+                VALUES($1,'2026-11-30','2026-11-30T02:30:00Z'::timestamptz AT TIME ZONE current_setting('TimeZone'),'Present')`, [code]);
+            await generateShiftNotifications({ ...actor, role }, new Date('2026-11-30T11:39:59Z'), db);
+            assert.equal((await expect(200, '/notifications/unread-count', actor)).unread, 1);
+            await generateShiftNotifications({ ...actor, role }, new Date('2026-11-30T11:40:00Z'), db);
+            const [checkout] = (await expect(200, '/notifications?filter=unread', actor)).notifications;
+            assert.equal(checkout.notification_type, 'shift_check_out');
+            assert.match(checkout.message, /05:00 PM/);
+            assert.equal(checkout.scheduled_at, '2026-11-30T11:40:00.000Z');
+        }
+        await db.query(`INSERT INTO sa_holidays(company_id,branch_id,holiday_name,holiday_date,type,status)
+            VALUES($1,$2,'Reminder fixture holiday','2026-12-01','Public Holiday','Active')`, [company.id, branch.id]);
+        await generateShiftNotifications({ ...hrAccount, role: 'hr' }, new Date('2026-12-01T02:20:00Z'), db);
+        assert.equal((await expect(200, '/notifications/unread-count', hrAccount)).unread, 2);
+        await expect(200, '/coordinator-settings/preferences', noticesCoord, 'PUT', { preferences: { attendanceReminders: false } });
+        await generateShiftNotifications({ ...noticesCoord, role: 'coordinator' }, new Date('2026-12-02T02:20:00Z'), db);
+        assert.equal((await expect(200, '/notifications/unread-count', noticesCoord)).unread, 2);
     });
 
     await t.test('the office migration replaces the fixed constraint and preserves saved radius and roster on reinitialization', async () => {

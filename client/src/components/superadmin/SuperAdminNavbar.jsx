@@ -1,26 +1,12 @@
+import WorkspaceNotificationBell from '../workspace/WorkspaceNotificationBell';
 import { ThemeSwitcher, WorkspaceBreadcrumbs } from '../workspace/WorkspaceNavigation';
-import { useState, useRef, useEffect } from 'react';
-import { FaBell, FaBars, FaAlignLeft } from 'react-icons/fa';
+import { FaBars, FaAlignLeft } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import SuperAdminNotificationCom from './SuperAdminNotificationCom';
 
 const SuperAdminNavbar = ({ toggleMobileSidebar, toggleDesktopSidebar, isDesktopCollapsed }) => {
     const { user } = useAuth();
     const navigate = useNavigate();
-    const [isNotifOpen, setIsNotifOpen] = useState(false);
-    const notifRef = useRef(null);
-
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (notifRef.current && !notifRef.current.contains(event.target)) {
-                setIsNotifOpen(false);
-            }
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
-
     return (
         <header className="avg-navbar" data-tour="workspace-navigation">
             <div className="avg-toolbar">
@@ -53,33 +39,12 @@ const SuperAdminNavbar = ({ toggleMobileSidebar, toggleDesktopSidebar, isDesktop
                 <div className="flex items-center gap-2 sm:gap-3 md:gap-4 lg:gap-5 shrink-0">
 
                     <ThemeSwitcher />
+                    <WorkspaceNotificationBell />
 
                     {/* Date Pill */}
                     <div className="hidden lg:inline-flex items-center gap-2 text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200/80 px-3 py-1.5 rounded-xl">
                         <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
                         {new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
-                    </div>
-
-                    {/* Notification Bell with Dropdown */}
-                    <div className="relative" ref={notifRef}>
-                        <button
-                            onClick={() => setIsNotifOpen(!isNotifOpen)}
-                            className={`avg-action relative w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl border active:scale-95 transition-all ${isNotifOpen ? 'bg-white border-[#0437cc]/30 text-[#0437cc]' : 'bg-slate-50 border-slate-200/80 text-slate-600 hover:text-[#0437cc] hover:bg-white hover:border-[#0437cc]/30'}`}
-                            aria-label="Notifications"
-                            aria-expanded={isNotifOpen}
-                        >
-                            <FaBell className="text-base sm:text-lg" />
-                            <span className="absolute top-2 right-2 w-2 h-2 bg-[#f77704] rounded-full border-2 border-white shadow-sm">
-                                <span className="absolute inset-0 rounded-full bg-[#f77704] animate-ping opacity-75"></span>
-                            </span>
-                        </button>
-
-                        {/* Popup Container */}
-                        {isNotifOpen && (
-                            <div className="avg-panel avg-admin-notifications absolute right-0 mt-3 w-[320px] sm:w-[380px] bg-white rounded-2xl shadow-[0_15px_50px_-10px_rgba(0,0,0,0.15)] border border-slate-100 z-50 animate-in fade-in slide-in-from-top-4 duration-200 overflow-hidden">
-                                <SuperAdminNotificationCom />
-                            </div>
-                        )}
                     </div>
 
                     {/* Vertical Divider */}

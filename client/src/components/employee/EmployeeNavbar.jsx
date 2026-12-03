@@ -1,3 +1,4 @@
+import WorkspaceNotificationBell from '../workspace/WorkspaceNotificationBell';
 import { ThemeSwitcher, WorkspaceBreadcrumbs } from '../workspace/WorkspaceNavigation';
 import {
     FaAlignLeft, FaMapMarkerAlt,
@@ -58,6 +59,7 @@ const EmployeeNavbar = ({
 
                 <div className="flex items-center gap-2 sm:gap-3 lg:gap-4 shrink-0">
                     <ThemeSwitcher />
+                    <WorkspaceNotificationBell />
                     {hasAnyCoordinator && (
                         <div
                             title={coordinatorTooltip}

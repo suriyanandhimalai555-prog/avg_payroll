@@ -1,8 +1,8 @@
-const HRNotificationsCom = () => (
-    <section className="avg-placeholder">
-        <h1>Notifications</h1>
-        <p>HR notifications are unavailable in this workspace.</p>
-    </section>
-);
+import WorkspaceNotificationList from '../workspace/WorkspaceNotificationList';
 
-export default HRNotificationsCom;
+export default function HRNotificationsCom() {
+    return <section className="avg-panel">
+        <header className="avg-page-header"><h1>Notifications</h1></header>
+        <WorkspaceNotificationList />
+    </section>;
+}

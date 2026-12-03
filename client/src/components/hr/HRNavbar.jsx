@@ -1,3 +1,4 @@
+import WorkspaceNotificationBell from '../workspace/WorkspaceNotificationBell';
 import { ThemeSwitcher, WorkspaceBreadcrumbs } from '../workspace/WorkspaceNavigation';
 import { FaBars, FaAlignLeft } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
@@ -38,6 +39,7 @@ const HRNavbar = ({ toggleMobileSidebar, toggleDesktopSidebar, isDesktopCollapse
                 {/* ==================== RIGHT: DATE + BELL + PROFILE ==================== */}
                 <div className="flex items-center gap-2 sm:gap-3 md:gap-4 lg:gap-5 shrink-0">
                     <ThemeSwitcher />
+                    <WorkspaceNotificationBell />
 
                     {/* Date Pill */}
                     <div className="hidden lg:inline-flex items-center gap-2 text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200/80 px-3 py-1.5 rounded-xl">

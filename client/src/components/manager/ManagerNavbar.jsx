@@ -1,3 +1,4 @@
+import WorkspaceNotificationBell from '../workspace/WorkspaceNotificationBell';
 import { ThemeSwitcher, WorkspaceBreadcrumbs } from '../workspace/WorkspaceNavigation';
 import { FaBars, FaAlignLeft } from 'react-icons/fa';
 
@@ -33,6 +34,7 @@ const ManagerNavbar = ({ toggleMobileSidebar, toggleDesktopSidebar, isDesktopCol
                 {/* Right side - Quick Actions & Profile */}
                 <div className="flex items-center gap-4 md:gap-6">
                     <ThemeSwitcher />
+                    <WorkspaceNotificationBell />
 
                     {/* Quick Date Display */}
                     <div className="hidden lg:block text-sm font-medium text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
