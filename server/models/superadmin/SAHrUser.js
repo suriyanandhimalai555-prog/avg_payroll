@@ -11,6 +11,9 @@ const initializeSAHrUserModel = async () => {
             phone VARCHAR(20),
             dob DATE,
             gender VARCHAR(20),
+            address TEXT,
+            blood_group VARCHAR(20),
+            profile_photo TEXT,
             joining_date DATE,
             company VARCHAR(255),
             branch VARCHAR(255),
@@ -44,6 +47,9 @@ const initializeSAHrUserModel = async () => {
     `;
 
     const alterColumns = [
+        "ADD COLUMN IF NOT EXISTS address TEXT",
+        "ADD COLUMN IF NOT EXISTS blood_group VARCHAR(20)",
+        "ADD COLUMN IF NOT EXISTS profile_photo TEXT",
         "ADD COLUMN IF NOT EXISTS shift VARCHAR(50)",
         "ADD COLUMN IF NOT EXISTS md VARCHAR(150)",
         "ADD COLUMN IF NOT EXISTS company VARCHAR(255)",

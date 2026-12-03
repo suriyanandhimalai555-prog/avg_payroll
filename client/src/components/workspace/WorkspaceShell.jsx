@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import './workspace.css';
 import WorkspaceTour from './WorkspaceTour';
+import WorkspaceNotificationProvider from './WorkspaceNotificationProvider';
+import { useAuth } from '../../context/AuthContext';
 
 import { WorkspaceAppearance, appearanceStorageKey, readAppearance, storeAppearance } from './workspaceAppearance';
 
 const systemQuery = '(prefers-color-scheme: dark)';
 
 const WorkspaceShell = ({ role, children, tourReady = true }) => {
+    const { user } = useAuth();
     const [appearance, setPreference] = useState(readAppearance);
     const [systemDark, setSystemDark] = useState(() => window.matchMedia(systemQuery).matches);
 
@@ -34,7 +37,9 @@ const WorkspaceShell = ({ role, children, tourReady = true }) => {
     return (
         <div className="avg-workspace" data-workspace-role={role} data-theme={theme} data-appearance={appearance}>
             <WorkspaceAppearance.Provider value={{ appearance, chooseAppearance }}>
-                <WorkspaceTour role={role} ready={tourReady}>{children}</WorkspaceTour>
+                <WorkspaceNotificationProvider key={`${role}:${user?.id ?? ''}`} account={{ id: user?.id, role }}>
+                    <WorkspaceTour role={role} ready={tourReady}>{children}</WorkspaceTour>
+                </WorkspaceNotificationProvider>
             </WorkspaceAppearance.Provider>
         </div>
     );

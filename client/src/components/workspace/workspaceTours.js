@@ -91,6 +91,7 @@ export function workspaceTours(role, user) {
             overview(...introductions[type]),
             step('workspace-navigation','Find a workspace page','Use the navigation menu or the mobile shortcuts to open a module.'),
             step('workspace-appearance','Choose an appearance','Switch between Light, Dark, or System mode using Appearance.'),
+            step('workspace-notifications','View notifications','View shift reminders and other available notifications here.'),
             step('workspace-help','Replay a tour','Open Guided Tours any time to revisit this introduction or a specific workflow.')),
         sections:available
     };
