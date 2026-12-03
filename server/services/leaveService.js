@@ -1,6 +1,7 @@
 import pool from '../config/db.js';
 import { RequestError } from '../utils/requestError.js';
 import { daysBetween, isDateKey, workDate } from '../utils/workDate.js';
+import { coordinatorTeamIdentity, coordinatorTeamScope, coordinatorTeamSql, requireTeam } from './coordinatorTeamService.js';
 
 export const applicantTypes = {
     employee: { table: 'sa_employees', code: 'employee_id', column: 'employee_id', label: 'Employee' },
@@ -288,21 +289,44 @@ async function verifyTextScope(db, company, branch = null) {
 }
 export { verifyTextScope };
 
+export async function coordinatorTeamLeave(db, actor, query = {}, id = null) {
+    requireTeam(await coordinatorTeamScope(db, actor, false));
+    const values = [...coordinatorTeamIdentity(actor), id];
+    const conditions = [];
+    for (const [key, column] of [['company','t.company'],['branch','t.branch'],['user','t.code'],['status','r.status'],['role','r.applicant_role']]) {
+        if (query[key] === undefined || query[key] === '') continue;
+        if (typeof query[key] !== 'string' || query[key].length > 255) throw new RequestError(400, `Invalid ${key} filter.`);
+        values.push(query[key]);
+        conditions.push(`${column}=$${values.length}`);
+    }
+    const { rows } = await db.query(`${coordinatorTeamSql()}
+        SELECT r.id, r.applicant_role, t.code AS employee_id, t.name AS applicant_name, a.first_name, a.last_name,
+            t.id AS member_id, t.classification AS role, t.state_head_id, t.state_head_name,
+            t.company, t.branch, t.designation, r.leave_type, r.from_date::text, r.to_date::text,
+            r.total_days, r.applied_on, r.status, ${paidStatusSql('r.')} AS paid_status
+            ${id ? ',r.reason,r.reviewed_at,r.review_remarks,u.full_name AS reviewer_name' : ''}
+        FROM emp_leave_requests r JOIN team t ON t.id=r.coordinator_user_id
+        JOIN sa_coordinators a ON a.id=t.id
+        ${id ? 'LEFT JOIN sa_superadmins u ON u.id=r.reviewed_by' : ''}
+        WHERE r.applicant_role='coordinator' AND ($3::int IS NULL OR r.id=$3)
+            ${conditions.length ? 'AND ' + conditions.join(' AND ') : ''}
+        ORDER BY r.applied_on DESC,r.id DESC`, values);
+    if (!id) return rows;
+    if (!rows.length) throw new RequestError(404, 'Leave request not found.');
+    return rows[0];
+}
+
 export async function listLeave(db, actor, query) {
+    if (actor.role === 'coordinator') return coordinatorTeamLeave(db, actor, query);
     const conditions = [];
     const values = [];
     const add = (clause, value) => { values.push(value); conditions.push(clause.replaceAll('?', `$${values.length}`)); };
     if (actor.role !== 'superadmin') {
         const account = await applicantFor(db, actor);
         if (!account.company || !account.branch) throw new RequestError(403, 'An assigned company and branch are required.');
-        if (actor.role === 'coordinator' && account.org_id && account.org_branch_id) {
-            add('a.org_id=?', account.org_id);
-            add('a.org_branch_id=?', account.org_branch_id);
-        } else {
-            await verifyTextScope(db, account.company, account.branch);
-            add('lower(trim(a.company))=lower(trim(?))', account.company);
-            add('lower(trim(a.branch))=lower(trim(?))', account.branch);
-        }
+        await verifyTextScope(db, account.company, account.branch);
+        add('lower(trim(a.company))=lower(trim(?))', account.company);
+        add('lower(trim(a.branch))=lower(trim(?))', account.branch);
         if (actor.role === 'hr') {
             conditions.push("a.applicant_role='employee'");
         } else if (actor.role === 'manager') {
@@ -320,10 +344,6 @@ export async function listLeave(db, actor, query) {
             conditions.push(`(lower(trim(a.reporting_manager))=lower($${values.length - 1})
                 OR lower(trim(a.reporting_manager))=lower($${values.length}))`);
             add('r.status = ANY(?::text[])', allowed);
-        } else if (actor.role === 'coordinator' && account.coordinator_level === 'Coordinator Head') {
-            conditions.push("a.applicant_role='coordinator'");
-            add('a.coordinator_head_id=?', account.id);
-            add('a.id<>?', account.id);
         } else {
             throw new RequestError(403, 'Team leave access is unavailable.');
         }

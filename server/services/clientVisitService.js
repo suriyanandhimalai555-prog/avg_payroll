@@ -139,6 +139,10 @@ export async function getVisitPhoto(role, id, position, account) {
     const { table } = visitSources[role];
     const { rows: [row] } = await pool.query(`SELECT * FROM ${table} WHERE id = $1`, [positiveId(id)]);
     if (!row || (account && !matches(row, role, account))) throw new RequestError(404, 'Client visit not found.');
+    return resolveVisitPhoto(row, position);
+}
+
+export async function resolveVisitPhoto(row, position) {
     const value = visitPhotos(row)[positiveId(position) - 1];
     if (!value) throw new RequestError(404, 'Visit photo not found.');
     const inline = value.match(imagePattern);

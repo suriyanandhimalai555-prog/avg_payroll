@@ -12,6 +12,7 @@ const labels = {
     superadmin: 'Super Admin',
     'virtual-id': 'Virtual ID',
     'client-visit': 'Client Visits',
+    'client-visit-logs': 'Client Visit Logs',
     'my-coordinators': 'My Coordinators',
     'coordinator-attendance': 'Team Attendance',
     'state-heads-overview': 'State Heads Overview',
@@ -25,7 +26,8 @@ export const WorkspaceBreadcrumbs = () => {
     const { pathname } = useLocation();
     const [role, ...parts] = pathname.split('/').filter(Boolean);
     const adminSections = { org: 'Organization', users: 'Users', payroll: 'Payroll', attendance: 'Attendance', leave: 'Leave', reports: 'Reports', settings: 'Settings' };
-    const currentPage = parts.length ? labelFor(parts.at(-1)) : 'Dashboard';
+    const currentPage = role === 'coordinator' && parts.join('/') === 'leave/team' ? 'Team Leave Requests'
+        : parts.length ? labelFor(parts.at(-1)) : 'Dashboard';
     const section = role === 'superadmin' && parts.length > 1 ? adminSections[parts[0]] : null;
 
     return (

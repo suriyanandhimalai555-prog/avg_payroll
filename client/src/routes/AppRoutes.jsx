@@ -1,4 +1,6 @@
 import TeamLeaveRequests from '../components/leave/TeamLeaveRequests';
+import CoordinatorTeamLeaveRequests from '../components/coordinator/CoordinatorTeamLeaveRequests';
+import CoordinatorTeamVisitLogs from '../components/coordinator/CoordinatorTeamVisitLogs';
 import { Routes, Route } from 'react-router-dom';
 
 // Website & Auth
@@ -246,8 +248,9 @@ const AppRoutes = () => {
                 <Route path='attendance/state-heads-overview' element={<CoordinatorsStateHeadsOverviews />} />
                 <Route path='attendance/live-tracking' element={<CoordinatorLiveTracking />} />
                 <Route path='client-visit' element={<CoordinatorClientVisit />} />
+                <Route path="client-visit-logs" element={<CoordinatorTeamVisitLogs />} />
                 <Route path="leave" element={<EmployeeLeaveManagement />} />
-                <Route path="leave/team" element={<TeamLeaveRequests />} />
+                <Route path="leave/team" element={<CoordinatorTeamLeaveRequests />} />
                 <Route path='profile' element={<CoordinatorMyProfile />} />
                 <Route path='settings' element={<CoordinatorSettings />} />
                 

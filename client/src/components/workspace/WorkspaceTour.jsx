@@ -7,10 +7,10 @@ import './workspaceTour.css';
 
 const routePath = path => path.replace(/\/$/, '') || '/';
 
-export default function WorkspaceTour({ role, ready, children }) {
+export default function WorkspaceTour({ role, ready, children, coordinatorTeamLevel }) {
     const auth = useAuth();
     const user = auth?.user;
-    const definitions = workspaceTours(role,user);
+    const definitions = workspaceTours(role,user,coordinatorTeamLevel);
     if (!user?.id || !definitions) return children;
     const key = tourPreferenceKey(definitions.type,user.id);
     return <TourWorkspace key={key} definitions={definitions} preferenceKey={key} ready={ready}>{children}</TourWorkspace>;

@@ -1,6 +1,6 @@
 import pool from '../../config/db.js';
 import {
-    applicantCte, applicantFor, applicantForRequest, applicablePolicy, balancesFor, insideScope, leaveFields, leaveRequestDetails,
+    applicantCte, applicantFor, applicantForRequest, applicablePolicy, balancesFor, coordinatorTeamLeave, insideScope, leaveFields, leaveRequestDetails,
     listLeave, lockRequest, paymentDecision, personalRequests, submitLeave, transaction, validateLeave, verifyTextScope
 } from '../../services/leaveService.js';
 import { positiveId, RequestError, sendRequestError } from '../../utils/requestError.js';
@@ -55,6 +55,8 @@ export const getTeamRequests = handle(async (req, res) => {
     if (!['hr', 'manager', 'coordinator'].includes(req.user.role)) throw new RequestError(403, 'Team leave access is unavailable.');
     res.json(await listLeave(pool, req.user, req.query));
 });
+export const getTeamRequestDetails = handle(async (req, res) =>
+    res.json(await coordinatorTeamLeave(pool, req.user, {}, positiveId(req.params.id))));
 
 export const getApplicantBalances = handle(async (req, res) => {
     const account = await applicantForRequest(pool, positiveId(req.params.id));

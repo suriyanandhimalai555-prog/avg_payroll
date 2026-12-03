@@ -1,0 +1,19 @@
+.avg-team-filter { display: grid; gap: 4px; min-width: 0; font-size: 12px; font-weight: 650; color: var(--avg-subtle); }
+.avg-team-filter :is(input,select) {
+    display: block; width: 100%; min-width: 0; height: 38px; padding-inline: 8px;
+    border-radius: 8px; border: 1px solid var(--avg-border); background: var(--avg-surface);
+    color: var(--avg-text); font-size: 13px; font-weight: 400; box-sizing: border-box;
+}
+.avg-team-dialog {
+    position: fixed; inset: 0; margin: auto; padding: 0;
+    width: min(620px, calc(100vw - 28px)); max-height: calc(100dvh - 28px);
+    overflow: auto; color: var(--avg-text); background: var(--avg-elevated);
+}
+.avg-team-dialog::backdrop { background: var(--avg-overlay); }
+.avg-team-status { display: inline-block; white-space: nowrap; border-radius: 6px; padding: 3px 7px; background: var(--avg-hover); color: var(--avg-subtle); font-size: 11px; font-weight: 650; }
+.avg-team-status[data-status="Pending"] { background: var(--avg-warning-bg); color: var(--avg-warning); }
+.avg-team-status[data-status="Approved"] { background: var(--avg-success-bg); color: var(--avg-success); }
+.avg-team-status[data-status="Rejected"] { background: var(--avg-error-bg); color: var(--avg-error); }
+.avg-team-muted { color: var(--avg-muted); }
+.avg-team-error { color: var(--avg-error); }
+.avg-workspace .avg-team-surface { background: var(--avg-surface); border: 1px solid var(--avg-border); }

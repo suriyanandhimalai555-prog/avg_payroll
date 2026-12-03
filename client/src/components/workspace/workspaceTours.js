@@ -39,7 +39,6 @@ const head = [
     page('/coordinator/my-coordinators','My coordinators',overview('Your team','Review coordinators assigned to your reporting hierarchy.')),
     page('/coordinator/attendance/coordinator-attendance','Team attendance',overview('Attendance by date','Review attendance for your assigned team. State Heads Overview is available separately in Attendance.')),
     page('/coordinator/attendance/live-tracking','Live tracking and route history',overview('Live tracking','Review available team locations on the street map, or switch to route history for a recorded date.')),
-    page('/coordinator/leave/team','Team leave',overview('Your leave queue','Review leave requests from eligible team members and their current decisions.'))
 ];
 
 const admin = [
@@ -70,11 +69,21 @@ const introductions = {
     superadmin:['Super Admin dashboard','Use the workspace to manage organization, people, attendance, leave, and payroll.']
 };
 
-export function workspaceTours(role, user) {
+export function workspaceTours(role, user, coordinatorTeamLevel) {
     const type = role === 'coordinator' && user?.coordinator_level === 'Coordinator Head' ? 'coordinator-head' : role;
     const sections = portalTours[type];
     if (!sections) return null;
     const available = [...sections];
+    if (role === 'coordinator' && (type === 'coordinator-head' || coordinatorTeamLevel === 'State Head')) {
+        available.push(
+            page('/coordinator/leave/team','Team leave',
+                step('team-leave-filters','Filter team leave','Find requests by team member, dates, approval status, or payment type.'),
+                step('team-leave-results','Review a request','Use View to review the request and its recorded decision.')),
+            page('/coordinator/client-visit-logs','Client Visit Logs',
+                step('team-visit-filters','Filter team visits','Search and filter visits recorded by your assigned team.'),
+                step('team-visit-results','Open a visit','Use View to review the recorded location and available visit photos.'))
+        );
+    }
     if (role === 'manager') {
         let permissions = user?.permissions;
         if (typeof permissions === 'string') {

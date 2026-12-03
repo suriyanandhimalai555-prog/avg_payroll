@@ -1,5 +1,5 @@
 import express from 'express';
-import { authenticateToken } from '../../middleware/authMiddleware.js';
+import { authenticateToken, requireRole } from '../../middleware/authMiddleware.js';
 import {
     getCoordinators,
     createCoordinator,
@@ -11,9 +11,10 @@ import {
 const router = express.Router();
 
 router.get('/', authenticateToken, getCoordinators);
-router.post('/create', authenticateToken, createCoordinator);
-router.put('/:id/transfer', authenticateToken, transferCoordinator);
-router.put('/:id', authenticateToken, updateCoordinator);
-router.delete('/:id', authenticateToken, deleteCoordinator);
+router.use(authenticateToken, requireRole('superadmin'));
+router.post('/create', createCoordinator);
+router.put('/:id/transfer', transferCoordinator);
+router.put('/:id', updateCoordinator);
+router.delete('/:id', deleteCoordinator);
 
 export default router;
