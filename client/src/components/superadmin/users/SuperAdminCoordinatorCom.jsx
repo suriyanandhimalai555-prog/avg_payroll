@@ -220,8 +220,15 @@ const SuperAdminCoordinatorCom = () => {
     }, [shifts, formData.companyId]);
 
     const availableCoordinatorHeads = useMemo(() => {
+        const isLead = isEditing && coordinators.some(account => String(account.coordinator_head_id) === String(editId));
         return coordinators.filter(c => {
-            if (c.coordinator_level !== 'Coordinator Head') return false;
+            if (c.status !== 'Active') return false;
+            if (c.coordinator_level !== 'Coordinator Head') {
+                if (isLead || c.coordinator_level !== 'Coordinator') return false;
+                const parent = coordinators.find(account => String(account.id) === String(c.coordinator_head_id));
+                if (parent?.coordinator_level !== 'Coordinator Head' || parent.status !== 'Active'
+                    || parent.company_id !== c.company_id || parent.branch_id !== c.branch_id) return false;
+            }
             if (isEditing && c.id === editId) return false;
             if (formData.companyId && String(c.company_id) !== String(formData.companyId)) return false;
             if (formData.branchId && String(c.branch_id) !== String(formData.branchId)) return false;
@@ -1086,7 +1093,7 @@ const SuperAdminCoordinatorCom = () => {
                         {formData.coordinatorLevel === 'Coordinator' && (
                             <FieldWrapper error={errors.coordinatorHeadId}>
                                 <Select
-                                    label={<>Reporting Coordinator Head <span className="text-red-500">*</span></>}
+                                    label={<>Reporting lead <span className="text-red-500">*</span></>}
                                     name="coordinatorHeadId"
                                     value={formData.coordinatorHeadId}
                                     onChange={handleInputChange}
@@ -1095,12 +1102,12 @@ const SuperAdminCoordinatorCom = () => {
                                         {
                                             value: '',
                                             label: availableCoordinatorHeads.length > 0
-                                                ? 'Select Coordinator Head'
-                                                : 'No Coordinator Head in this branch'
+                                                ? 'Select reporting lead'
+                                                : 'No reporting lead in this branch'
                                         },
                                         ...availableCoordinatorHeads.map(h => ({
                                             value: h.id,
-                                            label: `${h.first_name} ${h.last_name} (${h.coordinator_id})`
+                                            label: `${h.first_name} ${h.last_name} (${h.coordinator_id}) · ${h.coordinator_level}`
                                         }))
                                     ]}
                                 />

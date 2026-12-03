@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState, memo } from 'react';
-import { NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { matchPath, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
     FaTachometerAlt, FaUserEdit, FaCalendarCheck, FaCogs, FaSignOutAlt,
     FaTimes, FaThLarge, FaHandshake, FaUsers, FaChevronDown,
     FaChevronUp, FaUserClock, FaClipboardCheck, FaChartBar, FaMapMarkedAlt
 } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
+
+const exactMenuRoute = path => path === '/coordinator' || path === '/coordinator/leave';
+const menuMatches = (pathname, path) => Boolean(matchPath({ path, end: exactMenuRoute(path) }, pathname));
 
 const SidebarItem = memo(function SidebarItem({
     item,
@@ -24,7 +27,7 @@ const SidebarItem = memo(function SidebarItem({
                 to={item.path}
                 aria-label={item.title}
                 title={isCollapsed ? item.title : undefined}
-                end={item.path === '/coordinator'}
+                end={exactMenuRoute(item.path)}
                 onClick={onNavClick}
                 className={({ isActive }) =>
                     `relative w-full flex items-center rounded-xl transition-colors duration-150 overflow-hidden ${
@@ -129,13 +132,14 @@ const FlyoutPanel = memo(
         prev.flyout?.top === next.flyout?.top
 );
 
-const CoordinatorsSidebar = ({ isDesktopCollapsed }) => {
+const CoordinatorsSidebar = ({ isDesktopCollapsed, coordinatorTeamLevel }) => {
     const navigate = useNavigate();
     const location = useLocation();
     const { user, logout } = useAuth();
 
     const isHead = user?.coordinator_level === 'Coordinator Head';
-    const isAttendanceRoute = location.pathname.startsWith('/coordinator/attendance');
+    const canViewTeam = isHead || coordinatorTeamLevel === 'State Head';
+    const isAttendanceRoute = Boolean(matchPath('/coordinator/attendance/*', location.pathname));
 
     const [flyout, setFlyout] = useState(null);
     const [isMoreOpen, setIsMoreOpen] = useState(false);
@@ -176,10 +180,13 @@ const CoordinatorsSidebar = ({ isDesktopCollapsed }) => {
         { title: 'My Profile', shortTitle: 'Profile', icon: FaUserEdit, path: '/coordinator/profile' },
         { title: 'Settings', shortTitle: 'Settings', icon: FaCogs, path: '/coordinator/settings' }
     ];
+    const teamVisitItems = canViewTeam ? [
+        { title: 'Client Visit Logs', icon: FaHandshake, path: '/coordinator/client-visit-logs' }
+    ] : [];
 
     const leaveItems = [
         { title: 'My Leave', shortTitle: 'Leave', icon: FaCalendarCheck, path: '/coordinator/leave' },
-        ...(isHead ? [{ title: 'Team Leave', shortTitle: 'Team Leave', icon: FaClipboardCheck, path: '/coordinator/leave/team' }] : [])
+        ...(canViewTeam ? [{ title: 'Team Leave Requests', shortTitle: 'Team Leave', icon: FaClipboardCheck, path: '/coordinator/leave/team' }] : [])
     ];
 
     const primaryBottomTabs = isHead
@@ -201,18 +208,20 @@ const CoordinatorsSidebar = ({ isDesktopCollapsed }) => {
               attendanceSubItems[1],
               attendanceSubItems[2],
               attendanceSubItems[3],
+              ...teamVisitItems,
               bottomItems[1],
               bottomItems[2],
               ...leaveItems
           ]
         : [
               attendanceSubItems[1],
+              ...teamVisitItems,
               bottomItems[1],
               bottomItems[2],
               ...leaveItems
           ];
 
-    const isMoreTabActive = moreSheetItems.some((item) => location.pathname === item.path);
+    const isMoreTabActive = !isMoreOpen && moreSheetItems.some((item) => menuMatches(location.pathname,item.path));
 
     const cancelHideFlyout = useCallback(() => {
         if (flyoutTimeoutRef.current) {
@@ -337,20 +346,16 @@ const CoordinatorsSidebar = ({ isDesktopCollapsed }) => {
                                     isDesktopCollapsed ? 'lg:justify-center p-2 h-9' : 'px-2.5 py-2'
                                 } ${
                                     isAttendanceRoute
-                                        ? 'bg-gradient-to-r from-[#0437cc] to-[#1f56d6] text-white shadow-lg shadow-[#0437cc]/25'
+                                        ? 'text-slate-700 font-semibold'
                                         : isDesktopCollapsed && flyout?.title === attendanceGroupItem.title
                                             ? 'bg-[#0437cc]/10 text-[#0437cc]'
                                             : 'text-slate-600 hover:bg-slate-50 hover:text-[#0437cc]'
                                 }`}
                             >
-                                {isAttendanceRoute && !isDesktopCollapsed && (
-                                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white/80 rounded-r-full"></span>
-                                )}
-
                                 <FaCalendarCheck
                                     className={`text-[17px] shrink-0 transition-colors ${
                                         isAttendanceRoute
-                                            ? 'text-white'
+                                            ? 'text-[#0437cc]'
                                             : isDesktopCollapsed && flyout?.title === attendanceGroupItem.title
                                                 ? 'text-[#0437cc]'
                                                 : 'text-slate-400 group-hover:text-[#0437cc]'
@@ -401,7 +406,7 @@ const CoordinatorsSidebar = ({ isDesktopCollapsed }) => {
                             )}
                         </li>
 
-                        {[...bottomItems, ...leaveItems].map((item) => (
+                        {[bottomItems[0], ...teamVisitItems, ...bottomItems.slice(1), ...leaveItems].map((item) => (
                             <SidebarItem
                                 key={item.path}
                                 item={item}
@@ -462,7 +467,7 @@ const CoordinatorsSidebar = ({ isDesktopCollapsed }) => {
                             <NavLink
                                 key={item.path}
                                 to={item.path}
-                                end={item.path === '/coordinator'}
+                                end={exactMenuRoute(item.path)}
                                 onClick={() => setIsMoreOpen(false)}
                                 className={({ isActive }) =>
                                     `flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-all active:scale-95 ${
@@ -490,19 +495,20 @@ const CoordinatorsSidebar = ({ isDesktopCollapsed }) => {
 
                     <button
                         type="button"
+                        aria-expanded={isMoreOpen}
                         onClick={() => setIsMoreOpen((prev) => !prev)}
                         className={`avg-action flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-all active:scale-95 ${
-                            isMoreOpen || isMoreTabActive ? 'text-[#0437cc]' : 'text-slate-400 hover:text-slate-600'
+                            isMoreTabActive ? 'text-[#0437cc]' : 'text-slate-400 hover:text-slate-600'
                         }`}
                     >
                         <span
                             className={`w-10 h-7 rounded-full flex items-center justify-center transition-all ${
-                                isMoreOpen || isMoreTabActive ? 'bg-blue-50 text-[#0437cc]' : 'bg-transparent'
+                                isMoreTabActive ? 'bg-blue-50 text-[#0437cc]' : 'bg-transparent'
                             }`}
                         >
                             <FaThLarge className="text-[16px]" />
                         </span>
-                        <span className={`text-[10px] leading-none ${isMoreOpen || isMoreTabActive ? 'font-bold text-[#0437cc]' : 'font-medium'}`}>
+                        <span className={`text-[10px] leading-none ${isMoreTabActive ? 'font-bold text-[#0437cc]' : 'font-medium'}`}>
                             More
                         </span>
                     </button>
@@ -553,6 +559,7 @@ const CoordinatorsSidebar = ({ isDesktopCollapsed }) => {
                                     <NavLink
                                         key={item.path}
                                         to={item.path}
+                                        end={exactMenuRoute(item.path)}
                                         onClick={() => setIsMoreOpen(false)}
                                         className={({ isActive }) =>
                                             `flex flex-col items-center justify-center gap-2 p-3.5 rounded-2xl border transition-all active:scale-95 ${

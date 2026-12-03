@@ -2,7 +2,7 @@ import express from 'express';
 import { authenticateToken, requireRole } from '../../middleware/authMiddleware.js';
 import {
     applyLeave, adminAssignLeave, getApplicantBalances, getMyRequests, getMyBalances, getMyPolicy, getMyHolidays,
-    getAllRequests, getLeaveRequestDetails, getTeamRequests, updateLeaveStatus, updateLeaveRequest, deleteLeaveRequest
+    getAllRequests, getLeaveRequestDetails, getTeamRequests, getTeamRequestDetails, updateLeaveStatus, updateLeaveRequest, deleteLeaveRequest
 } from '../../controllers/employee/empLeaveController.js';
 
 const router = express.Router();
@@ -15,6 +15,7 @@ router.get('/balances/:employeeId', getMyBalances);
 router.get('/policy', getMyPolicy);
 router.get('/holidays', getMyHolidays);
 router.get('/team', getTeamRequests);
+router.get('/team/:id', requireRole('coordinator'), getTeamRequestDetails);
 router.get('/all', requireRole('superadmin'), getAllRequests);
 router.get('/details/:id', requireRole('superadmin'), getLeaveRequestDetails);
 router.get('/applicant-balances/:id', requireRole('superadmin'), getApplicantBalances);

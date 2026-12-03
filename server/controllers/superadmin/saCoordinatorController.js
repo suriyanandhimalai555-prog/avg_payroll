@@ -3,8 +3,37 @@ import jwt from 'jsonwebtoken';
 import initializeSACoordinatorModel from '../../models/superadmin/SACoordinator.js';
 import * as activationTokenUtil from '../../utils/activationToken.js';
 import { sendMicrosoftEmail, isMicrosoftGraphConfigured } from '../../services/microsoftGraphService.js';
+import { positiveId, RequestError, sendRequestError } from '../../utils/requestError.js';
 
 const toNum = (val) => (val !== undefined && val !== null && val !== '' && !isNaN(val) ? Number(val) : 0);
+
+async function reportingParent(level, parentId, companyId, branchId, editingId = null) {
+    const company = positiveId(companyId);
+    const branch = positiveId(branchId);
+    const { rows: [current] } = editingId ? await pool.query(`
+        SELECT a.*, EXISTS(SELECT 1 FROM sa_coordinators c WHERE c.coordinator_head_id=a.id AND c.id<>a.id) AS has_reports
+        FROM sa_coordinators a WHERE a.id=$1`, [editingId]) : { rows: [] };
+    if (editingId && !current) throw new RequestError(404, 'Coordinator not found.');
+    if (current?.has_reports && (current.coordinator_level !== level || current.company_id !== company || current.branch_id !== branch)) {
+        throw new RequestError(409, 'Reassign this account’s direct reports before changing its level or organization.');
+    }
+    if (level === 'Coordinator Head') return null;
+
+    const id = positiveId(parentId);
+    const { rows: [parent] } = await pool.query(`
+        SELECT p.id,p.coordinator_level,concat_ws(' ',p.first_name,p.last_name) AS name
+        FROM sa_coordinators p
+        LEFT JOIN sa_coordinators h ON h.id=p.coordinator_head_id AND h.coordinator_level='Coordinator Head'
+            AND h.company_id=p.company_id AND h.branch_id=p.branch_id AND h.status='Active'
+        WHERE p.id=$1 AND p.company_id=$2 AND p.branch_id=$3 AND p.status='Active'
+            AND ($4::int IS NULL OR (p.id<>$4 AND p.coordinator_head_id IS DISTINCT FROM $4))
+            AND (p.coordinator_level='Coordinator Head' OR (h.id IS NOT NULL AND p.coordinator_level='Coordinator'))`,
+    [id,company,branch,editingId]);
+    if (!parent || (current?.has_reports && parent.coordinator_level !== 'Coordinator Head')) {
+        throw new RequestError(400, 'Choose a reporting lead in the same company and branch. State Heads must report to a Coordinator Head.');
+    }
+    return parent;
+}
 
 const buildActivationToken = (email, role) => {
     const fn =
@@ -105,7 +134,6 @@ export const createCoordinator = async (req, res) => {
             coordinatorId,
             coordinatorLevel,
             coordinatorHeadId,
-            coordinatorHeadName,
             firstName,
             lastName,
             email,
@@ -168,6 +196,7 @@ export const createCoordinator = async (req, res) => {
             return res.status(409).json({ message: 'A coordinator with this Email or Coordinator ID already exists.' });
         }
 
+        const parent = await reportingParent(level, coordinatorHeadId, companyId, branchId);
         const cleanEmail = email.trim().toLowerCase();
         const cleanCoordId = coordinatorId.trim().toUpperCase();
 
@@ -202,8 +231,8 @@ export const createCoordinator = async (req, res) => {
         const values = [
             cleanCoordId,
             level,
-            level === 'Coordinator' && coordinatorHeadId ? Number(coordinatorHeadId) : null,
-            level === 'Coordinator' ? (coordinatorHeadName || null) : null,
+            parent?.id ?? null,
+            parent?.name ?? null,
             firstName.trim(),
             lastName.trim(),
             cleanEmail,
@@ -272,8 +301,7 @@ export const createCoordinator = async (req, res) => {
             coordinator: result.rows[0]
         });
     } catch (error) {
-        console.error('Create Coordinator Error:', error);
-        res.status(500).json({ message: 'Failed to create coordinator.', error: error.message });
+        return sendRequestError(res, error, 'Failed to create coordinator.');
     }
 };
 
@@ -286,7 +314,6 @@ export const updateCoordinator = async (req, res) => {
             coordinatorId,
             coordinatorLevel,
             coordinatorHeadId,
-            coordinatorHeadName,
             firstName,
             lastName,
             email,
@@ -349,6 +376,7 @@ export const updateCoordinator = async (req, res) => {
             return res.status(409).json({ message: 'Another coordinator already uses this Email or Coordinator ID.' });
         }
 
+        const parent = await reportingParent(level, coordinatorHeadId, companyId, branchId, positiveId(id));
         const updateQuery = `
             UPDATE sa_coordinators
             SET coordinator_id = $1,
@@ -404,8 +432,8 @@ export const updateCoordinator = async (req, res) => {
         const values = [
             coordinatorId.trim().toUpperCase(),
             level,
-            level === 'Coordinator' && coordinatorHeadId ? Number(coordinatorHeadId) : null,
-            level === 'Coordinator' ? (coordinatorHeadName || null) : null,
+            parent?.id ?? null,
+            parent?.name ?? null,
             firstName.trim(),
             lastName.trim(),
             email.trim().toLowerCase(),
@@ -458,8 +486,7 @@ export const updateCoordinator = async (req, res) => {
 
         res.status(200).json({ message: `${level} updated successfully.`, coordinator: result.rows[0] });
     } catch (error) {
-        console.error('Update Coordinator Error:', error);
-        res.status(500).json({ message: 'Failed to update coordinator.', error: error.message });
+        return sendRequestError(res, error, 'Failed to update coordinator.');
     }
 };
 

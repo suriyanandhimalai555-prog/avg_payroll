@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 
-const visitPath = /^\/api\/(?:client-visits|coordinator-client-visits|sa-client-visits\/(?:employee|coordinator))\/\d+\/attachments\/\d+$/;
+const visitPath = /^\/api\/(?:client-visits|coordinator-client-visits(?:\/team)?|sa-client-visits\/(?:employee|coordinator))\/\d+\/attachments\/\d+$/;
 
 export default function VisitPhoto({ src, alt, ...props }) {
     const [loaded, setLoaded] = useState(null);

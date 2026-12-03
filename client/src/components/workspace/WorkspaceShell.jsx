@@ -8,7 +8,7 @@ import { WorkspaceAppearance, appearanceStorageKey, readAppearance, storeAppeara
 
 const systemQuery = '(prefers-color-scheme: dark)';
 
-const WorkspaceShell = ({ role, children, tourReady = true }) => {
+const WorkspaceShell = ({ role, children, tourReady = true, coordinatorTeamLevel }) => {
     const { user } = useAuth();
     const [appearance, setPreference] = useState(readAppearance);
     const [systemDark, setSystemDark] = useState(() => window.matchMedia(systemQuery).matches);
@@ -38,7 +38,7 @@ const WorkspaceShell = ({ role, children, tourReady = true }) => {
         <div className="avg-workspace" data-workspace-role={role} data-theme={theme} data-appearance={appearance}>
             <WorkspaceAppearance.Provider value={{ appearance, chooseAppearance }}>
                 <WorkspaceNotificationProvider key={`${role}:${user?.id ?? ''}`} account={{ id: user?.id, role }}>
-                    <WorkspaceTour role={role} ready={tourReady}>{children}</WorkspaceTour>
+                    <WorkspaceTour role={role} ready={tourReady} coordinatorTeamLevel={coordinatorTeamLevel}>{children}</WorkspaceTour>
                 </WorkspaceNotificationProvider>
             </WorkspaceAppearance.Provider>
         </div>

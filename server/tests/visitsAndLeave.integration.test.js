@@ -639,6 +639,101 @@ test('visits and leave with an isolated PostgreSQL server', { skip: !configured 
         assert.equal((await expect(200, '/notifications/unread-count', noticesCoord)).unread, 2);
     });
 
+    await t.test('Coordinator team reports use two organization-scoped reporting levels', async () => {
+        const chief=await coordinator(`TEAM-H-${suffix}`,'Coordinator Head',null);
+        const lead=await coordinator(`TEAM-S-${suffix}`,'Coordinator',chief.id);
+        const sibling=await coordinator(`TEAM-S2-${suffix}`,'Coordinator',chief.id);
+        const sub=await coordinator(`TEAM-C-${suffix}`,'Coordinator',lead.id);
+        const direct=await coordinator(`TEAM-D-${suffix}`,'Coordinator',chief.id);
+        const siblingReport=await coordinator(`TEAM-C2-${suffix}`,'Coordinator',sibling.id);
+        const otherChief=await coordinator(`TEAM-X-${suffix}`,'Coordinator Head',null);
+        const otherReport=await coordinator(`TEAM-XC-${suffix}`,'Coordinator',otherChief.id);
+        const wrongBranch=await coordinator(`TEAM-WB-${suffix}`,'Coordinator',lead.id);
+        const wrongCompany=await coordinator(`TEAM-WC-${suffix}`,'Coordinator',chief.id);
+        const foreign=await seed(`INSERT INTO sa_company_profiles(company_name,email,phone,address,pan,gst,financial_year)
+            VALUES($1,'foreign@example.invalid','000','Fixture','QA','QA','2026') RETURNING id`,[`Foreign-${suffix}`]);
+        await db.query('UPDATE sa_coordinators SET branch_id=$1 WHERE id=$2',[otherBranch.id,wrongBranch.id]);
+        await db.query('UPDATE sa_coordinators SET company_id=$1 WHERE id=$2',[foreign.id,wrongCompany.id]);
+
+        const root='/coordinator-client-visits';
+        const team=root+'/team';
+        const logs=team+'/logs';
+        await expect(401,logs);
+        await expect(403,logs,sub);
+        const scope=await expect(200,team+'/scope',chief);
+        assert.equal(scope.level,'Coordinator Head');
+        assert.deepEqual(new Set(scope.members.map(row=>row.id)),new Set([lead.id,sibling.id,sub.id,direct.id,siblingReport.id]));
+        assert.equal((await expect(200,team+'/scope',lead)).level,'State Head');
+        assert.equal((await expect(200,team+'/scope',sub)).level,'Coordinator');
+
+        const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aFE0AAAAASUVORK5CYII=';
+        const visits=new Map();
+        for (const actor of [lead,sibling,sub,direct,siblingReport,otherReport,wrongBranch,wrongCompany]) {
+            const {visit}=await expect(201,root,actor,'POST',{
+                coordinatorId:actor.code,clientName:`Team visit ${actor.code}`,meetingPurpose:'Fixture meeting',
+                locationAddress:'Chennai fixture',latitude:13.08,longitude:80.27,visitPhotos:[image]
+            });
+            visits.set(actor.id,visit.id);
+        }
+        const visible=await expect(200,logs,chief);
+        assert.equal(visible.summary.total,5);
+        assert.equal(visible.summary.stateHead,2);
+        assert.equal(visible.summary.coordinator,3);
+        assert.equal(visible.summary.today,5);
+        assert.equal(visible.summary.members,5);
+        assert.equal((await expect(200,logs+'?classification=State%20Head',chief)).summary.total,2);
+        assert.equal((await expect(200,logs+`?head=${lead.id}&classification=Coordinator`,chief)).summary.total,1);
+        assert.equal((await expect(200,logs+`?head=${lead.id}&classification=State%20Head`,chief)).summary.total,1);
+        assert.equal((await expect(200,logs+`?head=${otherChief.id}&export=1`,chief)).records.length,0);
+        assert.equal((await expect(200,logs+`?from=${addDays(activeDate,1)}`,chief)).summary.total,0);
+        await expect(400,logs+'?from=invalid',chief);
+        assert.equal((await expect(200,logs+`?q=${sub.code}`,chief)).records[0].id,visits.get(sub.id));
+        assert.deepEqual((await expect(200,logs,lead)).records.map(row=>row.id),[visits.get(sub.id)]);
+        assert.deepEqual((await expect(200,root+'/'+sub.code,sub)).map(row=>row.id),[visits.get(sub.id)]);
+        const subVisit=team+'/'+visits.get(sub.id);
+        const detail=await expect(200,subVisit,lead);
+        assert.equal(detail.latitude,13.08);
+        assert.equal(detail.state_head_name,scope.members.find(row=>row.id===lead.id).name);
+        assert.deepEqual(await expect(200,subVisit+'/attachments/1',chief),Buffer.from(image.split(',')[1],'base64'));
+        await expect(404,subVisit,sibling);
+        await expect(404,subVisit+'/attachments/1',otherChief);
+        await expect(404,team+'/'+visits.get(wrongCompany.id),chief);
+        await expect(404,team+'/'+visits.get(wrongBranch.id),chief);
+        await expect(404,root+'/'+visits.get(sub.id),lead,'DELETE');
+
+        for (const [actor,status,paid] of [[lead,'Approved','Paid'],[sub,'Approved','Unpaid'],[direct,'Pending',null],
+            [siblingReport,'Approved',null],[otherReport,'Rejected',null],[wrongCompany,'Pending',null],[wrongBranch,'Pending',null]]) {
+            await db.query(`INSERT INTO emp_leave_requests(coordinator_user_id,applicant_role,applicant_code,
+                leave_type,from_date,to_date,total_days,reason,status,paid_status)
+                VALUES($1,'coordinator',$2,'Casual Leave',$3,$3,1,'Team leave fixture',$4,$5)`,
+            [actor.id,actor.code,activeDate,status,paid]);
+        }
+        const leaves=await expect(200,'/leave/team',chief);
+        assert.equal(leaves.length,4);
+        assert.deepEqual(leaves.filter(row=>row.status==='Approved').map(row=>row.paid_status).sort(),['Paid','Unpaid',null].sort());
+        assert.deepEqual((await expect(200,'/leave/team',lead)).map(row=>row.employee_id),[sub.code]);
+        const leaveId=leaves.find(row=>row.employee_id===sub.code).id;
+        assert.equal((await expect(200,`/leave/team/${leaveId}`,lead)).reason,'Team leave fixture');
+        await expect(404,`/leave/team/${leaveId}`,sibling);
+        await expect(403,`/leave/team/${leaveId}`,sub);
+        await expect(403,`/leave/status/${leaveId}`,chief,'PUT',{status:'Approved',paid_status:'Paid'});
+        await expect(404,`/leave/${leaveId}`,lead,'DELETE');
+        await expect(403,`/sa-coordinators/${sub.id}`,sub,'PUT',{coordinatorHeadId:chief.id});
+        const parentPayload={ coordinatorId:`CREATE-${suffix}`,firstName:'Fixture',lastName:'Assignment',email:`assign-${suffix}@example.invalid`,
+            phone:'000',joiningDate:'2025-01-01',companyId:company.id,branchId:branch.id,companyName:company.company_name,
+            branchName:branch.branch_name,coordinatorLevel:'Coordinator',coordinatorHeadId:lead.id };
+        const assigned=await expect(201,'/sa-coordinators/create',admin,'POST',parentPayload);
+        assert.equal(assigned.coordinator.coordinator_head_id,lead.id);
+        await expect(400,'/sa-coordinators/create',admin,'POST',{...parentPayload,coordinatorId:`INVALID-${suffix}`,
+            email:`invalid-${suffix}@example.invalid`,coordinatorHeadId:sub.id});
+        assert.equal((await expect(200,`/sa-client-visits/coordinator/${visits.get(sub.id)}`,admin)).user_code,sub.code);
+        await db.query(`INSERT INTO coord_client_visits(coordinator_id,client_name,meeting_purpose,visited_at)
+            SELECT $1,'Page fixture','Fixture meeting',CURRENT_TIMESTAMP AT TIME ZONE 'UTC' FROM generate_series(1,25)`,[sub.code]);
+        const pages=await Promise.all([expect(200,logs,lead),expect(200,logs+'?page=2',lead),expect(200,logs+'?export=1',lead)]);
+        assert.deepEqual(pages.map(result=>result.records.length),[25,1,26]);
+        assert.deepEqual([...pages[0].records,...pages[1].records].map(row=>row.id),pages[2].records.map(row=>row.id));
+    });
+
     await t.test('the office migration replaces the fixed constraint and preserves saved radius and roster on reinitialization', async () => {
         const client = await db.connect();
         const schema = `office_migration_${suffix}`;
