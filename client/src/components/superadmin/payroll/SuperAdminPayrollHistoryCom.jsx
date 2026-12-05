@@ -3,17 +3,17 @@ import * as XLSX from 'xlsx';
 import toast from 'react-hot-toast';
 import {
     FaArchive, FaCalendarAlt, FaDownload, FaFileInvoiceDollar,
-    FaUsers, FaSearch, FaTimes, FaEye
+    FaUsers, FaSearch, FaTimes, FaEye, FaFilter, FaHistory
 } from 'react-icons/fa';
 import Button from '../../common/Button';
 import PayslipPreview from '../../common/PayslipPreview';
 import {
-    field, inr, months, orgDefaults, panel, periodName,
+    field, inr, months, orgDefaults, periodName,
     reportingAuth, reportingGet, reportingMessage, usePayrollQuery, when
 } from './payrollReportingApi';
 import {
-    EmployeeRows, Facts, OrganizationFilters, Pagination, PayrollSelect, QueryFeedback,
-    ReportCards, ReportDialog, ReportHeader, ReportTable, SavedEmployeeDetails, SectionHeading
+    EmployeeRows, Facts, OrganizationFilters, Pagination, PayrollSelect,
+    QueryFeedback, ReportDialog, ReportTable, SavedEmployeeDetails
 } from './PayrollReportingUi';
 
 const runColumns = [
@@ -147,38 +147,124 @@ export default function SuperAdminPayrollHistoryCom() {
         }
     }
 
-    return (
-        <div className="w-full min-w-0 space-y-5 sm:space-y-6 pb-10 overflow-x-hidden">
-            <ReportHeader
-                icon={FaArchive}
-                title="Payroll History"
-                detail="Immutable archive of all completed payroll cycles"
-                action={
-                    <Button
-                        icon={FaDownload}
-                        loading={exporting}
-                        disabled={!data?.total}
-                        onClick={exportArchive}
-                        className="avg-action w-full sm:w-auto rounded-xl text-xs sm:text-sm py-2 shadow-md shadow-[#0437cc]/20"
-                    >
-                        Export Archive
-                    </Button>
-                }
-            />
+    const statCards = data ? [
+        {
+            label: 'Payroll Cycles',
+            value: data.summary.cycles,
+            detail: data.summary.latest ? 'Latest · ' + periodName(data.summary.latest) : 'No cycles yet',
+            icon: FaCalendarAlt,
+            gradient: 'from-[#0437cc] to-[#1f56d6]',
+            glow: 'shadow-[#0437cc]/25'
+        },
+        {
+            label: 'Locked Runs',
+            value: data.summary.runs,
+            detail: 'Completed runs in this scope',
+            icon: FaArchive,
+            gradient: 'from-slate-500 to-slate-600',
+            glow: 'shadow-slate-500/25'
+        },
+        {
+            label: 'Employee Records',
+            value: data.summary.employees,
+            detail: 'Gross ' + inr(data.summary.gross),
+            icon: FaUsers,
+            gradient: 'from-[#f77704] to-orange-500',
+            glow: 'shadow-orange-500/25'
+        },
+        {
+            label: 'Net Payable',
+            value: inr(data.summary.net),
+            detail: 'Deductions ' + inr(data.summary.deductions),
+            icon: FaFileInvoiceDollar,
+            gradient: 'from-teal-500 to-emerald-500',
+            glow: 'shadow-teal-500/25'
+        }
+    ] : [];
 
+    return (
+        <div className="w-full min-w-0 space-y-5 sm:space-y-6 pb-10 overflow-x-hidden relative">
+            {/* ==================== HERO HEADER ==================== */}
+            <div className="avg-page-header relative bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
+                <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                        <span className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#0437cc] to-[#1f56d6] flex items-center justify-center text-white shadow-lg shadow-[#0437cc]/25 shrink-0">
+                            <FaArchive className="text-lg sm:text-xl" />
+                        </span>
+                        <div className="min-w-0">
+                            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-50 border border-blue-100 mb-1.5">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#0437cc]"></span>
+                                <span className="text-[9px] font-bold text-[#0437cc] uppercase tracking-[0.12em]">Payroll Archive</span>
+                            </div>
+                            <h1 className="text-xl sm:text-2xl font-bold text-[#010a1f] tracking-tight truncate">Payroll History</h1>
+                            <p className="text-xs sm:text-sm text-slate-500 mt-0.5 truncate">
+                                Immutable archive of all completed and locked payroll cycles
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="flex w-full flex-wrap gap-2.5 lg:w-auto lg:shrink-0">
+                        <Button
+                            variant="primary"
+                            icon={FaDownload}
+                            loading={exporting}
+                            disabled={!data?.total}
+                            onClick={exportArchive}
+                            className="avg-action w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl text-xs sm:text-sm py-2"
+                        >
+                            Export Archive
+                        </Button>
+                    </div>
+                </div>
+            </div>
+
+            {/* ==================== STAT CARDS ==================== */}
             {data && (
-                <ReportCards
-                    items={[
-                        ['Payroll cycles', data.summary.cycles, data.summary.latest ? 'Latest · ' + periodName(data.summary.latest) : '', FaCalendarAlt],
-                        ['Locked runs', data.summary.runs, 'Completed runs in this scope', FaArchive],
-                        ['Employee payroll records', data.summary.employees, 'Gross ' + inr(data.summary.gross), FaUsers],
-                        ['Net payable', inr(data.summary.net), 'Deductions ' + inr(data.summary.deductions), FaFileInvoiceDollar]
-                    ]}
-                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+                    {statCards.map((stat, i) => {
+                        const Icon = stat.icon;
+                        return (
+                            <div
+                                key={i}
+                                className="avg-panel group relative bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between overflow-hidden transition-all duration-300 hover:shadow-md"
+                            >
+                                <div className="relative min-w-0 pr-2">
+                                    <p className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 truncate">
+                                        {stat.label}
+                                    </p>
+                                    <p className="text-lg sm:text-xl lg:text-2xl font-black text-[#010a1f] tracking-tight tabular-nums truncate">
+                                        {stat.value}
+                                    </p>
+                                    {stat.detail && (
+                                        <p className="text-[10px] font-medium text-slate-400 mt-1 truncate">
+                                            {stat.detail}
+                                        </p>
+                                    )}
+                                </div>
+                                <div className={`relative shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br ${stat.gradient} flex items-center justify-center text-white shadow-md ${stat.glow}`}>
+                                    <Icon className="text-sm sm:text-base" />
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
             )}
 
-            <section className={`${panel} overflow-hidden`}>
-                <SectionHeading title="Archive Filters" detail="Filter by payroll cycle, saved organization, or lock date." />
+            {/* ==================== ARCHIVE FILTERS ==================== */}
+            <section className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="p-5 border-b border-slate-100 flex items-center gap-3 bg-slate-50/40">
+                    <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#f77704] to-orange-500 flex items-center justify-center text-white shrink-0 shadow-md shadow-[#f77704]/20">
+                        <FaFilter className="text-sm" />
+                    </span>
+                    <div className="min-w-0">
+                        <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Archive Filters</h2>
+                        <p className="text-[10px] sm:text-xs text-slate-400 mt-0.5 truncate">
+                            Filter by payroll cycle, saved organization, or lock date.
+                        </p>
+                    </div>
+                </div>
+
                 <QueryFeedback query={options} label="archive filters" />
                 {options.data && (
                     <form
@@ -232,7 +318,12 @@ export default function SuperAdminPayrollHistoryCom() {
                             />
                         </label>
                         <div className="flex flex-col sm:flex-row gap-2 sm:col-span-2 lg:col-span-1">
-                            <Button type="submit" variant="primary" icon={FaSearch} className="avg-action w-full sm:w-auto rounded-xl text-xs py-2.5">
+                            <Button
+                                type="submit"
+                                variant="primary"
+                                icon={FaSearch}
+                                className="avg-action w-full sm:w-auto rounded-xl text-xs py-2.5 shadow-md shadow-[#0437cc]/20"
+                            >
                                 Search
                             </Button>
                             <Button
@@ -249,8 +340,20 @@ export default function SuperAdminPayrollHistoryCom() {
                 )}
             </section>
 
-            <section className={`${panel} overflow-hidden`}>
-                <SectionHeading title="Completed Payroll Runs" detail="Each row represents one immutable locked run." />
+            {/* ==================== COMPLETED PAYROLL RUNS ==================== */}
+            <section className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="p-5 border-b border-slate-100 flex items-center gap-3 bg-slate-50/40">
+                    <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0437cc] to-[#1f56d6] flex items-center justify-center text-white shrink-0 shadow-md shadow-[#0437cc]/20">
+                        <FaHistory className="text-sm" />
+                    </span>
+                    <div className="min-w-0">
+                        <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Completed Payroll Runs</h2>
+                        <p className="text-[10px] sm:text-xs text-slate-400 mt-0.5 truncate">
+                            Each row represents one immutable locked run.
+                        </p>
+                    </div>
+                </div>
+
                 <QueryFeedback query={query} label="payroll history" />
                 {data && (
                     <>
@@ -315,27 +418,27 @@ export default function SuperAdminPayrollHistoryCom() {
                                     <ReportTable label="Completed payroll runs" columns={runColumns}>
                                         {data.rows.map((row) => (
                                             <tr key={row.id} className="hover:bg-slate-50/60 transition-colors">
-                                                <th scope="row" className="whitespace-nowrap px-4 py-3 text-left font-bold text-[#010a1f]">
+                                                <th scope="row" className="whitespace-nowrap px-5 py-3.5 text-left font-bold text-[#010a1f]">
                                                     <span className="font-mono text-[#0437cc]">#{row.id}</span>
                                                     <span className="block text-xs font-medium text-slate-500">{periodName(row.period)}</span>
                                                 </th>
-                                                <td className="px-4 py-3 text-left">
+                                                <td className="px-5 py-3.5 text-left">
                                                     <span className="font-semibold text-[#010a1f]">{row.company || '—'}</span>
                                                     <span className="block text-xs text-slate-500">{row.branch || '—'}</span>
                                                 </td>
-                                                <td className="whitespace-nowrap px-4 py-3 text-left text-slate-600">{when(row.lockedAt)}</td>
-                                                <td className="px-4 py-3 text-left text-slate-700">{row.processedBy || '—'}</td>
-                                                <td className="px-4 py-3 text-left font-bold text-slate-700 tabular-nums">{row.employees}</td>
-                                                <td className="px-4 py-3 text-left whitespace-nowrap tabular-nums font-bold text-[#010a1f]">{inr(row.gross)}</td>
-                                                <td className="px-4 py-3 text-left whitespace-nowrap tabular-nums font-semibold text-red-600">{inr(row.deductions)}</td>
-                                                <td className="px-4 py-3 text-left whitespace-nowrap tabular-nums font-black text-teal-700">{inr(row.net)}</td>
-                                                <td className="px-4 py-3 text-left">
+                                                <td className="whitespace-nowrap px-5 py-3.5 text-left text-slate-600">{when(row.lockedAt)}</td>
+                                                <td className="px-5 py-3.5 text-left text-slate-700">{row.processedBy || '—'}</td>
+                                                <td className="px-5 py-3.5 text-left font-bold text-slate-700 tabular-nums">{row.employees}</td>
+                                                <td className="px-5 py-3.5 text-left whitespace-nowrap tabular-nums font-bold text-[#010a1f]">{inr(row.gross)}</td>
+                                                <td className="px-5 py-3.5 text-left whitespace-nowrap tabular-nums font-semibold text-red-600">{inr(row.deductions)}</td>
+                                                <td className="px-5 py-3.5 text-left whitespace-nowrap tabular-nums font-black text-teal-700">{inr(row.net)}</td>
+                                                <td className="px-5 py-3.5 text-left">
                                                     <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 border border-teal-200 px-2.5 py-0.5 text-[10px] font-bold text-teal-700">
                                                         <span className="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
                                                         Locked
                                                     </span>
                                                 </td>
-                                                <td className="px-4 py-3 text-left whitespace-nowrap">
+                                                <td className="px-5 py-3.5 text-left whitespace-nowrap">
                                                     <button
                                                         type="button"
                                                         onClick={() => setActive(row.id)}
@@ -350,9 +453,14 @@ export default function SuperAdminPayrollHistoryCom() {
                                 </div>
                             </>
                         ) : (
-                            <p className="p-6 text-center text-xs sm:text-sm font-medium text-slate-400">
-                                No completed payroll runs match these filters.
-                            </p>
+                            <div className="p-12 text-center">
+                                <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center mx-auto mb-3">
+                                    <FaArchive className="text-lg text-slate-300" />
+                                </div>
+                                <p className="text-xs sm:text-sm font-semibold text-slate-400">
+                                    No completed payroll runs match these filters.
+                                </p>
+                            </div>
                         )}
                         <Pagination data={data} setPage={setPage} />
                     </>

@@ -2,17 +2,18 @@ import { useState } from 'react';
 import * as XLSX from 'xlsx';
 import {
     FaArrowDown, FaArrowUp, FaDownload, FaFileInvoiceDollar,
-    FaMoneyCheckAlt, FaUsers, FaSearch, FaChartLine
+    FaMoneyCheckAlt, FaUsers, FaSearch, FaChartLine,
+    FaFilter, FaBuilding, FaListUl
 } from 'react-icons/fa';
 import Button from '../../common/Button';
 import PayslipPreview from '../../common/PayslipPreview';
 import {
     reportingAuth, usePayrollQuery, field, inr, months,
-    orgDefaults, panel, periodName, statusText
+    orgDefaults, periodName, statusText
 } from './payrollReportingApi';
 import {
-    EmployeeRows, OrganizationFilters, Pagination, PayrollBreakdown, PayrollSelect, QueryFeedback,
-    ReportCards, ReportDialog, ReportHeader, ReportTable, SavedEmployeeDetails, SectionHeading
+    EmployeeRows, OrganizationFilters, Pagination, PayrollBreakdown, PayrollSelect,
+    QueryFeedback, ReportDialog, ReportTable, SavedEmployeeDetails
 } from './PayrollReportingUi';
 
 const employeeColumns = [
@@ -25,11 +26,19 @@ const leftTableClass = '[&_th]:!text-left [&_td]:!text-left';
 function LockedTrend({ trend }) {
     const max = Math.max(1, ...trend.map((item) => Math.abs(item.totals?.net || 0)));
     return (
-        <section className={`${panel} overflow-hidden`}>
-            <SectionHeading
-                title="Locked Payroll Trend"
-                detail={`${periodName(trend[0]?.period)} through ${periodName(trend.at(-1)?.period)} · Net payable`}
-            />
+        <section className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="p-5 border-b border-slate-100 flex items-center gap-3 bg-slate-50/40">
+                <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0437cc] to-[#1f56d6] flex items-center justify-center text-white shrink-0 shadow-md shadow-[#0437cc]/20">
+                    <FaChartLine className="text-sm" />
+                </span>
+                <div className="min-w-0">
+                    <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Locked Payroll Trend</h2>
+                    <p className="text-[10px] sm:text-xs text-slate-400 mt-0.5 truncate">
+                        {periodName(trend[0]?.period)} through {periodName(trend.at(-1)?.period)} · Net payable
+                    </p>
+                </div>
+            </div>
+
             <div className="space-y-3.5 p-4 sm:p-5">
                 {trend.map(({ period, totals }) => (
                     <div
@@ -60,11 +69,19 @@ function LockedTrend({ trend }) {
 
 function DepartmentBreakdown({ data }) {
     return (
-        <section className={`${panel} overflow-hidden`}>
-            <SectionHeading
-                title="Department Payroll Breakdown"
-                detail="Locked totals and live estimates are listed separately."
-            />
+        <section className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="p-5 border-b border-slate-100 flex items-center gap-3 bg-slate-50/40">
+                <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#f77704] to-orange-500 flex items-center justify-center text-white shrink-0 shadow-md shadow-[#f77704]/20">
+                    <FaBuilding className="text-sm" />
+                </span>
+                <div className="min-w-0">
+                    <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Department Payroll Breakdown</h2>
+                    <p className="text-[10px] sm:text-xs text-slate-400 mt-0.5 truncate">
+                        Locked totals and live estimates are listed separately.
+                    </p>
+                </div>
+            </div>
+
             {data.length ? (
                 <>
                     {/* Mobile Card View */}
@@ -117,27 +134,27 @@ function DepartmentBreakdown({ data }) {
                         >
                             {data.map((row) => (
                                 <tr key={row.status + ':' + row.name} className="hover:bg-slate-50/60 transition-colors">
-                                    <th className="px-4 py-3 text-left font-bold text-[#010a1f]" scope="row">
+                                    <th className="px-5 py-3.5 text-left font-bold text-[#010a1f]" scope="row">
                                         {row.name || 'Unassigned department'}
                                     </th>
-                                    <td className="whitespace-nowrap px-4 py-3 text-left">
+                                    <td className="whitespace-nowrap px-5 py-3.5 text-left">
                                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-[#0437cc] border border-blue-200">
                                             {statusText[row.status]}
                                         </span>
                                     </td>
-                                    <td className="px-4 py-3 text-left font-semibold text-slate-700 tabular-nums">
+                                    <td className="px-5 py-3.5 text-left font-semibold text-slate-700 tabular-nums">
                                         {row.employees}
                                     </td>
-                                    <td className="px-4 py-3 text-left whitespace-nowrap tabular-nums font-bold text-[#010a1f]">
+                                    <td className="px-5 py-3.5 text-left whitespace-nowrap tabular-nums font-bold text-[#010a1f]">
                                         {inr(row.gross)}
                                     </td>
-                                    <td className="px-4 py-3 text-left whitespace-nowrap tabular-nums font-semibold text-red-600">
+                                    <td className="px-5 py-3.5 text-left whitespace-nowrap tabular-nums font-semibold text-red-600">
                                         {inr(row.deductions)}
                                     </td>
-                                    <td className="px-4 py-3 text-left whitespace-nowrap tabular-nums font-black text-teal-700">
+                                    <td className="px-5 py-3.5 text-left whitespace-nowrap tabular-nums font-black text-teal-700">
                                         {inr(row.net)}
                                     </td>
-                                    <td className="px-4 py-3 text-left whitespace-nowrap tabular-nums font-semibold text-orange-600">
+                                    <td className="px-5 py-3.5 text-left whitespace-nowrap tabular-nums font-semibold text-orange-600">
                                         {inr(row.unpaid)}
                                     </td>
                                 </tr>
@@ -146,9 +163,14 @@ function DepartmentBreakdown({ data }) {
                     </div>
                 </>
             ) : (
-                <p className="p-6 text-center text-xs sm:text-sm font-medium text-slate-400">
-                    No department payroll figures match these filters.
-                </p>
+                <div className="p-12 text-center">
+                    <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center mx-auto mb-3">
+                        <FaBuilding className="text-lg text-slate-300" />
+                    </div>
+                    <p className="text-xs sm:text-sm font-semibold text-slate-400">
+                        No department payroll figures match these filters.
+                    </p>
+                </div>
             )}
         </section>
     );
@@ -213,26 +235,125 @@ export default function SuperAdminPayrollDashboardCom() {
                     ? 'Locked payroll in this scope'
                     : 'Current period · Pending payroll estimates';
 
-    return (
-        <div className="w-full min-w-0 space-y-5 sm:space-y-6 pb-10 overflow-x-hidden">
-            <ReportHeader
-                icon={FaMoneyCheckAlt}
-                title="Payroll Dashboard"
-                detail="Employee payroll preview and department breakdown"
-                action={
-                    <Button
-                        icon={FaDownload}
-                        disabled={!data?.departments.length}
-                        onClick={exportReport}
-                        className="avg-action w-full sm:w-auto rounded-xl text-xs sm:text-sm py-2 shadow-md shadow-[#0437cc]/20"
-                    >
-                        Export Report
-                    </Button>
-                }
-            />
+    const statCards = data ? [
+        {
+            label: 'Eligible Employees',
+            value: data.counts.eligible ?? '—',
+            detail: data.counts.pending == null
+                ? 'Historical roster unavailable'
+                : `${data.counts.pending} pending · ${data.counts.configuration} ${data.counts.configuration === 1 ? 'needs config' : 'need config'}`,
+            icon: FaUsers,
+            gradient: 'from-[#0437cc] to-[#1f56d6]',
+            glow: 'shadow-[#0437cc]/25'
+        },
+        {
+            label: 'Official Payslips',
+            value: data.counts.locked,
+            detail: `${data.locked.runs} ${data.locked.runs === 1 ? 'completed run' : 'completed runs'}`,
+            icon: FaFileInvoiceDollar,
+            gradient: 'from-slate-500 to-slate-600',
+            glow: 'shadow-slate-500/25'
+        },
+        {
+            label: 'Locked Gross Earnings',
+            value: data.locked.employees ? inr(data.locked.gross) : '—',
+            detail: data.locked.employees ? 'Deductions ' + inr(data.locked.deductions) : 'No locked gross yet',
+            icon: FaArrowUp,
+            gradient: 'from-[#f77704] to-orange-500',
+            glow: 'shadow-orange-500/25'
+        },
+        {
+            label: 'Locked Net Payable',
+            value: data.locked.employees ? inr(data.locked.net) : '—',
+            detail: data.locked.employees ? 'Loss of pay ' + inr(data.locked.lop) : 'No locked net yet',
+            icon: FaArrowDown,
+            gradient: 'from-teal-500 to-emerald-500',
+            glow: 'shadow-teal-500/25'
+        }
+    ] : [];
 
-            <section className={`${panel} overflow-hidden`}>
-                <SectionHeading title="Payroll Overview Scope" detail="Filter by cycle, organization, status, or employee" />
+    return (
+        <div className="w-full min-w-0 space-y-5 sm:space-y-6 pb-10 overflow-x-hidden relative">
+            {/* ==================== HERO HEADER ==================== */}
+            <div className="avg-page-header relative bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
+                <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                        <span className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#0437cc] to-[#1f56d6] flex items-center justify-center text-white shadow-lg shadow-[#0437cc]/25 shrink-0">
+                            <FaMoneyCheckAlt className="text-lg sm:text-xl" />
+                        </span>
+                        <div className="min-w-0">
+                            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-50 border border-blue-100 mb-1.5">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#0437cc]"></span>
+                                <span className="text-[9px] font-bold text-[#0437cc] uppercase tracking-[0.12em]">Payroll Analytics</span>
+                            </div>
+                            <h1 className="text-xl sm:text-2xl font-bold text-[#010a1f] tracking-tight truncate">Payroll Dashboard</h1>
+                            <p className="text-xs sm:text-sm text-slate-500 mt-0.5 truncate">
+                                Employee payroll preview, department breakdown, and locked trend
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="flex w-full flex-wrap gap-2.5 lg:w-auto lg:shrink-0">
+                        <Button
+                            variant="primary"
+                            icon={FaDownload}
+                            disabled={!data?.departments.length}
+                            onClick={exportReport}
+                            className="avg-action w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl text-xs sm:text-sm py-2"
+                        >
+                            Export Report
+                        </Button>
+                    </div>
+                </div>
+            </div>
+
+            {/* ==================== STAT CARDS ==================== */}
+            {data && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+                    {statCards.map((stat, i) => {
+                        const Icon = stat.icon;
+                        return (
+                            <div
+                                key={i}
+                                className="avg-panel group relative bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between overflow-hidden transition-all duration-300 hover:shadow-md"
+                            >
+                                <div className="relative min-w-0 pr-2">
+                                    <p className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 truncate">
+                                        {stat.label}
+                                    </p>
+                                    <p className="text-lg sm:text-xl lg:text-2xl font-black text-[#010a1f] tracking-tight tabular-nums truncate">
+                                        {stat.value}
+                                    </p>
+                                    {stat.detail && (
+                                        <p className="text-[10px] font-medium text-slate-400 mt-1 truncate">
+                                            {stat.detail}
+                                        </p>
+                                    )}
+                                </div>
+                                <div className={`relative shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br ${stat.gradient} flex items-center justify-center text-white shadow-md ${stat.glow}`}>
+                                    <Icon className="text-sm sm:text-base" />
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            )}
+
+            {/* ==================== FILTER PANEL ==================== */}
+            <section className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="p-5 border-b border-slate-100 flex items-center gap-3 bg-slate-50/40">
+                    <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#f77704] to-orange-500 flex items-center justify-center text-white shrink-0 shadow-md shadow-[#f77704]/20">
+                        <FaFilter className="text-sm" />
+                    </span>
+                    <div className="min-w-0">
+                        <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Payroll Overview Scope</h2>
+                        <p className="text-[10px] sm:text-xs text-slate-400 mt-0.5 truncate">
+                            Filter by cycle, organization, payroll status, or employee
+                        </p>
+                    </div>
+                </div>
+
                 <QueryFeedback query={options} label="payroll filters" />
                 {options.data && (
                     <form
@@ -278,7 +399,7 @@ export default function SuperAdminPayrollDashboardCom() {
                                 type="submit"
                                 variant="primary"
                                 icon={FaSearch}
-                                className="avg-action w-full sm:w-auto rounded-xl text-xs py-2.5"
+                                className="avg-action w-full sm:w-auto rounded-xl text-xs py-2.5 shadow-md shadow-[#0437cc]/20"
                             >
                                 Search
                             </Button>
@@ -291,39 +412,20 @@ export default function SuperAdminPayrollDashboardCom() {
 
             {data && (
                 <>
-                    <ReportCards
-                        items={[
-                            [
-                                'Eligible employees',
-                                data.counts.eligible ?? '—',
-                                data.counts.pending == null
-                                    ? 'Historical roster unavailable'
-                                    : data.counts.pending + ' pending · ' + data.counts.configuration + (data.counts.configuration === 1 ? ' needs configuration' : ' need configuration'),
-                                FaUsers
-                            ],
-                            [
-                                'Official payslips',
-                                data.counts.locked,
-                                data.locked.runs + (data.locked.runs === 1 ? ' completed run' : ' completed runs'),
-                                FaFileInvoiceDollar
-                            ],
-                            [
-                                'Locked gross earnings',
-                                data.locked.employees ? inr(data.locked.gross) : '—',
-                                data.locked.employees ? 'Deductions ' + inr(data.locked.deductions) : '',
-                                FaArrowUp
-                            ],
-                            [
-                                'Locked net payable',
-                                data.locked.employees ? inr(data.locked.net) : '—',
-                                data.locked.employees ? 'Loss of pay ' + inr(data.locked.lop) : '',
-                                FaArrowDown
-                            ]
-                        ]}
-                    />
+                    {/* ==================== EMPLOYEE PAYROLL PREVIEW ==================== */}
+                    <section className="avg-panel relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div className="p-5 border-b border-slate-100 flex items-center gap-3 bg-slate-50/40">
+                            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0437cc] to-[#1f56d6] flex items-center justify-center text-white shrink-0 shadow-md shadow-[#0437cc]/20">
+                                <FaListUl className="text-sm" />
+                            </span>
+                            <div className="min-w-0">
+                                <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">
+                                    Employee Payroll Preview · {periodName(period)}
+                                </h2>
+                                <p className="text-[10px] sm:text-xs text-slate-400 mt-0.5 truncate">{periodDetail}</p>
+                            </div>
+                        </div>
 
-                    <section className={`${panel} overflow-hidden`}>
-                        <SectionHeading title={'Employee Payroll Preview · ' + periodName(period)} detail={periodDetail} />
                         {!!data.estimates.employees && (
                             <p className="border-b border-slate-100 bg-blue-50/40 px-4 sm:px-5 py-3 text-xs font-semibold text-slate-700">
                                 Live estimates for <strong className="text-[#0437cc]">{data.estimates.employees}</strong> unlocked employees · Gross{' '}
@@ -332,6 +434,7 @@ export default function SuperAdminPayrollDashboardCom() {
                                 <strong className="text-teal-700 tabular-nums">{inr(data.estimates.net)}</strong>
                             </p>
                         )}
+
                         {data.rows.length ? (
                             <div className={leftTableClass}>
                                 <ReportTable label="Employee payroll preview" columns={employeeColumns}>
@@ -339,13 +442,18 @@ export default function SuperAdminPayrollDashboardCom() {
                                 </ReportTable>
                             </div>
                         ) : (
-                            <p className="p-6 text-center text-xs sm:text-sm font-medium text-slate-400">
-                                {data.mode === 'historical'
-                                    ? 'No locked payroll matches these filters. Historical estimates are unavailable.'
-                                    : data.mode === 'future'
-                                        ? 'There are no available payroll records for this future period.'
-                                        : 'No eligible payroll records match these filters.'}
-                            </p>
+                            <div className="p-12 text-center">
+                                <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center mx-auto mb-3">
+                                    <FaFileInvoiceDollar className="text-lg text-slate-300" />
+                                </div>
+                                <p className="text-xs sm:text-sm font-semibold text-slate-400">
+                                    {data.mode === 'historical'
+                                        ? 'No locked payroll matches these filters. Historical estimates are unavailable.'
+                                        : data.mode === 'future'
+                                            ? 'There are no available payroll records for this future period.'
+                                            : 'No eligible payroll records match these filters.'}
+                                </p>
+                            </div>
                         )}
                         <Pagination data={data} setPage={(page) => update({ page })} />
                     </section>
