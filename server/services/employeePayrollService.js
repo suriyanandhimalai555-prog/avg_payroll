@@ -3,7 +3,7 @@ import { paidStatusSql } from './leaveService.js';
 import { workDate } from '../utils/workDate.js';
 
 export const payrollEmployeeQuery = `
-    SELECT e.*, s.shift_type
+    SELECT e.*, e.joining_date::text AS joining_date_key, s.shift_type
     FROM sa_employees e
     LEFT JOIN LATERAL (
         SELECT shift_type FROM sa_work_shifts
@@ -27,18 +27,18 @@ export function payrollPeriods(count, today = workDate()) {
 
 const groupByEmployee = (rows) => Map.groupBy(rows, row => row.employee_id);
 
-export async function payrollInputs(employees, periods) {
+export async function payrollInputs(employees, periods, db = pool) {
     const ids = employees.map(employee => employee.employee_id);
     const from = periods.at(-1).firstDay;
     const to = periods[0].lastDay;
     const args = [ids, from, to];
-    const [attendance, leave, holidays] = await Promise.all([
-        pool.query(`SELECT employee_id, date::text FROM emp_attendance
-            WHERE employee_id=ANY($1) AND date BETWEEN $2 AND $3 AND clock_in IS NOT NULL`, args),
-        pool.query(`SELECT employee_id, from_date::text, to_date::text, ${paidStatusSql()} AS paid_status
+    const queries = [
+        `SELECT employee_id, date::text FROM emp_attendance
+            WHERE employee_id=ANY($1) AND date BETWEEN $2 AND $3 AND clock_in IS NOT NULL`,
+        `SELECT employee_id, from_date::text, to_date::text, ${paidStatusSql()} AS paid_status
             FROM emp_leave_requests WHERE applicant_role='employee' AND status='Approved'
-            AND employee_id=ANY($1) AND from_date <= $3 AND to_date >= $2`, args),
-        pool.query(`SELECT e.employee_id, h.holiday_date::text FROM sa_employees e
+            AND employee_id=ANY($1) AND from_date <= $3 AND to_date >= $2`,
+        `SELECT e.employee_id, h.holiday_date::text FROM sa_employees e
             JOIN sa_company_profiles c ON lower(trim(c.company_name))=lower(trim(e.company))
             JOIN sa_holidays h ON h.company_id=c.id
             LEFT JOIN sa_branches b ON b.id=h.branch_id AND b.company_id=c.id
@@ -46,8 +46,14 @@ export async function payrollInputs(employees, periods) {
             WHERE e.employee_id=ANY($1) AND h.holiday_date BETWEEN $2 AND $3
             AND h.status='Active' AND h.type <> 'WEEKLY_OFF'
             AND (h.branch_id IS NULL OR lower(trim(b.branch_name))=lower(trim(e.branch)))
-            AND (h.department_id IS NULL OR lower(trim(d.department_name))=lower(trim(e.department)))`, args)
-    ]);
+            AND (h.department_id IS NULL OR lower(trim(d.department_name))=lower(trim(e.department)))`
+    ];
+    const results = [];
+    if (db === pool) results.push(...await Promise.all(queries.map(sql => pool.query(sql, args))));
+    else {
+        for (const sql of queries) results.push(await db.query(sql, args));
+    }
+    const [attendance, leave, holidays] = results;
 
     const punches = groupByEmployee(attendance.rows);
     const leaves = groupByEmployee(leave.rows);
@@ -62,7 +68,7 @@ export async function payrollInputs(employees, periods) {
 const amount = (value) => Number(value) || 0;
 const sum = (values) => Object.values(values).reduce((total, value) => total + value, 0);
 
-export function calculateEmployeePayroll(emp, period, { punches, holidays, leave }, today = workDate()) {
+export function calculateEmployeePayroll(emp, period, { punches, holidays, leave }, today = workDate(), eligibleFrom = null) {
     const { firstDay, lastDay, monthLabel } = period;
     const daysInMonth = Number(lastDay.slice(8));
     const shiftName = (emp.shift || '').toLowerCase();
@@ -106,7 +112,7 @@ export function calculateEmployeePayroll(emp, period, { punches, holidays, leave
             weekOffCount++;
         } else if (holidays.has(date)) {
             holidayDays++;
-        } else {
+        } else if (!eligibleFrom || date >= eligibleFrom) {
             const matching = periodLeave.filter(row => row.from_date <= date && date <= row.to_date);
             const classifications = new Set(matching.map(row => row.paid_status).filter(Boolean));
             if (classifications.size === 1 && classifications.has('Paid')) paidLeaveDays++;

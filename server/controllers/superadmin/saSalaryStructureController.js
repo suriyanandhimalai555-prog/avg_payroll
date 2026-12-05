@@ -1,5 +1,7 @@
 import pool from '../../config/db.js';
 import dotenv from 'dotenv';
+import { reviseEmployeeSalary, salaryAmount } from '../../services/employeeSalaryVersionService.js';
+import { sendRequestError } from '../../utils/requestError.js';
 import { sendMicrosoftEmail, isMicrosoftGraphConfigured } from '../../services/microsoftGraphService.js';
 
 dotenv.config();
@@ -31,42 +33,43 @@ export const updateSalaryStructure = async (req, res) => {
     try {
         const data = req.body;
         const {
-            role, id, email, firstName, lastName, company,
+            role, id,
             ctc, monthlySalary, basic, hra, conveyance, medical,
             specialAllowance, otherAllowances, epf, esi,
             healthInsurance, pt, tds, leaves
         } = data;
 
-        let tableName = '';
-        if (role === 'HR Admin') tableName = 'sa_hr_users';
-        else if (role === 'Manager') tableName = 'sa_managers';
-        else if (role === 'Employee') tableName = 'sa_employees';
-        else if (role === 'Coordinator Head' || role === 'Coordinator') {
-            await ensureCoordinatorSalaryColumns();
-            tableName = 'sa_coordinators';
+        let revision;
+        let account;
+        if (role === 'Employee') {
+            revision = await reviseEmployeeSalary(data, req.user.id);
+            const { rows } = await pool.query('SELECT email, first_name, last_name, company FROM sa_employees WHERE id=$1', [revision.employee_id]);
+            account = rows[0];
         } else {
-            return res.status(400).json({ message: 'Invalid role provided' });
+            let tableName;
+            if (role === 'HR Admin') tableName = 'sa_hr_users';
+            else if (role === 'Manager') tableName = 'sa_managers';
+            else if (role === 'Coordinator Head' || role === 'Coordinator') {
+                await ensureCoordinatorSalaryColumns();
+                tableName = 'sa_coordinators';
+            } else {
+                return res.status(400).json({ message: 'Invalid role provided.' });
+            }
+
+            const { rows } = await pool.query(`
+                UPDATE ${tableName} SET
+                    ctc=$1, monthly_salary=$2, basic_salary=$3, hra=$4, conveyance=$5, medical=$6, special_allowance=$7, other_allowances=$8,
+                    epf=$9, esi=$10, health_insurance=$11, pt=$12, tds=$13, leaves=$14
+                WHERE id=$15 RETURNING *
+            `, [ctc || 0, monthlySalary || 0, basic || 0, hra || 0, conveyance || 0, medical || 0, specialAllowance || 0,
+                otherAllowances || 0, epf || 0, esi || 0, healthInsurance || 0, pt || 0, tds || 0, leaves || 0, id]);
+            account = rows[0];
+            if (!account) return res.status(404).json({ message: 'User not found in the database.' });
         }
 
-        const updateQuery = `
-            UPDATE ${tableName} SET
-                ctc = $1, monthly_salary = $2, basic_salary = $3, hra = $4, conveyance = $5, medical = $6, special_allowance = $7, other_allowances = $8,
-                epf = $9, esi = $10, health_insurance = $11, pt = $12, tds = $13, leaves = $14
-            WHERE id = $15 RETURNING *;
-        `;
-
-        const values = [
-            ctc || 0, monthlySalary || 0, basic || 0, hra || 0, conveyance || 0, medical || 0, specialAllowance || 0, otherAllowances || 0,
-            epf || 0, esi || 0, healthInsurance || 0, pt || 0, tds || 0, leaves || 0,
-            id
-        ];
-
-        const result = await pool.query(updateQuery, values);
-
-        if (result.rows.length === 0) {
-            return res.status(404).json({ message: 'User not found in the database.' });
-        }
-
+        const { email, first_name: firstName, last_name: lastName, company } = account || {};
+        const effectiveFrom = revision?.effective_date.slice(0, 7);
+        let emailed = false;
         try {
             if (isMicrosoftGraphConfigured() && email) {
                 const fmt = (val) => Number(val || 0).toLocaleString('en-IN');
@@ -139,7 +142,7 @@ export const updateSalaryStructure = async (req, res) => {
                                                 <tr>
                                                     <td width="48%" align="center" valign="top" style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 20px 10px; border-radius: 6px;">
                                                         <p style="margin: 0; color: #64748b; font-size: 11px; font-weight: bold; text-transform: uppercase; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">Monthly Gross</p>
-                                                        <p style="margin: 8px 0 0 0; color: #0437cc; font-size: 22px; font-weight: bold; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">₹${fmt(monthlySalary)}</p>
+                                                        <p style="margin: 8px 0 0 0; color: #0437cc; font-size: 22px; font-weight: bold; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">₹${fmt(revision ? salaryAmount(revision) : monthlySalary)}</p>
                                                     </td>
                                                     <td width="4%"></td>
                                                     <td width="48%" align="center" valign="top" style="background-color: #fff7ed; border: 1px solid #ffedd5; padding: 20px 10px; border-radius: 6px;">
@@ -211,6 +214,7 @@ export const updateSalaryStructure = async (req, res) => {
                     subject: 'Important: Your Salary Structure has been Updated',
                     html: htmlContent
                 });
+                emailed = true;
             } else {
                 console.warn('Skipping salary update email dispatch (missing Graph credentials or recipient email).');
             }
@@ -218,9 +222,10 @@ export const updateSalaryStructure = async (req, res) => {
             console.error('Microsoft Graph Email Error inside Salary Update:', emailError.message);
         }
 
-        res.status(200).json({ message: 'Salary structure mathematically applied, saved, and email dispatched.' });
+        res.json(revision ? {
+            message: 'Salary revision saved.', emailed, revision: { ...revision, gross: salaryAmount(revision) }
+        } : { message: 'Salary structure saved.', emailed });
     } catch (error) {
-        console.error('Salary Update Error:', error);
-        res.status(500).json({ message: 'Error applying salary structure', error: error.message });
+        sendRequestError(res, error, 'Failed to apply the salary structure.');
     }
 };

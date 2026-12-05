@@ -170,7 +170,7 @@ test('visits and leave with an isolated PostgreSQL server', { skip: !configured 
         });
         const payroll = await expect(200,`/payroll/${staff.code}`,staff);
         assert.ok(payroll.currentPayroll);
-        const payslips = await expect(200,'/sa-payslips',admin);
+        const payslips = await expect(200,'/sa-payslips/estimates',admin);
         assert.ok(payslips.some(row => row.employee_id===staff.code));
     });
 
@@ -208,7 +208,7 @@ test('visits and leave with an isolated PostgreSQL server', { skip: !configured 
         assert.equal(paidPayroll.paidLeaveDays,1);
         assert.equal(unpaidPayroll.unpaidLeaveDays,1);
         assert.equal(pendingPayroll.paidLeaveDays,0);
-        const slips = await expect(200,'/sa-payslips',admin);
+        const slips = await expect(200,'/sa-payslips/estimates',admin);
         const slipOf = person => slips.find(row => row.employee_id===person.code);
         const netOf = person => slipOf(person).netSalary;
         for (const [person, payroll] of [[paidEmployee,paidPayroll],[unpaidEmployee,unpaidPayroll],[pendingEmployee,pendingPayroll]]) {
@@ -508,7 +508,7 @@ test('visits and leave with an isolated PostgreSQL server', { skip: !configured 
         })}`;
         await expect(401,get(days[0]));
         for (const actor of [first,hr,manager,coord,head]) await expect(403,get(days[0]),actor);
-        const payslips = await expect(200,'/sa-payslips',admin);
+        const payslips = await expect(200,'/sa-payslips/estimates',admin);
         const firstSlip = payslips.find(row=>row.employee_id===first.code);
         const secondSlip = payslips.find(row=>row.employee_id===second.code);
         assert.notEqual(firstSlip.dailyRate,secondSlip.dailyRate);

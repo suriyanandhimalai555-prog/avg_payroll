@@ -1,5 +1,5 @@
 import WorkspaceNotificationBell from '../workspace/WorkspaceNotificationBell';
-import { ThemeSwitcher, WorkspaceBreadcrumbs } from '../workspace/WorkspaceNavigation';
+import { ThemeSwitcher, WorkspaceBreadcrumbs, WorkspaceProfile } from '../workspace/WorkspaceNavigation';
 import { useState, useEffect, useCallback } from 'react';
 import {
     FaAlignLeft, FaMapMarkerAlt,
@@ -100,10 +100,10 @@ const CoordinatorsNavbar = ({
     return (
         <header className="avg-navbar" data-tour="workspace-navigation">
             <div className="avg-toolbar">
-                <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-5 flex-1 min-w-0">
+                <div className="avg-toolbar-main flex items-center gap-2.5 sm:gap-3 lg:gap-5 flex-1 min-w-0">
                     <button type="button" aria-label="Open dashboard"
                         onClick={() => navigate('/coordinator')}
-                        className="lg:hidden flex items-center gap-2.5 cursor-pointer min-w-0"
+                        className="avg-toolbar-brand lg:hidden flex items-center gap-2.5 cursor-pointer min-w-0"
                     >
                         <img
                             src="/logo.jpg"
@@ -137,7 +137,7 @@ const CoordinatorsNavbar = ({
                     <WorkspaceBreadcrumbs />
                 </div>
 
-                <div className="flex items-center gap-1.5 sm:gap-3 lg:gap-4 shrink-0">
+                <div className="avg-toolbar-actions flex items-center gap-1.5 sm:gap-3 lg:gap-4 shrink-0">
                     <ThemeSwitcher />
                     <WorkspaceNotificationBell />
                     <span
@@ -188,10 +188,8 @@ const CoordinatorsNavbar = ({
 
                     <div className="hidden lg:block w-px h-8 bg-slate-200/80"></div>
 
-                    <button type="button" aria-label="Open profile"
-                        onClick={() => navigate('/coordinator/profile')}
-                        className="flex items-center gap-2 sm:gap-3 cursor-pointer group rounded-xl p-0.5 sm:px-1 sm:py-1 lg:pl-2 hover:bg-slate-50 transition-colors shrink-0"
-                    >
+                    <WorkspaceProfile href="/coordinator/profile" loginPath="/login?role=coordinator" name={[user?.first_name, user?.last_name].filter(Boolean).join(' ') || roleLabel} subtitle={user?.coordinator_id}>
+                        <span className="flex min-w-0 items-center gap-2 px-1 py-1">
                         <div className="relative shrink-0">
                             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden ring-2 ring-[#0437cc]/15 group-hover:ring-[#0437cc]/40 transition-all">
                                 <img
@@ -210,7 +208,8 @@ const CoordinatorsNavbar = ({
                                 ID: {user?.coordinator_id || user?.email}
                             </p>
                         </div>
-                    </button>
+                        </span>
+                    </WorkspaceProfile>
                 </div>
             </div>
         </header>

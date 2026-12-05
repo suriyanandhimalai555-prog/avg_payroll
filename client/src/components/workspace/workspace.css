@@ -555,3 +555,61 @@
 .avg-workspace .avg-action[class~="text-white"]:is([class~="bg-green-500"], [class~="bg-green-600"], [class~="bg-emerald-600"]):hover {
     background-color: color-mix(in srgb, #146344, var(--avg-secondary) 18%);
 }
+
+.avg-workspace .avg-navbar {
+    --avg-navbar-safe-top: env(safe-area-inset-top, 0px);
+    height: calc(var(--avg-navbar-height) + var(--avg-navbar-safe-top));
+    flex-basis: calc(var(--avg-navbar-height) + var(--avg-navbar-safe-top));
+    padding-top: var(--avg-navbar-safe-top);
+    padding-inline-start: max(var(--avg-padding), env(safe-area-inset-left));
+    padding-inline-end: max(var(--avg-padding), env(safe-area-inset-right));
+}
+.avg-workspace .avg-toolbar-main,
+.avg-workspace .avg-toolbar-main .avg-breadcrumb { min-inline-size: 0; }
+.avg-workspace .avg-toolbar-main > button { flex-shrink: 0; }
+.avg-workspace .avg-toolbar-main > .avg-toolbar-brand { flex-shrink: 1; }
+.avg-workspace .avg-toolbar-actions { flex: none; }
+.avg-workspace .avg-toolbar-profile-desktop {
+    display: flex; align-items: center; min-inline-size: 0; border-radius: 7px;
+}
+.avg-workspace a.avg-toolbar-profile-desktop:hover { background: var(--avg-hover); }
+.avg-workspace .avg-toolbar-profile-menu { display: none; }
+.avg-workspace .avg-account-options {
+    position: fixed; inset-inline-end: max(10px, env(safe-area-inset-right));
+    inset-block-start: calc(var(--avg-navbar-height) + env(safe-area-inset-top, 0px) + 6px);
+    width: min(245px, calc(100dvw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    max-height: calc(100dvh - var(--avg-navbar-height) - 80px); overflow: auto;
+    border: 1px solid var(--avg-border); border-radius: 9px; padding: 10px;
+    color: var(--avg-text); background: var(--avg-elevated); box-shadow: var(--avg-shadow);
+    overflow-wrap: anywhere;
+}
+.avg-workspace .avg-account-options :is(a, button) {
+    display: block; width: 100%; min-height: 36px; padding: 8px; text-align: start; border-radius: 5px;
+}
+.avg-workspace .avg-account-options :is(a, button):hover { background: var(--avg-hover); }
+
+@media (max-width: 1023px) {
+    .avg-workspace .avg-navbar .avg-toolbar-profile-desktop { display: none; }
+    .avg-workspace .avg-navbar .avg-toolbar-profile-menu { display: block; }
+    .avg-workspace .avg-toolbar-profile-menu summary { inline-size: 40px; block-size: 40px; border: 0; }
+    .avg-workspace .avg-toolbar-profile-menu summary > span { padding: 0; }
+    .avg-workspace .avg-toolbar-profile-menu summary > span > :not(:first-child) { display: none; }
+    .avg-workspace .avg-navbar .avg-navbar-popover {
+        position: fixed;
+        inset-inline-end: max(10px, env(safe-area-inset-right));
+        inset-block-start: calc(var(--avg-navbar-height) + env(safe-area-inset-top, 0px) + 6px);
+        max-inline-size: calc(100dvw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
+        max-block-size: calc(100dvh - var(--avg-navbar-height) - 80px);
+        overflow: auto;
+    }
+}
+@media (max-width: 479px) {
+    .avg-workspace .avg-navbar { --avg-padding: 8px; }
+    .avg-workspace .avg-toolbar > .avg-toolbar-actions { gap: 4px; }
+    .avg-workspace .avg-toolbar-brand { gap: 6px; }
+    .avg-workspace .avg-toolbar-brand img { flex: none; inline-size: 32px; block-size: 32px; }
+    .avg-workspace .avg-toolbar-main [aria-current="page"] { min-inline-size: 0; }
+}
+@media (max-width: 379px) {
+    .avg-workspace .avg-toolbar-brand > :not(img) { display: none; }
+}

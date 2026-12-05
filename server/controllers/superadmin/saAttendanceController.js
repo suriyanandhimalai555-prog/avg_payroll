@@ -3,6 +3,8 @@ import { paidStatusSql } from '../../services/leaveService.js';
 import { attendancePunchFields } from '../../utils/attendancePunches.js';
 import { isDateKey, workDate, workTimeZone } from '../../utils/workDate.js';
 import pool from '../../config/db.js';
+import { applicableSalaryVersions, applySalaryVersion } from '../../services/employeeSalaryVersionService.js';
+import { lockedPayrollRates } from '../../services/lockedPayrollService.js';
 
 // Configurable GPS freshness threshold (default: 2 minutes)
 const STALE_THRESHOLD_MS = (parseInt(process.env.GPS_STALE_MINUTES || '2', 10) || 2) * 60 * 1000;
@@ -58,13 +60,15 @@ export const getAttendanceOverview = async (req, res) => {
             ORDER BY clock_in ASC
         `;
         const periods = payrollPeriods(1, targetDate);
-        // Salary structures are overwritten in place. Older periods have no effective-dated rate.
-        const hasApplicableStructure = periods[0].firstDay === payrollPeriods(1, today)[0].firstDay;
-        const [attResult, inputs] = await Promise.all([
+        const current = periods[0].firstDay === payrollPeriods(1, today)[0].firstDay;
+        const employeeAccounts = employees.map(employee => employee.id);
+        const [attResult, inputs, versions, lockedRates] = await Promise.all([
             pool.query(attQuery, [targetDate, empIds]),
-            hasApplicableStructure ? payrollInputs(employees, periods) : null
+            current ? payrollInputs(employees, periods) : null,
+            current ? applicableSalaryVersions(pool, employeeAccounts, periods[0].firstDay) : new Map(),
+            lockedPayrollRates(employeeAccounts, periods[0].firstDay)
         ]);
-        
+
         const attendanceMap = {};
         attResult.rows.forEach(row => {
             if (!attendanceMap[row.employee_id]) attendanceMap[row.employee_id] = [];
@@ -134,8 +138,12 @@ export const getAttendanceOverview = async (req, res) => {
                 absent++;
             }
 
-            const payroll = inputs && calculateEmployeePayroll(emp, periods[0], inputs.get(emp.employee_id), today);
-            const perDaySalary = payroll?.grossSalary > 0 && Number.isFinite(payroll.dailyRate) ? payroll.dailyRate : null;
+            const savedRate = lockedRates.get(emp.id);
+            const payroll = savedRate == null && inputs && calculateEmployeePayroll(
+                applySalaryVersion(emp, versions.get(emp.id)), periods[0], inputs.get(emp.employee_id), today, emp.joining_date_key
+            );
+            const liveRate = payroll?.grossSalary > 0 && Number.isFinite(payroll.dailyRate) ? payroll.dailyRate : null;
+            const perDaySalary = Number.isFinite(savedRate) ? savedRate : liveRate;
 
             return {
                 id: emp.employee_id,
@@ -153,7 +161,7 @@ export const getAttendanceOverview = async (req, res) => {
                 is_working,
                 status,
                 per_day_salary: perDaySalary,
-                per_day_salary_status: !inputs ? 'period_unavailable' : perDaySalary === null ? 'not_configured' : 'available',
+                per_day_salary_status: perDaySalary !== null ? 'available' : current ? 'not_configured' : 'period_unavailable',
                 calculated_pay: perDaySalary,
                 daily_logs: logs || [],
                 leave_type: status === 'On Leave' ? leave.leave_type : null,

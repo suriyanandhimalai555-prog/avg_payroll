@@ -1,14 +1,17 @@
 import WorkspaceNotificationBell from '../workspace/WorkspaceNotificationBell';
-import { ThemeSwitcher, WorkspaceBreadcrumbs } from '../workspace/WorkspaceNavigation';
+import { ThemeSwitcher, WorkspaceBreadcrumbs, WorkspaceProfile } from '../workspace/WorkspaceNavigation';
 import { FaBars, FaAlignLeft } from 'react-icons/fa';
+import { useAuth } from '../../context/AuthContext';
 
 const ManagerNavbar = ({ toggleMobileSidebar, toggleDesktopSidebar, isDesktopCollapsed }) => {
+    const { user } = useAuth();
+    const name = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || 'Manager';
     return (
         <header className="avg-navbar" data-tour="workspace-navigation">
             <div className="avg-toolbar">
 
                 {/* Left side - navigation */}
-                <div className="flex items-center gap-4 md:gap-6 flex-1">
+                <div className="avg-toolbar-main flex min-w-0 flex-1 items-center gap-2 md:gap-6">
 
                     {/* Mobile Toggle Button */}
                     <button
@@ -32,7 +35,7 @@ const ManagerNavbar = ({ toggleMobileSidebar, toggleDesktopSidebar, isDesktopCol
                 </div>
 
                 {/* Right side - Quick Actions & Profile */}
-                <div className="flex items-center gap-4 md:gap-6">
+                <div className="avg-toolbar-actions flex shrink-0 items-center gap-4 md:gap-6">
                     <ThemeSwitcher />
                     <WorkspaceNotificationBell />
 
@@ -42,15 +45,17 @@ const ManagerNavbar = ({ toggleMobileSidebar, toggleDesktopSidebar, isDesktopCol
                     </div>
 
                     {/* Profile Dropdown Trigger */}
-                    <div className="flex items-center gap-3 md:pl-4 md:border-l border-slate-200 cursor-pointer group">
-                        <div className="w-9 h-9 md:w-10 md:h-10 rounded-full border-2 border-indigo-600/20 p-0.5 group-hover:border-indigo-600 transition-all bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold text-sm">
-                            MG
-                        </div>
-                        <div className="hidden sm:block">
-                            <p className="text-sm font-bold text-[#010a1f]">Manager</p>
-                            <p className="text-xs text-slate-500">Engineering</p>
-                        </div>
-                    </div>
+                    <WorkspaceProfile name={name} subtitle={user?.manager_id || 'Manager'}>
+                        <span className="flex min-w-0 items-center gap-2">
+                            <span className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl border border-blue-100 bg-blue-50 font-bold text-[#0437cc]">
+                                {user?.profile_photo ? <img src={user.profile_photo} alt="" className="size-full object-cover" /> : name.slice(0, 2).toUpperCase()}
+                            </span>
+                            <span className="hidden min-w-0 max-w-[110px] sm:block">
+                                <span className="block truncate text-sm font-bold text-[#010a1f]">{name}</span>
+                                <span className="block truncate text-xs text-slate-500">{user?.manager_id || 'Manager'}</span>
+                            </span>
+                        </span>
+                    </WorkspaceProfile>
 
                 </div>
             </div>

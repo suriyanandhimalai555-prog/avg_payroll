@@ -545,8 +545,9 @@ const CoordinatorsSidebar = ({ isDesktopCollapsed, coordinatorTeamLevel }) => {
 
                             <button
                                 type="button"
+                                aria-label="Close mobile menu"
                                 onClick={() => setIsMoreOpen(false)}
-                                className="avg-action w-8 h-8 rounded-xl bg-slate-100 text-slate-500 hover:text-red-500 hover:bg-red-50 flex items-center justify-center transition-colors"
+                                className="avg-action w-8 h-8 shrink-0 rounded-xl bg-slate-100 text-slate-500 hover:text-red-500 hover:bg-red-50 flex items-center justify-center transition-colors"
                             >
                                 <FaTimes className="text-sm" />
                             </button>
