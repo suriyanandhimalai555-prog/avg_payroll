@@ -30,6 +30,9 @@ import saCoordinatorRoutes from './routes/superadmin/saCoordinatorRoutes.js';
 import saReimbursementRoutes from './routes/superadmin/saReimbursementRoutes.js';
 import saSalaryRoutes from './routes/superadmin/saSalaryStructureRoutes.js';
 import saPayslipRoutes from './routes/superadmin/saPayslipRoutes.js';
+import saPayrollRoutes from './routes/superadmin/saPayrollRoutes.js';
+import initializeSAPayrollModel from './models/superadmin/SAPayroll.js';
+import initializeSAEmployeeSalaryVersionModel from './models/superadmin/SAEmployeeSalaryVersion.js';
 
 import saAppVersionRoutes from './routes/superadmin/saAppVersionRoutes.js';
 
@@ -93,6 +96,8 @@ const initializeDatabase = async () => {
         await initializeSAHrUserModel();
         await initializeSAManagerModel();
         await initializeSAEmployeeModel();
+        await initializeSAPayrollModel();
+        await initializeSAEmployeeSalaryVersionModel();
         await initializeSACoordinatorModel();
 
         // Policies & Operations
@@ -208,6 +213,7 @@ if (cluster.isPrimary) {
     app.use('/api/sa-reimbursements', saReimbursementRoutes);
     app.use('/api/sa-salary-structure', saSalaryRoutes);
     app.use('/api/sa-payslips', saPayslipRoutes);
+    app.use('/api/sa-payroll', saPayrollRoutes);
     app.use('/api/notifications', notificationRoutes);
 
     app.use('/api/sa-app-version', saAppVersionRoutes);

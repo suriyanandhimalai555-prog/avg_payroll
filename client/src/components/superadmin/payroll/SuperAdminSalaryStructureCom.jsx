@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
+import toast from 'react-hot-toast';
 import {
     FaCalculator, FaMoneyBillWave, FaToggleOn, FaToggleOff,
     FaCheckCircle, FaExclamationTriangle, FaUsers, FaSearch,
@@ -16,6 +17,17 @@ const getAuthConfig = () => ({
         ...(localStorage.getItem('token') ? { Authorization: `Bearer ${localStorage.getItem('token')}` } : {})
     }
 });
+
+const salaryApi = import.meta.env.VITE_API_URL + '/api/sa-salary-structure';
+const versionColumns = {
+    basic_salary: 'Basic salary', hra: 'HRA', conveyance: 'Conveyance', medical: 'Medical allowance',
+    special_allowance: 'Special allowance', other_allowances: 'Other allowances', epf: 'EPF', esi: 'ESI',
+    health_insurance: 'Health insurance', pt: 'Professional tax', tds: 'TDS', leaves: 'Configured leave deduction'
+};
+const earningsKeys = ['basic', 'hra', 'conveyance', 'medical', 'specialAllowance', 'otherAllowances'];
+const monthLabel = period => period
+    ? new Date(period.slice(0, 7) + '-01T00:00:00Z').toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+    : '—';
 
 const SuperAdminSalaryStructureCom = () => {
     const [loading, setLoading] = useState(true);
@@ -46,6 +58,9 @@ const SuperAdminSalaryStructureCom = () => {
     const [grossInputs, setGrossInputs] = useState({});
 
     const [viewUser, setViewUser] = useState(null);
+    const [currentMonth, setCurrentMonth] = useState('');
+    const [effectiveFrom, setEffectiveFrom] = useState('');
+    const [historyResult, setHistoryResult] = useState(null);
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 
     const [isAttendanceModalOpen, setIsAttendanceModalOpen] = useState(false);
@@ -89,13 +104,14 @@ const SuperAdminSalaryStructureCom = () => {
         setLoading(true);
         setApiError('');
         try {
-            const [compRes, branchRes, hrRes, mgrRes, coordRes, empRes] = await Promise.all([
+            const [compRes, branchRes, hrRes, mgrRes, coordRes, empRes, salaryRes] = await Promise.all([
                 axios.get(`${import.meta.env.VITE_API_URL}/api/sa-company-profile`, getAuthConfig()).catch(() => ({ data: [] })),
                 axios.get(`${import.meta.env.VITE_API_URL}/api/sa-branches`, getAuthConfig()).catch(() => ({ data: [] })),
                 axios.get(`${import.meta.env.VITE_API_URL}/api/sa-hr-users`, getAuthConfig()).catch(() => ({ data: [] })),
                 axios.get(`${import.meta.env.VITE_API_URL}/api/sa-managers`, getAuthConfig()).catch(() => ({ data: [] })),
                 axios.get(`${import.meta.env.VITE_API_URL}/api/sa-coordinators`, getAuthConfig()).catch(() => ({ data: [] })),
-                axios.get(`${import.meta.env.VITE_API_URL}/api/sa-employees`, getAuthConfig()).catch(() => ({ data: [] }))
+                axios.get(`${import.meta.env.VITE_API_URL}/api/sa-employees`, getAuthConfig()).catch(() => ({ data: [] })),
+                axios.get(salaryApi + '/current', getAuthConfig())
             ]);
 
             setCompanies(compRes.data || []);
@@ -129,12 +145,22 @@ const SuperAdminSalaryStructureCom = () => {
                 };
             });
 
-            const empList = (empRes.data || []).map((u) => ({
-                ...u,
-                mappedRole: 'Employee',
-                uid: `Employee-${u.id}`,
-                isCoordinator: false
-            }));
+            setCurrentMonth(salaryRes.data.currentMonth);
+            const byEmployee = new Map(salaryRes.data.versions.map(version => [version.employee_id, version]));
+            const empList = (empRes.data || []).map((u) => {
+                const version = byEmployee.get(u.id);
+                const salary = version ? Object.fromEntries(
+                    [...Object.keys(versionColumns), 'ctc', 'monthly_salary'].map(key => [key, version[key]])
+                ) : {};
+                return {
+                    ...u,
+                    ...salary,
+                    salaryEffectiveDate: version?.effective_date,
+                    mappedRole: 'Employee',
+                    uid: `Employee-${u.id}`,
+                    isCoordinator: false
+                };
+            });
 
             const combinedUsers = [...hrList, ...mgrList, ...coordList, ...empList].map((u) => {
                 const gross =
@@ -308,14 +334,11 @@ const SuperAdminSalaryStructureCom = () => {
     const livePreviewNet = livePreviewTotalEarnings - livePreviewTotalDeductions;
     const totalEarningPercent = earningsRules.reduce((acc, curr) => (curr.type === '%' && curr.basis === 'Gross' ? acc + parseNum(curr.rate) : acc), 0);
 
-    const applyToDatabase = async (emp, calculatedStruct) => {
+    const applyToDatabase = async (emp, calculatedStruct, month) => {
         const payload = {
             role: emp.role,
             id: emp.id,
-            email: emp.originalData.email,
-            firstName: emp.originalData.firstName,
-            lastName: emp.originalData.lastName,
-            company: emp.company,
+            ...(emp.role === 'Employee' && { effectiveFrom: month }),
             ctc: calculatedStruct.ctc,
             monthlySalary: calculatedStruct.monthlySalary,
             basic: calculatedStruct.basic,
@@ -332,31 +355,56 @@ const SuperAdminSalaryStructureCom = () => {
             leaves: calculatedStruct.leaves
         };
 
-        return axios.put(`${import.meta.env.VITE_API_URL}/api/sa-salary-structure/update`, payload, getAuthConfig());
+        return axios.put(salaryApi + '/update', payload, getAuthConfig());
     };
 
     const handleApplySingle = async (uid) => {
-        const emp = structures.find((s) => s.uid === uid);
-        const targetGross = grossInputs[uid] !== undefined ? grossInputs[uid] : emp.monthlySalary;
+        const emp = structures.find(s => s.uid === uid);
+        const targetGross = grossInputs[uid] ?? emp.monthlySalary;
+        if (!(Number(targetGross) > 0)) return showError('Target Gross Salary must be greater than zero.');
 
-        if (targetGross <= 0) {
-            return showError('Target Gross Salary must be greater than zero.');
-        }
+        const calculated = calculateForUser(targetGross);
+        const save = async month => {
+            setConfirmConfig(previous => ({ ...previous, isOpen: false }));
+            setActionLoadingId(uid);
+            try {
+                const { data } = await applyToDatabase(emp, calculated, month);
+                const message = emp.role === 'Employee'
+                    ? 'Salary revision saved for ' + emp.userName + ', effective ' + monthLabel(month) + '.'
+                    : data.message;
+                showSuccess(message);
+                toast.success(message);
+                await fetchMasterData();
+            } catch (error) {
+                const message = error.response?.data?.message || 'Unable to save the salary structure.';
+                showError(message);
+                toast.error(message);
+            } finally {
+                setActionLoadingId(null);
+            }
+        };
 
-        setActionLoadingId(uid);
-        try {
-            const calculated = calculateForUser(targetGross);
-            await applyToDatabase(emp, calculated);
-
-            showSuccess(`Salary structure dynamically applied & email dispatched to ${emp.userName}`);
-            await fetchMasterData();
-        } catch (error) {
-            console.error('Save Error:', error);
-            showError('Failed to apply structure. Check console for details.');
-        } finally {
-            setActionLoadingId(null);
-        }
+        if (emp.role !== 'Employee') return save();
+        setEffectiveFrom(currentMonth);
+        setConfirmConfig({
+            isOpen: true, title: 'Confirm Salary Revision', monthRequired: true, onConfirm: save,
+            salary: { employee: emp.userName, current: emp.currentGross, calculated,
+                next: earningsKeys.reduce((total, key) => total + calculated[key], 0) },
+            message: 'The revision applies from the selected payroll month. Previously locked payslips keep their saved values.'
+        });
     };
+
+    const viewEmployeeId = isViewModalOpen && viewUser?.role === 'Employee' ? viewUser.id : null;
+    useEffect(() => {
+        if (!viewEmployeeId) return;
+        const controller = new AbortController();
+        axios.get(salaryApi + '/employees/' + viewEmployeeId + '/history', { ...getAuthConfig(), signal: controller.signal })
+            .then(({ data }) => { if (!controller.signal.aborted) setHistoryResult({ id: viewEmployeeId, rows: data.versions }); })
+            .catch(error => {
+                if (!controller.signal.aborted) setHistoryResult({ id: viewEmployeeId, error: error.response?.data?.message || 'Unable to load revision history.' });
+            });
+        return () => controller.abort();
+    }, [viewEmployeeId]);
 
     const coordHeadOptions = useMemo(() => {
         return structures
@@ -711,38 +759,40 @@ const SuperAdminSalaryStructureCom = () => {
         setSelectedUids((prev) => (prev.includes(uid) ? prev.filter((id) => id !== uid) : [...prev, uid]));
     };
 
-    const executeBulkApply = async () => {
-        setConfirmConfig((prev) => ({ ...prev, isOpen: false }));
+    const executeBulkApply = async month => {
+        setConfirmConfig(previous => ({ ...previous, isOpen: false }));
         setIsBulkLoading(true);
         try {
-            const targetEmployees = filteredStructures.filter((s) => selectedUids.includes(s.uid));
-            const promises = targetEmployees.map((emp) => {
-                const targetGross = grossInputs[emp.uid] !== undefined ? grossInputs[emp.uid] : emp.monthlySalary;
-                const calculated = calculateForUser(targetGross);
-                return applyToDatabase(emp, calculated);
-            });
-
-            await Promise.all(promises);
-            showSuccess(`Successfully applied Global Salary Formula & dispatched emails to ${targetEmployees.length} users!`);
+            const targets = filteredStructures.filter(s => selectedUids.includes(s.uid));
+            const outcomes = await Promise.allSettled(targets.map(async emp => {
+                const gross = Number(grossInputs[emp.uid] ?? emp.monthlySalary);
+                if (!(gross > 0)) throw new Error('Target Gross Salary must be greater than zero.');
+                return applyToDatabase(emp, calculateForUser(gross), month);
+            }));
+            const failed = outcomes.filter(outcome => outcome.status === 'rejected');
+            const saved = targets.length - failed.length;
+            if (saved) toast.success(saved + ' salary configurations saved.');
             setSelectedUids([]);
             await fetchMasterData();
-        } catch {
-            showError('Bulk update failed. Some records or emails may not have processed properly.');
+            if (failed.length) {
+                const message = failed[0].reason?.response?.data?.message || failed[0].reason?.message || 'Unable to save salary.';
+                showError(failed.length + ' updates failed. ' + message);
+            }
+        } catch (error) {
+            showError(error.message);
         } finally {
             setIsBulkLoading(false);
         }
     };
 
     const initiateBulkApply = () => {
-        if (selectedUids.length === 0) {
-            return showError('Please select at least one user via the checkboxes to apply the formula.');
-        }
-
+        const targets = filteredStructures.filter(s => selectedUids.includes(s.uid));
+        if (!targets.length) return showError('Select at least one user to apply the formula.');
+        setEffectiveFrom(currentMonth);
         setConfirmConfig({
-            isOpen: true,
-            title: 'Deploy Global Formula',
-            message: `You are about to mathematically recalculate the active salary structure and dispatch email notifications to ${selectedUids.length} selected users based on their respective Monthly Gross targets. Do you wish to proceed?`,
-            onConfirm: executeBulkApply
+            isOpen: true, title: 'Confirm Salary Updates',
+            message: 'Apply the formula to ' + targets.length + ' selected accounts. Employee revisions use the selected effective month.',
+            monthRequired: targets.some(emp => emp.role === 'Employee'), onConfirm: executeBulkApply
         });
     };
 
@@ -750,7 +800,7 @@ const SuperAdminSalaryStructureCom = () => {
     const updateDeduction = (id, field, value) => setDeductionsRules((prev) => prev.map((d) => (d.id === id ? { ...d, [field]: value } : d)));
     const toggleDeduction = (id) => setDeductionsRules((prev) => prev.map((d) => (d.id === id ? { ...d, enabled: !d.enabled } : d)));
 
-    const formatCurrency = (val) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(val || 0);
+    const formatCurrency = (val) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(val || 0);
     const formatDate = (dateString) => (!dateString ? 'N/A' : new Date(dateString).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }));
     const formatTime = (timestamp) => (!timestamp ? '—' : new Date(timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }));
 
@@ -834,7 +884,7 @@ const SuperAdminSalaryStructureCom = () => {
                                     </div>
                                     <button
                                         type="button"
-                                        onClick={() => { setViewUser(struct); setIsViewModalOpen(true); }}
+                                        onClick={() => { setHistoryResult(null); setViewUser(struct); setIsViewModalOpen(true); }}
                                         className="avg-action w-7 h-7 flex items-center justify-center bg-slate-50 border border-slate-200 rounded-lg text-slate-500 hover:text-[#0437cc] hover:bg-blue-50 hover:border-blue-200 transition-all"
                                         title="View Detailed Current Breakdown"
                                     >
@@ -973,7 +1023,7 @@ const SuperAdminSalaryStructureCom = () => {
 
             {confirmConfig.isOpen && (
                 <div className="avg-dialog-overlay fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#010a1f]/70 backdrop-blur-sm">
-                    <div role="dialog" aria-labelledby="superadminsalarystructurecom-dialog-1" className="avg-dialog relative bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
+                    <div role="dialog" aria-labelledby="superadminsalarystructurecom-dialog-1" className="avg-dialog relative bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-y-auto flex flex-col">
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-400 to-red-500"></div>
                         <div className="p-6 sm:p-8 text-center space-y-4">
                             <div className="w-16 h-16 rounded-full bg-orange-50 flex items-center justify-center mx-auto mb-2">
@@ -981,12 +1031,35 @@ const SuperAdminSalaryStructureCom = () => {
                             </div>
                             <h2 id="superadminsalarystructurecom-dialog-1" className="text-xl font-bold text-[#010a1f]">{confirmConfig.title}</h2>
                             <p className="text-sm text-slate-500 leading-relaxed">{confirmConfig.message}</p>
+                            {confirmConfig.salary && <div className="space-y-2 rounded-xl bg-slate-50 p-3 text-left text-sm text-[#010a1f]">
+                                <p className="font-bold">{confirmConfig.salary.employee}</p>
+                                <p>Current gross {formatCurrency(confirmConfig.salary.current)}</p>
+                                <p>Updated gross {formatCurrency(confirmConfig.salary.next)}</p>
+                                <details>
+                                    <summary className="cursor-pointer text-xs font-semibold">Updated components</summary>
+                                    <dl className="grid grid-cols-1 gap-1 pt-2 text-xs sm:grid-cols-2">
+                                        {Object.entries(confirmConfig.salary.calculated).filter(([key]) => !['ctc', 'monthlySalary'].includes(key)).map(([key, value]) => (
+                                            <div key={key} className="flex justify-between gap-2">
+                                                <dt className="capitalize">{key.replace(/([A-Z])/g, ' $1')}</dt><dd>{formatCurrency(value)}</dd>
+                                            </div>
+                                        ))}
+                                    </dl>
+                                </details>
+                            </div>}
+                            {confirmConfig.monthRequired && <label className="block text-left text-sm font-bold text-[#010a1f]">
+                                Effective From
+                                <input type="month" name="effectiveFrom" min={currentMonth} value={effectiveFrom}
+                                    onChange={event => setEffectiveFrom(event.target.value)}
+                                    className="mt-1 block w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2" required />
+                                <span className="mt-1 block text-xs font-normal text-slate-500">{monthLabel(effectiveFrom)}</span>
+                            </label>}
                             <div className="flex items-center gap-3 pt-4">
                                 <Button variant="ghost" className="avg-action flex-1 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-xl py-2.5" onClick={() => setConfirmConfig({ ...confirmConfig, isOpen: false })}>
                                     Cancel
                                 </Button>
-                                <Button variant="primary" className="avg-action flex-1 bg-gradient-to-r from-[#f77704] to-orange-500 border-none shadow-lg shadow-orange-500/30 rounded-xl py-2.5" onClick={confirmConfig.onConfirm}>
-                                    Confirm Deploy
+                                <Button variant="primary" className="avg-action flex-1 bg-gradient-to-r from-[#f77704] to-orange-500 border-none shadow-lg shadow-orange-500/30 rounded-xl py-2.5" disabled={confirmConfig.monthRequired && (!effectiveFrom || effectiveFrom < currentMonth)}
+                                    onClick={() => confirmConfig.onConfirm(effectiveFrom)}>
+                                    {confirmConfig.monthRequired ? 'Save revision' : 'Confirm Deploy'}
                                 </Button>
                             </div>
                         </div>
@@ -1131,7 +1204,7 @@ const SuperAdminSalaryStructureCom = () => {
                             </button>
                         </div>
 
-                        <div className="p-5 sm:p-6 space-y-5">
+                        <div className="min-h-0 overflow-y-auto p-5 sm:p-6 space-y-5">
                             <div className="bg-gradient-to-br from-[#010a1f] to-slate-800 rounded-2xl p-5 shadow-lg flex justify-between items-center">
                                 <div>
                                     <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">Target Monthly Gross</p>
@@ -1168,6 +1241,35 @@ const SuperAdminSalaryStructureCom = () => {
                                     </div>
                                 </div>
                             </div>
+                            {viewEmployeeId && <section className="space-y-3 border-t border-slate-100 pt-4">
+                                <h3 className="font-bold text-[#010a1f]">Salary Revision History</h3>
+                                <p className="text-xs text-slate-500">{viewUser.originalData.salaryEffectiveDate ? 'Current version effective ' + monthLabel(viewUser.originalData.salaryEffectiveDate) + '.' : 'Current configuration is recorded when the first revision is saved.'}</p>
+                                {historyResult?.id !== viewEmployeeId ? <p role="status" className="text-xs text-slate-500">Loading salary history…</p>
+                                    : historyResult.error ? <p role="alert" className="text-xs text-red-600">{historyResult.error}</p>
+                                    : !historyResult.rows.length ? <p className="text-xs text-slate-500">No recorded revisions. The current configuration is shown above.</p>
+                                    : <div className="avg-table-wrap max-w-full overflow-x-auto" tabIndex={0} role="region" aria-label="Salary revision history">
+                                        <table className="w-full min-w-[640px] text-left text-xs">
+                                            <thead><tr>{['Effective From', 'Previous Gross', 'Gross', 'Increment', 'Annual CTC', 'Updated By', 'Recorded', 'Components']
+                                                .map(label => <th scope="col" className="p-2 text-slate-500" key={label}>{label}</th>)}</tr></thead>
+                                            <tbody className="divide-y divide-slate-100">{historyResult.rows.map((row, index) => {
+                                                const previous = historyResult.rows[index + 1];
+                                                return <tr key={row.id} className="align-top">
+                                                    <td className="p-2 font-semibold">{monthLabel(row.effective_date)}{row.source === 'Baseline' && <span className="block text-slate-500">Known configuration</span>}</td>
+                                                    <td className="p-2">{previous ? formatCurrency(previous.gross) : '—'}</td>
+                                                    <td className="p-2">{formatCurrency(row.gross)}</td>
+                                                    <td className="p-2">{previous ? formatCurrency(row.gross - previous.gross) : '—'}</td>
+                                                    <td className="p-2">{formatCurrency(row.ctc)}</td>
+                                                    <td className="p-2">{row.author_name || 'Baseline'}</td>
+                                                    <td className="p-2">{formatDate(row.created_at)}</td>
+                                                    <td className="p-2"><details><summary className="cursor-pointer font-semibold">View</summary>
+                                                        <dl className="space-y-1 pt-1">{Object.entries(versionColumns).map(([key, label]) =>
+                                                            <div className="flex justify-between gap-2" key={key}><dt>{label}</dt><dd>{formatCurrency(row[key])}</dd></div>)}</dl>
+                                                    </details></td>
+                                                </tr>;
+                                            })}</tbody>
+                                        </table>
+                                    </div>}
+                            </section>}
                         </div>
                     </div>
                 </div>

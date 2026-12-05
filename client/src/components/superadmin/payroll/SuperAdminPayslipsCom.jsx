@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import * as XLSX from 'xlsx';
+import toast from 'react-hot-toast';
+import { fetchPayrollPdf, savePayrollPdf } from '../../common/payrollPdf';
+import PayslipPreview from '../../common/PayslipPreview';
 import {
-    FaFileInvoice, FaInfoCircle, FaSearch, FaDownload,
+    FaFileInvoice, FaSearch, FaDownload,
     FaEye, FaEnvelope, FaFileInvoiceDollar, FaFilter, FaPaperPlane,
     FaTimes, FaCheckCircle, FaClock, FaCalendarAlt,
     FaChevronDown, FaChevronUp, FaBuilding, FaCodeBranch,
@@ -12,16 +14,6 @@ import {
 } from 'react-icons/fa';
 import Button from '../../../components/common/Button';
 
-const COMPANY_LOGO_BASE64 = 'https://avgpayroll.com/logo.jpg';
-
-if (typeof document !== 'undefined' && !document.getElementById('dm-sans-import')) {
-    const styleEl = document.createElement('style');
-    styleEl.id = 'dm-sans-import';
-    styleEl.textContent =
-        "@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');";
-    document.head.appendChild(styleEl);
-}
-
 const getAuthConfig = () => ({
     headers: {
         'Content-Type': 'application/json',
@@ -29,104 +21,9 @@ const getAuthConfig = () => ({
     }
 });
 
-const fetchAsBase64 = async (url) => {
-    const res = await fetch(url, { mode: 'cors', cache: 'force-cache' });
-    if (!res.ok) throw new Error('Fetch failed: ' + res.status);
-    const buf = await res.arrayBuffer();
-    const bytes = new Uint8Array(buf);
-    let bin = '';
-    const chunk = 0x8000;
-    for (let i = 0; i < bytes.length; i += chunk) {
-        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-    }
-    return btoa(bin);
-};
-
-let dmSansBase64Promise = null;
-const getDMSansBase64 = () => {
-    if (dmSansBase64Promise) return dmSansBase64Promise;
-    const candidates = [
-        'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/dmsans/static/DMSans-Regular.ttf',
-        'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/dmsans/static/DMSans-Bold.ttf',
-        'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/dmsans/DMSans%5Bopsz%2Cwght%5D.ttf'
-    ];
-    dmSansBase64Promise = (async () => {
-        for (const url of candidates) {
-            try {
-                const b64 = await fetchAsBase64(url);
-                if (b64 && b64.length > 1000) return b64;
-            } catch {
-                continue;
-            }
-        }
-        return null;
-    })();
-    return dmSansBase64Promise;
-};
-
-const loadImageAsBase64 = (url) =>
-    new Promise((resolve) => {
-        try {
-            const img = new Image();
-            img.crossOrigin = 'anonymous';
-            img.onload = () => {
-                try {
-                    const canvas = document.createElement('canvas');
-                    canvas.width = img.naturalWidth || img.width;
-                    canvas.height = img.naturalHeight || img.height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0);
-                    resolve(canvas.toDataURL('image/png'));
-                } catch {
-                    resolve(null);
-                }
-            };
-            img.onerror = () => resolve(null);
-            img.src = url;
-        } catch {
-            resolve(null);
-        }
-    });
-
-const numberToWordsIndian = (num) => {
-    if (num === undefined || num === null || isNaN(num)) return '(Rupees Zero Only)';
-    const n = Number(num);
-    const isNegative = n < 0;
-    const absNum = Math.abs(n);
-
-    const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
-        'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
-        'Seventeen', 'Eighteen', 'Nineteen'];
-    const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-
-    const two = (x) => (x === 0 ? '' : x < 20 ? ones[x] : tens[Math.floor(x / 10)] + (x % 10 ? ' ' + ones[x % 10] : ''));
-    const three = (x) => {
-        if (x === 0) return '';
-        const h = Math.floor(x / 100);
-        const r = x % 100;
-        return (h ? ones[h] + ' Hundred' + (r ? ' ' : '') : '') + (r ? two(r) : '');
-    };
-
-    const rupees = Math.floor(absNum);
-    const paise = Math.round((absNum - rupees) * 100);
-
-    let result = '';
-    const crore = Math.floor(rupees / 10000000);
-    const lakh = Math.floor((rupees % 10000000) / 100000);
-    const thousand = Math.floor((rupees % 100000) / 1000);
-    const rest = rupees % 1000;
-
-    if (crore) result += three(crore) + ' Crore ';
-    if (lakh) result += three(lakh) + ' Lakh ';
-    if (thousand) result += three(thousand) + ' Thousand ';
-    if (rest) result += three(rest);
-    result = result.trim() || 'Zero';
-
-    let words = `(Rupees ${isNegative ? 'Minus ' : ''}${result}`;
-    if (paise) words += ` and ${two(paise)} Paise`;
-    words += ' Only)';
-    return words;
-};
+const api = import.meta.env.VITE_API_URL + '/api/sa-payslips';
+const officialPdfPath = record => '/api/sa-payslips/' + record.id + '/pdf';
+const uniqueNames = values => [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
 
 const getRoleBadgeStyle = (roleType) => {
     if (roleType === 'Coordinator Head') return 'bg-amber-50 text-amber-800 border-amber-200';
@@ -135,9 +32,11 @@ const getRoleBadgeStyle = (roleType) => {
 };
 
 const SuperAdminPayslipsCom = () => {
-    const [payslips, setPayslips] = useState([]);
-    const [coordinators, setCoordinators] = useState([]);
-    const [isLoading, setIsLoading] = useState(true);
+    const [payslipData, setPayslipData] = useState(null);
+    const [scopes, setScopes] = useState([]);
+    const [scopeError, setScopeError] = useState('');
+    const [loadError, setLoadError] = useState(null);
+    const [revision, setRevision] = useState(0);
     const [isEmailing, setIsEmailing] = useState(false);
 
     const [searchTerm, setSearchTerm] = useState('');
@@ -146,7 +45,8 @@ const SuperAdminPayslipsCom = () => {
     const [filterBranch, setFilterBranch] = useState('All');
     const [filterCoordHead, setFilterCoordHead] = useState('All');
     const [filterCoord, setFilterCoord] = useState('All');
-    const [filterMonth, setFilterMonth] = useState('All');
+    const [filterMonth, setFilterMonth] = useState('');
+    const [filterDepartment, setFilterDepartment] = useState('All');
     const [filterStatus, setFilterStatus] = useState('All');
 
     const [apiError, setApiError] = useState('');
@@ -157,114 +57,79 @@ const SuperAdminPayslipsCom = () => {
     const [expandedHeads, setExpandedHeads] = useState({});
     const [expandedCoords, setExpandedCoords] = useState({});
 
-    const [previewUrl, setPreviewUrl] = useState(null);
-    const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+    const [preview, setPreview] = useState(null);
+    const [mailSelection, setMailSelection] = useState(null);
     const [isBuildingPdf, setIsBuildingPdf] = useState(false);
 
     const [isAttendanceModalOpen, setIsAttendanceModalOpen] = useState(false);
     const [selectedAttUser, setSelectedAttUser] = useState(null);
     const [attendanceRecords, setAttendanceRecords] = useState([]);
-    const [loadingAttendance, setLoadingAttendance] = useState(false);
+
     const [expandedAttDates, setExpandedAttDates] = useState([]);
 
-    const fetchPayslips = async () => {
-        setIsLoading(true);
-        setApiError('');
-        try {
-            const [payslipRes, coordRes, empRes] = await Promise.all([
-                axios.get(`${import.meta.env.VITE_API_URL}/api/sa-payslips`, getAuthConfig()),
-                axios.get(`${import.meta.env.VITE_API_URL}/api/sa-coordinators`, getAuthConfig()).catch(() => ({ data: [] })),
-                axios.get(`${import.meta.env.VITE_API_URL}/api/sa-employees`, getAuthConfig()).catch(() => ({ data: [] }))
-            ]);
-
-            const coordsList = Array.isArray(coordRes.data) ? coordRes.data : [];
-            const empsList = Array.isArray(empRes.data) ? empRes.data : [];
-            setCoordinators(coordsList);
-
-            const coordByCode = new Map();
-            coordsList.forEach((c) => {
-                if (c.coordinator_id) coordByCode.set(String(c.coordinator_id).toUpperCase(), c);
+    const requestKey = JSON.stringify([filterMonth, filterCompany, filterBranch, filterDepartment, revision]);
+    const displayedError = loadError?.key === requestKey ? loadError.message : '';
+    const isLoading = payslipData?.key !== requestKey && !displayedError;
+    const payslips = useMemo(() => payslipData?.key === requestKey ? payslipData.rows : [], [payslipData, requestKey]);
+    const coordinators = useMemo(() => {
+        const assigned = new Map();
+        for (const record of payslips) {
+            const { company, branch } = record;
+            const key = company + '#' + branch + '#';
+            if (record.coordinator_head_id) assigned.set(key + record.coordinator_head_id, {
+                id: record.coordinator_head_id, first_name: record.coordinator_head_name || 'Coordinator Head',
+                last_name: '', company, branch, coordinator_level: 'Coordinator Head'
             });
-
-            const empByCode = new Map();
-            empsList.forEach((e) => {
-                if (e.employee_id) empByCode.set(String(e.employee_id).toUpperCase(), e);
+            if (record.coordinator_id) assigned.set(key + record.coordinator_id, {
+                id: record.coordinator_id, first_name: record.coordinator_name || 'Coordinator', last_name: '',
+                company, branch, coordinator_level: 'Coordinator', coordinator_head_id: record.coordinator_head_id,
+                coordinator_head_name: record.coordinator_head_name
             });
-
-            const enriched = (payslipRes.data || []).map((rec) => {
-                const code = String(rec.employee_id || '').toUpperCase();
-                const coordMatch = coordByCode.get(code);
-                if (coordMatch) {
-                    const isHead = coordMatch.coordinator_level === 'Coordinator Head';
-                    return {
-                        ...rec,
-                        company: rec.company || coordMatch.company_name || 'Unassigned Company',
-                        branch: rec.branch || coordMatch.branch_name || 'Unassigned Branch',
-                        coordinator_head_id: isHead ? coordMatch.id : (coordMatch.coordinator_head_id || null),
-                        coordinator_head_name: isHead
-                            ? `${coordMatch.first_name || ''} ${coordMatch.last_name || ''}`.trim()
-                            : (coordMatch.coordinator_head_name || null),
-                        coordinator_id: isHead ? null : coordMatch.id,
-                        coordinator_name: isHead ? null : `${coordMatch.first_name || ''} ${coordMatch.last_name || ''}`.trim(),
-                        _roleType: isHead ? 'Coordinator Head' : 'Coordinator',
-                        _isCoordinator: true,
-                        _coordDbId: coordMatch.id
-                    };
-                }
-
-                const empMatch = empByCode.get(code);
-                return {
-                    ...rec,
-                    company: rec.company || empMatch?.company || 'Unassigned Company',
-                    branch: rec.branch || empMatch?.branch || 'Unassigned Branch',
-                    coordinator_head_id: rec.coordinator_head_id ?? empMatch?.coordinator_head_id ?? null,
-                    coordinator_head_name: rec.coordinator_head_name ?? empMatch?.coordinator_head_name ?? null,
-                    coordinator_id: rec.coordinator_id ?? empMatch?.coordinator_id ?? null,
-                    coordinator_name: rec.coordinator_name ?? empMatch?.coordinator_name ?? null,
-                    _roleType: 'Employee',
-                    _isCoordinator: false,
-                    _coordDbId: null
-                };
-            });
-
-            setPayslips(enriched);
-        } catch (error) {
-            console.error('Failed to load payslips', error);
-            setApiError('Failed to load payslip records. Please try again later.');
-        } finally {
-            setIsLoading(false);
         }
-    };
+        return [...assigned.values()];
+    }, [payslips]);
 
     useEffect(() => {
-        fetchPayslips();
-    }, []);
+        const controller = new AbortController();
+        axios.get(api + '/options', { ...getAuthConfig(), signal: controller.signal }).then(({ data }) => {
+            if (controller.signal.aborted) return;
+            setScopes(data);
+            setScopeError('');
+        }).catch(error => {
+            if (!controller.signal.aborted) setScopeError(error.response?.data?.message || 'Could not load payslip filters.');
+        });
+        return () => controller.abort();
+    }, [revision]);
 
-    const handleViewAttendance = async (target) => {
-        setSelectedAttUser(target);
+    useEffect(() => {
+        const controller = new AbortController();
+        const params = {
+            ...(filterMonth && { period: filterMonth }),
+            ...(filterCompany !== 'All' && { company: filterCompany }),
+            ...(filterBranch !== 'All' && { branch: filterBranch }),
+            ...(filterDepartment !== 'All' && { department: filterDepartment })
+        };
+        axios.get(api, { ...getAuthConfig(), params, signal: controller.signal }).then(({ data }) => {
+            if (controller.signal.aborted) return;
+            setPayslipData({ key: requestKey, rows: data.map(record => ({ ...record, _roleType: 'Employee' })) });
+            setLoadError(null);
+        }).catch(error => {
+            if (!controller.signal.aborted) setLoadError({ key: requestKey, message: error.response?.data?.message || 'Unable to load official payslips.' });
+        });
+        return () => controller.abort();
+    }, [requestKey, filterMonth, filterCompany, filterBranch, filterDepartment]);
+
+    const handleViewAttendance = record => {
+        setSelectedAttUser({ id: record.employee_id, name: record.employee_name, role: record._roleType });
         setIsAttendanceModalOpen(true);
-        setLoadingAttendance(true);
         setExpandedAttDates([]);
-
-        try {
-            const endpoint = target.isCoordinator
-                ? `${import.meta.env.VITE_API_URL}/api/coordinator-attendance/${encodeURIComponent(target.id)}`
-                : `${import.meta.env.VITE_API_URL}/api/attendance/${encodeURIComponent(target.id)}`;
-
-            const res = await axios.get(endpoint, getAuthConfig());
-            setAttendanceRecords(res.data?.history || []);
-        } catch (err) {
-            console.error('Failed to fetch attendance logs:', err);
-            setAttendanceRecords([]);
-        } finally {
-            setLoadingAttendance(false);
-        }
+        setAttendanceRecords(record.attendance || []);
     };
 
     const groupedAttHistory = useMemo(() => {
         const groups = {};
         attendanceRecords.forEach((record) => {
-            const dateStr = new Date(record.date).toLocaleDateString('en-CA');
+            const dateStr = String(record.date).slice(0, 10);
             if (!groups[dateStr]) {
                 groups[dateStr] = {
                     date: record.date,
@@ -312,31 +177,12 @@ const SuperAdminPayslipsCom = () => {
         setExpandedAttDates((prev) => (prev.includes(dateStr) ? prev.filter((d) => d !== dateStr) : [...prev, dateStr]));
     };
 
-    const companyOptions = useMemo(() => {
-        const set = new Set();
-        payslips.forEach((p) => {
-            if (p.company?.trim()) set.add(p.company.trim());
-        });
-        return Array.from(set).sort((a, b) => a.localeCompare(b));
-    }, [payslips]);
-
-    const branchOptions = useMemo(() => {
-        const set = new Set();
-        payslips.forEach((p) => {
-            if (filterCompany !== 'All' && p.company?.trim() !== filterCompany) return;
-            if (p.branch?.trim()) set.add(p.branch.trim());
-        });
-        return Array.from(set).sort((a, b) => a.localeCompare(b));
-    }, [payslips, filterCompany]);
-
-    const monthOptions = useMemo(() => {
-        const set = new Set();
-        payslips.forEach((p) => {
-            const label = p.pay_month || p.monthLabel;
-            if (label) set.add(label);
-        });
-        return Array.from(set);
-    }, [payslips]);
+    const companyOptions = uniqueNames(scopes.map(scope => scope.company?.trim()));
+    const scopedBranches = scopes.filter(scope => filterCompany === 'All' || scope.company?.trim() === filterCompany);
+    const branchOptions = uniqueNames(scopedBranches.map(scope => scope.branch?.trim()));
+    const departmentOptions = uniqueNames(scopedBranches
+        .filter(scope => filterBranch === 'All' || scope.branch?.trim() === filterBranch)
+        .map(scope => scope.department?.trim()));
 
     const coordHeadOptions = useMemo(() => {
         return coordinators
@@ -368,7 +214,7 @@ const SuperAdminPayslipsCom = () => {
         filterBranch !== 'All' ||
         filterCoordHead !== 'All' ||
         filterCoord !== 'All' ||
-        filterMonth !== 'All' ||
+        filterMonth || filterDepartment !== 'All' ||
         filterStatus !== 'All'
     );
 
@@ -379,7 +225,8 @@ const SuperAdminPayslipsCom = () => {
         setFilterBranch('All');
         setFilterCoordHead('All');
         setFilterCoord('All');
-        setFilterMonth('All');
+        setFilterMonth('');
+        setFilterDepartment('All');
         setFilterStatus('All');
     };
 
@@ -390,7 +237,6 @@ const SuperAdminPayslipsCom = () => {
             if (filterCompany !== 'All' && (record.company?.trim() || 'Unassigned Company') !== filterCompany) return false;
             if (filterBranch !== 'All' && (record.branch?.trim() || 'Unassigned Branch') !== filterBranch) return false;
             if (filterStatus !== 'All' && record.status !== filterStatus) return false;
-            if (filterMonth !== 'All' && (record.pay_month || record.monthLabel) !== filterMonth) return false;
 
             if (filterCoordHead !== 'All') {
                 const isSelectedHead = record._roleType === 'Coordinator Head' && String(record._coordDbId) === String(filterCoordHead);
@@ -408,7 +254,7 @@ const SuperAdminPayslipsCom = () => {
             const searchString = `${record.employee_name || ''} ${record.employee_id || ''} ${record.monthLabel || ''} ${record.pay_month || ''} ${record.company || ''} ${record.branch || ''} ${record.status || ''} ${record._roleType || ''} ${record.coordinator_head_name || ''} ${record.coordinator_name || ''}`.toLowerCase();
             return searchString.includes(q);
         });
-    }, [payslips, searchTerm, filterRole, filterCompany, filterBranch, filterCoordHead, filterCoord, filterMonth, filterStatus]);
+    }, [payslips, searchTerm, filterRole, filterCompany, filterBranch, filterCoordHead, filterCoord, filterStatus]);
 
     const groupedPayslips = useMemo(() => {
         const companyMap = new Map();
@@ -435,7 +281,7 @@ const SuperAdminPayslipsCom = () => {
             compGroup.totalNet += netVal;
             if (record.status === 'Sent') compGroup.sent += 1;
             else if (record.status === 'Viewed') compGroup.viewed += 1;
-            else if (record.status === 'Generated') compGroup.generated += 1;
+            else if (record.status === 'Locked') compGroup.generated += 1;
 
             if (!compGroup.branches.has(branchName)) {
                 compGroup.branches.set(branchName, {
@@ -455,7 +301,7 @@ const SuperAdminPayslipsCom = () => {
             branchGroup.totalNet += netVal;
             if (record.status === 'Sent') branchGroup.sent += 1;
             else if (record.status === 'Viewed') branchGroup.viewed += 1;
-            else if (record.status === 'Generated') branchGroup.generated += 1;
+            else if (record.status === 'Locked') branchGroup.generated += 1;
             branchGroup.rawRecords.push(record);
         });
 
@@ -726,12 +572,12 @@ const SuperAdminPayslipsCom = () => {
         return `₹${Math.round(parseFloat(amount) || 0).toLocaleString('en-IN')}`;
     };
 
-    const formatDate = (dateString) => (!dateString ? 'N/A' : new Date(dateString).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }));
+    const formatDate = (dateString) => (!dateString ? 'N/A' : new Date(dateString).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }));
     const formatTime = (timestamp) => (!timestamp ? '—' : new Date(timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }));
 
     const getStatusStyle = (status) => {
         switch (status) {
-            case 'Generated': return 'text-slate-700 bg-slate-100 border-slate-200';
+            case 'Locked': return 'text-slate-700 bg-slate-100 border-slate-200';
             case 'Sent': return 'text-[#0437cc] bg-blue-50 border-blue-200';
             case 'Viewed': return 'text-teal-700 bg-teal-50 border-teal-200';
             default: return 'text-slate-600 bg-slate-50 border-slate-200';
@@ -740,7 +586,7 @@ const SuperAdminPayslipsCom = () => {
 
     const getStatusDot = (status) => {
         switch (status) {
-            case 'Generated': return 'bg-slate-400';
+            case 'Locked': return 'bg-slate-400';
             case 'Sent': return 'bg-[#0437cc]';
             case 'Viewed': return 'bg-teal-500';
             default: return 'bg-slate-400';
@@ -749,407 +595,83 @@ const SuperAdminPayslipsCom = () => {
 
     const getStatusIcon = (status) => {
         switch (status) {
-            case 'Generated': return FaClock;
+            case 'Locked': return FaClock;
             case 'Sent': return FaPaperPlane;
             case 'Viewed': return FaCheckCircle;
             default: return FaClock;
         }
     };
 
-    const buildPayslipPDF = async (record) => {
-        const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
-        const pageW = 210;
-        const margin = 15;
-        const contentW = pageW - margin * 2;
-
-        let fontName = 'helvetica';
+    const sendMail = async () => {
+        if (!mailSelection?.length || isEmailing) return;
+        const ids = mailSelection.map(record => record.id);
+        setIsEmailing(true);
+        setApiError('');
         try {
-            const b64 = await getDMSansBase64();
-            if (b64) {
-                doc.addFileToVFS('DMSans.ttf', b64);
-                doc.addFont('DMSans.ttf', 'DMSans', 'normal');
-                doc.addFont('DMSans.ttf', 'DMSans', 'bold');
-                fontName = 'DMSans';
+            const { data } = await axios.post(api + (ids.length === 1 ? '/send' : '/send-bulk'),
+                ids.length === 1 ? { id: ids[0] } : { ids }, getAuthConfig());
+            const sent = new Set(data.sentIds);
+            setPayslipData(previous => previous && {
+                ...previous, rows: previous.rows.map(record => sent.has(record.id) ? { ...record, status: 'Sent' } : record)
+            });
+            setMailSelection(null);
+            if (sent.size) {
+                setSuccessMsg(data.message);
+                toast.success(data.message);
             }
+            if (data.failedIds?.length) {
+                setApiError(data.message);
+                toast.error(data.message);
+            }
+        } catch (error) {
+            const message = error.response?.data?.message || 'Unable to send the official payslip.';
+            setApiError(message);
+            toast.error(message);
+            setMailSelection(null);
+        } finally {
+            setIsEmailing(false);
+        }
+    };
+
+    const handleDownload = async record => {
+        try {
+            setIsBuildingPdf(true);
+            savePayrollPdf(await fetchPayrollPdf(officialPdfPath(record), getAuthConfig()), record);
         } catch {
-            fontName = 'helvetica';
-        }
-
-        const navy = [12, 36, 82];
-        const blue = [30, 100, 200];
-        const lightBlue = [225, 236, 250];
-        const dark = [15, 23, 42];
-        const gray = [100, 116, 139];
-        const border = [205, 215, 228];
-
-        let logoData = null;
-        try { logoData = await loadImageAsBase64(COMPANY_LOGO_BASE64); } catch { logoData = null; }
-
-        if (logoData) {
-            try { doc.addImage(logoData, 'PNG', pageW / 2 - 10, 10, 20, 20, undefined, 'FAST'); } catch {}
-        }
-
-        doc.setFont(fontName, 'bold');
-        doc.setFontSize(15);
-        doc.setTextColor(navy[0], navy[1], navy[2]);
-        doc.text((record.company || 'AVG PRIMETECH').toUpperCase(), pageW / 2, 38, { align: 'center' });
-
-        doc.setFont(fontName, 'normal');
-        doc.setFontSize(8.5);
-        doc.setTextColor(gray[0], gray[1], gray[2]);
-        doc.text('No. 472/7, Balaji Arcade, 1st Floor, AVS Compound, 80 Feet Road,', pageW / 2, 43.5, { align: 'center' });
-        doc.text('4th Block, Ejipura, Koramangala, Bengaluru – 560034  |  www.avgprimetech.com', pageW / 2, 47.5, { align: 'center' });
-
-        doc.setDrawColor(border[0], border[1], border[2]);
-        doc.setLineWidth(0.4);
-        doc.line(margin, 52, pageW - margin, 52);
-
-        const titleY = 58;
-        doc.setFillColor(navy[0], navy[1], navy[2]);
-        doc.rect(margin, titleY, contentW, 10, 'F');
-        doc.setFont(fontName, 'bold');
-        doc.setFontSize(11.5);
-        doc.setTextColor(255, 255, 255);
-        doc.text('EMPLOYEE SALARY SLIP', pageW / 2, titleY + 6.6, { align: 'center' });
-
-        doc.setFont(fontName, 'bold');
-        doc.setFontSize(11);
-        doc.setTextColor(navy[0], navy[1], navy[2]);
-        doc.text(`Payslip for the Month of ${record.monthLabel}`, pageW / 2, titleY + 19, { align: 'center' });
-
-        const empName = record.employee_name || 'Employee';
-        const empId = record.employee_id || 'N/A';
-        const empDesig = record.designation || 'N/A';
-        const empDept = record.department || 'N/A';
-
-        const doj = record.doj
-            ? new Date(record.doj).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
-            : 'N/A';
-
-        const parts = String(record.monthLabel).split(' ');
-        const monthName = parts[0];
-        const yearNum = parseInt(parts[1] || new Date().getFullYear(), 10);
-        const monthIdx = new Date(`${monthName} 1, ${yearNum}`).getMonth();
-        const lastDay = new Date(yearNum, monthIdx + 1, 0).getDate();
-        const payPeriod = `${lastDay} ${monthName} ${yearNum}`;
-        const payDateObj = new Date(yearNum, monthIdx + 1, 10);
-        const payDate = payDateObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
-
-        const netVal = Number(record.netSalary) || 0;
-        const netDisplay = (netVal < 0 ? '-' : '') + `₹${formatCurrency(Math.abs(netVal))}`;
-
-        const infoY = titleY + 28;
-        const leftRows = [
-            ['Employee Name', empName],
-            ['Designation', empDesig],
-            ['Department', empDept],
-            ['Date of Joining', doj],
-            ['Pay Period', payPeriod],
-            ['Pay Date', payDate],
-            ['Employee ID', empId]
-        ];
-
-        doc.setFontSize(9.5);
-        leftRows.forEach(([label, value], i) => {
-            const rowY = infoY + i * 6.5;
-            doc.setFont(fontName, 'normal');
-            doc.setTextColor(gray[0], gray[1], gray[2]);
-            doc.text(label, margin + 1, rowY);
-            doc.text(':', margin + 36, rowY);
-            doc.setFont(fontName, 'bold');
-            doc.setTextColor(dark[0], dark[1], dark[2]);
-            const v = doc.splitTextToSize(String(value), 65)[0];
-            doc.text(v, margin + 39, rowY);
-        });
-
-        const npX = 120;
-        const npY = infoY - 6;
-        const npW = pageW - margin - npX;
-        const npH = 30;
-
-        doc.setFillColor(lightBlue[0], lightBlue[1], lightBlue[2]);
-        doc.rect(npX, npY, npW, npH, 'F');
-        doc.setDrawColor(blue[0], blue[1], blue[2]);
-        doc.setLineWidth(0.4);
-        doc.rect(npX, npY, npW, npH, 'S');
-
-        doc.setFont(fontName, 'bold');
-        doc.setFontSize(10);
-        doc.setTextColor(navy[0], navy[1], navy[2]);
-        doc.text('Employee Net Pay', npX + npW / 2, npY + 9, { align: 'center' });
-
-        doc.setFont(fontName, 'bold');
-        doc.setFontSize(19);
-        doc.setTextColor(dark[0], dark[1], dark[2]);
-        doc.text(netDisplay, npX + npW / 2, npY + 22, { align: 'center' });
-
-        const tableStartY = infoY + leftRows.length * 6.5 + 8;
-
-        const earningsArr = [
-            { label: 'Basic Salary', amount: record.earnings?.basic || 0 },
-            { label: 'House Rent Allowance', amount: record.earnings?.hra || 0 },
-            { label: 'Conveyance Allowance', amount: record.earnings?.conveyance || 0 },
-            { label: 'Medical Allowance', amount: record.earnings?.medical || 0 },
-            { label: 'Special Allowance', amount: record.earnings?.specialAllowance || 0 },
-            { label: 'Other Allowances', amount: record.earnings?.otherAllowances || 0 }
-        ].filter((e) => e.amount > 0);
-
-        const combinedDeductions = [
-            { label: 'Unpaid Leave Deduction', amount: record.deductions?.unpaidLeaveDeduction || 0 },
-            { label: 'Absence Deduction', amount: record.deductions?.absenceDeduction ?? record.deductions?.totalAttendanceDeduction ?? 0 },
-            { label: 'Configured Leave Deduction', amount: record.deductions?.leaves || 0 },
-            { label: 'EPF Deduction', amount: record.deductions?.epf || 0 },
-            { label: 'ESI Deduction', amount: record.deductions?.esi || 0 },
-            { label: 'Professional Tax', amount: record.deductions?.pt || 0 },
-            { label: 'TDS Deduction', amount: record.deductions?.tds || 0 },
-            { label: 'Health Insurance', amount: record.deductions?.healthInsurance || 0 }
-        ].filter((d) => d.amount > 0);
-
-        const maxRows = Math.max(earningsArr.length, combinedDeductions.length);
-        const bodyData = [];
-
-        for (let i = 0; i < maxRows; i++) {
-            bodyData.push([
-                earningsArr[i] ? earningsArr[i].label : '',
-                earningsArr[i] ? `Rs. ${parseFloat(earningsArr[i].amount).toLocaleString('en-IN')}` : '',
-                combinedDeductions[i] ? combinedDeductions[i].label : '',
-                combinedDeductions[i] ? `Rs. ${parseFloat(combinedDeductions[i].amount).toLocaleString('en-IN')}` : ''
-            ]);
-        }
-
-        autoTable(doc, {
-            startY: tableStartY,
-            theme: 'grid',
-            styles: {
-                font: fontName,
-                fontSize: 9.5,
-                cellPadding: { top: 3.2, right: 4, bottom: 3.2, left: 4 },
-                textColor: dark,
-                lineColor: border,
-                lineWidth: 0.15
-            },
-            headStyles: {
-                font: fontName,
-                fontStyle: 'bold',
-                fillColor: lightBlue,
-                textColor: navy,
-                fontSize: 9.5,
-                halign: 'left',
-                cellPadding: { top: 3.8, right: 4, bottom: 3.8, left: 4 }
-            },
-            bodyStyles: { font: fontName, fontSize: 9.5 },
-            columnStyles: {
-                0: { cellWidth: 60 },
-                1: { cellWidth: 33, halign: 'right' },
-                2: { cellWidth: 55 },
-                3: { cellWidth: 32, halign: 'right', textColor: [220, 38, 38] }
-            },
-            head: [['EARNINGS', 'AMOUNT', 'DEDUCTIONS', 'AMOUNT']],
-            body: bodyData,
-            margin: { left: margin, right: margin }
-        });
-
-        let y = doc.lastAutoTable.finalY;
-
-        const rowH = 8;
-        doc.setFillColor(lightBlue[0], lightBlue[1], lightBlue[2]);
-        doc.rect(margin, y, contentW, rowH, 'F');
-        doc.setDrawColor(border[0], border[1], border[2]);
-        doc.setLineWidth(0.15);
-        doc.rect(margin, y, contentW, rowH, 'S');
-        doc.line(margin + 60, y, margin + 60, y + rowH);
-        doc.line(margin + 93, y, margin + 93, y + rowH);
-        doc.line(margin + 148, y, margin + 148, y + rowH);
-
-        doc.setFont(fontName, 'bold');
-        doc.setFontSize(9.5);
-        doc.setTextColor(navy[0], navy[1], navy[2]);
-        doc.text('Gross Salary', margin + 4, y + 5.4);
-        doc.text(`₹${formatCurrency(record.grossSalary)}`, margin + 89, y + 5.4, { align: 'right' });
-        doc.text('Total Deductions', margin + 97, y + 5.4);
-        doc.setTextColor(220, 38, 38);
-        doc.text(`₹${formatCurrency(record.totalDeductions)}`, pageW - margin - 4, y + 5.4, { align: 'right' });
-
-        y += rowH;
-
-        doc.setFillColor(navy[0], navy[1], navy[2]);
-        doc.rect(margin, y, contentW, 10, 'F');
-        doc.setFont(fontName, 'bold');
-        doc.setFontSize(10.5);
-        doc.setTextColor(255, 255, 255);
-        doc.text('NET PAY', margin + 4, y + 6.5);
-        doc.setFontSize(12);
-        doc.text(`₹${formatCurrency(record.netSalary)}`, pageW - margin - 4, y + 6.5, { align: 'right' });
-
-        y += 16;
-
-        doc.setFont(fontName, 'normal');
-        doc.setFontSize(9);
-        doc.setTextColor(dark[0], dark[1], dark[2]);
-        doc.text('Amount in Words :', margin, y);
-        doc.setTextColor(gray[0], gray[1], gray[2]);
-        const words = doc.splitTextToSize(numberToWordsIndian(record.netSalary), contentW - 40);
-        doc.text(words, margin + 34, y);
-
-        y += (Array.isArray(words) ? words.length : 1) * 4.5 + 5;
-
-        const bankHeaderH = 8;
-        doc.setFillColor(lightBlue[0], lightBlue[1], lightBlue[2]);
-        doc.rect(margin, y, contentW, bankHeaderH, 'F');
-        doc.setDrawColor(border[0], border[1], border[2]);
-        doc.setLineWidth(0.2);
-        doc.rect(margin, y, contentW, bankHeaderH, 'S');
-
-        doc.setFont(fontName, 'bold');
-        doc.setFontSize(9.5);
-        doc.setTextColor(navy[0], navy[1], navy[2]);
-        doc.text('BANK ACCOUNT DETAILS', pageW / 2, y + 5.4, { align: 'center' });
-
-        y += bankHeaderH;
-
-        const bankRows = [
-            ['Name', empName],
-            ['Account Number', record.account_number || 'N/A'],
-            ['IFSC Code', record.ifsc_code || 'N/A'],
-            ['Bank Name', record.bank_name || 'N/A']
-        ];
-        const bankRowH = 8;
-        const bankBodyH = bankRowH * bankRows.length;
-
-        doc.setDrawColor(border[0], border[1], border[2]);
-        doc.setLineWidth(0.15);
-        doc.rect(margin, y, contentW, bankBodyH, 'S');
-        doc.line(margin + contentW / 2, y, margin + contentW / 2, y + bankBodyH);
-
-        doc.setFontSize(9);
-        bankRows.forEach(([label, value], i) => {
-            const rowY = y + i * bankRowH + 5.4;
-            doc.setFont(fontName, 'normal');
-            doc.setTextColor(gray[0], gray[1], gray[2]);
-            doc.text(label, margin + 6, rowY);
-            doc.setFont(fontName, 'bold');
-            doc.setTextColor(dark[0], dark[1], dark[2]);
-            const v = doc.splitTextToSize(String(value), contentW / 2 - 14)[0];
-            doc.text(v, pageW - margin - 6, rowY, { align: 'right' });
-            if (i < bankRows.length - 1) {
-                doc.setDrawColor(border[0], border[1], border[2]);
-                doc.setLineWidth(0.12);
-                doc.line(margin, y + (i + 1) * bankRowH, pageW - margin, y + (i + 1) * bankRowH);
-            }
-        });
-
-        y += bankBodyH + 10;
-
-        doc.setFont(fontName, 'italic');
-        doc.setFontSize(8);
-        doc.setTextColor(gray[0], gray[1], gray[2]);
-        doc.text('This is a computer-generated payslip and does not require a signature.', pageW / 2, y, { align: 'center' });
-
-        return doc;
-    };
-
-    const handleSendEmail = async (record) => {
-        if (!record.email) return alert("Employee doesn't have a registered email.");
-
-        setIsEmailing(true);
-        setApiError('');
-        try {
-            const doc = await buildPayslipPDF(record);
-            const pdfBase64 = btoa(doc.output());
-
-            await axios.post(`${import.meta.env.VITE_API_URL}/api/sa-payslips/send`, { record, pdfBase64 }, getAuthConfig());
-            setPayslips((prev) => prev.map((p) => (p.id === record.id ? { ...p, status: 'Sent' } : p)));
-            setSuccessMsg(`Payslip successfully emailed to ${record.employee_name}.`);
-            setTimeout(() => setSuccessMsg(''), 4000);
-        } catch (error) {
-            console.error('Email failed:', error);
-            setApiError(error.response?.data?.message || 'Failed to send email. Check Azure configurations.');
-            setTimeout(() => setApiError(''), 5000);
-        } finally {
-            setIsEmailing(false);
-        }
-    };
-
-    const handleBulkSendEmails = async () => {
-        const pendingRecords = payslips.filter((p) => p.status === 'Generated' && p.email);
-
-        if (pendingRecords.length === 0) {
-            return alert('No pending payslips to send (or missing emails).');
-        }
-
-        if (!window.confirm(`Are you sure you want to email ${pendingRecords.length} pending payslips with attachments?`)) return;
-
-        setIsEmailing(true);
-        setApiError('');
-        try {
-            const recordsWithPdfs = await Promise.all(pendingRecords.map(async (record) => {
-                const doc = await buildPayslipPDF(record);
-                return { record, pdfBase64: btoa(doc.output()) };
-            }));
-
-            const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/sa-payslips/send-bulk`, { records: recordsWithPdfs }, getAuthConfig());
-            setPayslips((prev) => prev.map((p) => ((p.status === 'Generated' && p.email) ? { ...p, status: 'Sent' } : p)));
-            setSuccessMsg(response.data.message || `Successfully dispatched ${pendingRecords.length} emails with PDF attachments.`);
-            setTimeout(() => setSuccessMsg(''), 5000);
-        } catch (error) {
-            console.error('Bulk Email failed:', error);
-            setApiError(error.response?.data?.message || 'Failed to execute bulk email dispatch.');
-            setTimeout(() => setApiError(''), 5000);
-        } finally {
-            setIsEmailing(false);
-        }
-    };
-
-    const handleDownload = async (record) => {
-        try {
-            setIsBuildingPdf(true);
-            const doc = await buildPayslipPDF(record);
-            const safeName = (record.employee_name || 'Employee').replace(/\s+/g, '_');
-            const safeMonth = (record.monthLabel || 'Payslip').replace(/\s+/g, '_');
-            doc.save(`Payslip_${safeName}_${safeMonth}.pdf`);
-        } catch (err) {
-            console.error('PDF download failed:', err);
-            alert('Failed to generate PDF. Please try again.');
+            toast.error('Unable to download the official payslip.');
         } finally {
             setIsBuildingPdf(false);
         }
     };
 
-    const handleView = async (record) => {
-        try {
-            setIsBuildingPdf(true);
-            const doc = await buildPayslipPDF(record);
-            const blobUrl = doc.output('bloburl');
-
-            if (record.status !== 'Sent') {
-                setPayslips((prev) => prev.map((p) => (p.id === record.id ? { ...p, status: 'Viewed' } : p)));
-            }
-
-            setPreviewUrl(blobUrl);
-            setIsPreviewOpen(true);
-        } catch (err) {
-            console.error('PDF preview failed:', err);
-            alert('Failed to preview payslip. Please try again.');
-        } finally {
-            setIsBuildingPdf(false);
-        }
+    const pendingRecords = filteredPayslips.filter(record => record.status === 'Locked' && record.canEmail);
+    const requestBulkEmail = () => {
+        if (pendingRecords.length > 500) return toast.error('Narrow the filters to send up to 500 payslips at a time.');
+        setMailSelection(pendingRecords);
     };
-
-    const closePreview = () => {
-        setIsPreviewOpen(false);
-        setPreviewUrl(null);
-    };
-
-    const totalSent = filteredPayslips.filter((p) => p.status === 'Sent').length;
-    const totalViewed = filteredPayslips.filter((p) => p.status === 'Viewed').length;
-    const totalGenerated = filteredPayslips.filter((p) => p.status === 'Generated').length;
-
+    const totalSent = filteredPayslips.filter(record => record.status === 'Sent').length;
     const statCards = [
-        { label: 'Total Payslips', value: filteredPayslips.length, icon: FaFileInvoiceDollar, gradient: 'from-[#0437cc] to-[#1f56d6]', glow: 'shadow-[#0437cc]/25' },
-        { label: 'Generated', value: totalGenerated, icon: FaClock, gradient: 'from-slate-500 to-slate-600', glow: 'shadow-slate-500/25' },
-        { label: 'Sent', value: totalSent, icon: FaPaperPlane, gradient: 'from-[#f77704] to-orange-500', glow: 'shadow-orange-500/25' },
-        { label: 'Viewed', value: totalViewed, icon: FaCheckCircle, gradient: 'from-teal-500 to-emerald-500', glow: 'shadow-teal-500/25' }
+        { label: 'Official Payslips', value: filteredPayslips.length, icon: FaFileInvoiceDollar, gradient: 'from-[#0437cc] to-[#1f56d6]', glow: 'shadow-[#0437cc]/25' },
+        { label: 'Pending Email', value: pendingRecords.length, icon: FaClock, gradient: 'from-slate-500 to-slate-600', glow: 'shadow-slate-500/25' },
+        { label: 'Sent', value: totalSent, icon: FaPaperPlane, gradient: 'from-[#f77704] to-orange-500', glow: 'shadow-orange-500/25' }
     ];
+
+    const exportPayslips = () => {
+        try {
+            const rows = filteredPayslips.map(record => ({
+                'Employee ID': record.employee_id, 'Employee': record.employee_name, 'Period': record.period,
+                'Company': record.company, 'Branch': record.branch, 'Department': record.department,
+                'Gross': record.grossSalary, 'Paid Days': record.totalPaidDays, 'Per-Day Rate': record.dailyRate,
+                'Paid Leave': record.paidLeaveDays, 'Unpaid Leave': record.unpaidLeaveDays,
+                'Loss of Pay': record.deductions.totalAttendanceDeduction, 'Deductions': record.totalDeductions, 'Net Payable': record.netSalary
+            }));
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(rows), 'Locked payroll');
+            XLSX.writeFile(workbook, 'Locked_Payslips_' + (filterMonth || 'all') + '.xlsx');
+        } catch {
+            toast.error('Unable to export official payslips.');
+        }
+    };
 
     const renderPayslipsTable = (records) => (
         <div className="avg-table-wrap overflow-x-auto bg-white custom-scrollbar">
@@ -1228,12 +750,7 @@ const SuperAdminPayslipsCom = () => {
                                     <div className="flex gap-1 justify-end">
                                         <button
                                             type="button"
-                                            onClick={() => handleViewAttendance({
-                                                id: record.employee_id,
-                                                name: record.employee_name,
-                                                role: record._roleType,
-                                                isCoordinator: record._isCoordinator
-                                            })}
+                                            onClick={() => handleViewAttendance(record)}
                                             className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-indigo-600 transition-colors rounded-lg hover:bg-indigo-50"
                                             title="View Attendance Logs"
                                         >
@@ -1241,7 +758,7 @@ const SuperAdminPayslipsCom = () => {
                                         </button>
                                         <button
                                             type="button"
-                                            onClick={() => handleView(record)}
+                                            onClick={() => setPreview(record)}
                                             disabled={isBuildingPdf || isEmailing}
                                             className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#0437cc] transition-colors rounded-lg hover:bg-blue-50 disabled:opacity-50"
                                             title="Preview Payslip"
@@ -1259,8 +776,8 @@ const SuperAdminPayslipsCom = () => {
                                         </button>
                                         <button
                                             type="button"
-                                            onClick={() => handleSendEmail(record)}
-                                            disabled={isEmailing}
+                                            onClick={() => setMailSelection([record])}
+                                            disabled={isEmailing || !record.canEmail}
                                             className="avg-action w-8 h-8 flex items-center justify-center text-slate-400 hover:text-[#f77704] transition-colors rounded-lg hover:bg-orange-50 disabled:opacity-50"
                                             title="Email Payslip"
                                         >
@@ -1388,12 +905,7 @@ const SuperAdminPayslipsCom = () => {
                         </div>
 
                         <div className="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-1 bg-white">
-                            {loadingAttendance ? (
-                                <div className="py-16 text-center flex flex-col items-center justify-center">
-                                    <div className="w-10 h-10 border-[3px] border-[#0437cc]/20 border-t-[#0437cc] rounded-full animate-spin mb-3"></div>
-                                    <p className="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-wider">Loading attendance logs…</p>
-                                </div>
-                            ) : groupedAttHistory.length === 0 ? (
+                            {groupedAttHistory.length === 0 ? (
                                 <div className="py-16 text-center flex flex-col items-center justify-center">
                                     <div className="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center mb-3 border border-slate-100">
                                         <FaClock className="text-xl text-slate-300" />
@@ -1426,7 +938,7 @@ const SuperAdminPayslipsCom = () => {
                                                                 </span>
                                                             )}
                                                         </td>
-                                                        <td className="px-5 py-3.5 text-xs font-semibold text-slate-700">{group.is_working ? 'Working...' : formatTime(group.last_clock_out)}</td>
+                                                        <td className="px-5 py-3.5 text-xs font-semibold text-slate-700">{group.is_working ? 'No recorded checkout' : formatTime(group.last_clock_out)}</td>
                                                         <td className="px-5 py-3.5 text-xs font-bold text-[#0437cc] tabular-nums">{group.total_hours_sum || (group.is_working ? 'In Progress' : '—')}</td>
                                                         <td className="px-5 py-3.5 text-center">
                                                             <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border ${group.status === 'Present' ? 'text-teal-700 bg-teal-50 border-teal-200' : group.status?.includes('Pending') ? 'text-orange-700 bg-orange-50 border-orange-200' : 'text-red-700 bg-red-50 border-red-200'}`}>
@@ -1454,7 +966,7 @@ const SuperAdminPayslipsCom = () => {
                                                                                 </div>
                                                                                 <div className="border-l border-slate-100 pl-3">
                                                                                     <p className="text-[9px] font-bold text-slate-400 uppercase mb-1 flex items-center gap-1"><FaSignOutAlt className="text-red-400" /> Out</p>
-                                                                                    <p className="font-bold text-slate-700">{session.clock_out ? formatTime(session.clock_out) : 'Working'}</p>
+                                                                                    <p className="font-bold text-slate-700">{session.clock_out ? formatTime(session.clock_out) : 'No recorded checkout'}</p>
                                                                                     {session.clock_out && (
                                                                                         <>
                                                                                             <p className="text-[10px] text-slate-500 truncate mt-1"><FaMapMarkerAlt className="inline mr-1" />{session.clock_out_location || session.location_out || 'No Location'}</p>
@@ -1494,50 +1006,23 @@ const SuperAdminPayslipsCom = () => {
                 </div>
             )}
 
-            {isPreviewOpen && previewUrl && (
-                <div className="avg-dialog-overlay fixed inset-0 z-[200] flex items-center justify-center bg-[#010a1f]/90 backdrop-blur-md p-3 sm:p-6 animate-in fade-in duration-200">
-                    <div role="dialog" aria-labelledby="superadminpayslipscom-dialog-2" className="avg-dialog relative w-full max-w-5xl h-[92vh] flex flex-col bg-white rounded-3xl shadow-2xl overflow-hidden">
-                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0437cc] via-[#1f56d6] to-[#f77704] z-10"></div>
-
-                        <div className="relative px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50/40 shrink-0">
-                            <div className="flex items-center gap-3 min-w-0">
-                                <span className="w-9 h-9 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-sm border border-blue-100">
-                                    <FaFileInvoice className="text-[#0437cc] text-sm" />
-                                </span>
-                                <div className="min-w-0">
-                                    <h2 id="superadminpayslipscom-dialog-2" className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Payslip Preview</h2>
-                                    <p className="text-[10px] text-slate-500 font-medium truncate">Generated document · Ready to download</p>
-                                </div>
-                            </div>
-                            <div className="flex items-center gap-2 shrink-0">
-                                <button
-                                    onClick={() => {
-                                        const link = document.createElement('a');
-                                        link.href = previewUrl;
-                                        link.download = 'Payslip.pdf';
-                                        link.click();
-                                    }}
-                                    className="avg-action hidden sm:inline-flex items-center gap-2 px-3.5 py-2 text-[11px] font-bold text-white bg-gradient-to-r from-[#0437cc] to-[#1f56d6] rounded-xl shadow-md"
-                                >
-                                    <FaDownload className="text-xs" />
-                                    Download
-                                </button>
-                                <button aria-label="Close" onClick={closePreview} className="avg-action w-9 h-9 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
-                                    <FaTimes className="text-sm" />
-                                </button>
-                            </div>
-                        </div>
-
-                        <div className="relative flex-1 bg-slate-100 overflow-hidden">
-                            <iframe src={previewUrl} title="Payslip Preview" className="w-full h-full border-0" />
-                        </div>
+            {mailSelection && <div className="avg-dialog-overlay fixed inset-0 z-[200] flex items-center justify-center p-4">
+                <div role="dialog" aria-modal="true" aria-labelledby="official-email-confirmation" className="avg-panel avg-dialog w-full max-w-md space-y-4 overflow-y-auto p-5">
+                    <h2 id="official-email-confirmation" className="text-lg font-bold text-[#010a1f]">Email official payslips</h2>
+                    <p className="text-sm text-slate-600">Send {mailSelection.length} locked payslip{mailSelection.length === 1 ? '' : 's'} to the employees’ registered email addresses.</p>
+                    <div className="flex flex-wrap justify-end gap-2">
+                        <Button variant="ghost" disabled={isEmailing} onClick={() => setMailSelection(null)}>Cancel</Button>
+                        <Button loading={isEmailing} onClick={sendMail}>Send payslips</Button>
                     </div>
                 </div>
-            )}
+            </div>}
+
+            {preview && <PayslipPreview key={preview.id} record={preview} path={officialPdfPath(preview)}
+                getAuthConfig={getAuthConfig} onClose={() => setPreview(null)} />}
 
             <div className="avg-page-header relative sticky top-0 z-30 bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#0437cc]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
-                <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                         <span className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#0437cc] to-[#1f56d6] flex items-center justify-center text-white shadow-lg shadow-[#0437cc]/25 shrink-0">
                             <FaFileInvoice className="text-lg sm:text-xl" />
@@ -1554,30 +1039,32 @@ const SuperAdminPayslipsCom = () => {
                         </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto shrink-0">
+                    <div className="flex w-full flex-wrap gap-2.5 lg:w-auto lg:shrink-0">
                         <Button
                             variant="outline"
                             icon={FaFilter}
-                            onClick={fetchPayslips}
-                            className="avg-action w-full sm:w-auto border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl text-xs sm:text-sm py-2"
+                            onClick={() => setRevision(value => value + 1)}
+                            className="avg-action border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl text-xs sm:text-sm py-2"
                         >
                             Refresh
                         </Button>
+                        <Button variant="outline" icon={FaDownload} disabled={isLoading || !filteredPayslips.length}
+                            onClick={exportPayslips} className="avg-action">Export Excel</Button>
                         <Button
                             variant="primary"
                             icon={FaPaperPlane}
-                            onClick={handleBulkSendEmails}
-                            disabled={isEmailing}
-                            className="avg-action w-full sm:w-auto shadow-lg shadow-[#0437cc]/25 rounded-xl text-xs sm:text-sm py-2"
+                            onClick={requestBulkEmail}
+                            disabled={isEmailing || isLoading || !pendingRecords.length}
+                            className="avg-action shadow-lg shadow-[#0437cc]/25 rounded-xl text-xs sm:text-sm py-2"
                         >
-                            {isEmailing ? 'Dispatching...' : 'Email All Pending'}
+                            {isEmailing ? 'Dispatching...' : 'Email Filtered Pending'}
                         </Button>
                     </div>
                 </div>
             </div>
 
             {!isLoading && payslips.length > 0 && (
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-5">
                     {statCards.map((stat, i) => {
                         const Icon = stat.icon;
                         return (
@@ -1604,12 +1091,12 @@ const SuperAdminPayslipsCom = () => {
                 </div>
             )}
 
-            {apiError && (
+            {(apiError || displayedError || scopeError) && (
                 <div className="bg-gradient-to-r from-red-50 to-orange-50 border border-red-200 text-red-700 px-4 py-3 rounded-2xl font-semibold text-xs sm:text-sm flex items-center gap-2.5">
                     <span className="w-7 h-7 rounded-lg bg-white flex items-center justify-center border border-red-200 shrink-0">
                         <FaTimes className="text-red-600 text-xs" />
                     </span>
-                    {apiError}
+                    <span role="alert">{apiError || displayedError || scopeError}</span>
                 </div>
             )}
 
@@ -1621,7 +1108,7 @@ const SuperAdminPayslipsCom = () => {
                                 <FaFileInvoiceDollar className="text-sm" />
                             </span>
                             <div className="min-w-0">
-                                <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Generated Payslips Directory</h2>
+                                <h2 className="text-sm sm:text-base font-bold text-[#010a1f] truncate">Official Payslips Directory</h2>
                                 <p className="text-[10px] sm:text-xs text-slate-400 mt-0.5 truncate">
                                     {filteredPayslips.length} of {payslips.length} records across {groupedPayslips.length} {groupedPayslips.length === 1 ? 'company' : 'companies'}
                                 </p>
@@ -1679,6 +1166,7 @@ const SuperAdminPayslipsCom = () => {
                             onChange={(e) => {
                                 setFilterCompany(e.target.value);
                                 setFilterBranch('All');
+                                setFilterDepartment('All');
                                 setFilterCoordHead('All');
                                 setFilterCoord('All');
                             }}
@@ -1694,6 +1182,7 @@ const SuperAdminPayslipsCom = () => {
                             value={filterBranch}
                             onChange={(e) => {
                                 setFilterBranch(e.target.value);
+                                setFilterDepartment('All');
                                 setFilterCoordHead('All');
                                 setFilterCoord('All');
                             }}
@@ -1730,16 +1219,16 @@ const SuperAdminPayslipsCom = () => {
                             ))}
                         </select>
 
-                        <select
-                            value={filterMonth}
-                            onChange={(e) => setFilterMonth(e.target.value)}
-                            className="px-3 py-2.5 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium outline-none focus:border-[#0437cc] bg-white cursor-pointer"
-                        >
-                            <option value="All">All Pay Months</option>
-                            {monthOptions.map((m) => (
-                                <option key={m} value={m}>{m}</option>
-                            ))}
+                        <select aria-label="Department" value={filterDepartment} onChange={event => setFilterDepartment(event.target.value)}
+                            className="min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm">
+                            <option value="All">All Departments</option>
+                            {departmentOptions.map(department => <option key={department}>{department}</option>)}
                         </select>
+                        <label className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-[#010a1f]">
+                            Pay Month
+                            <input type="month" name="payslipMonth" value={filterMonth} onChange={event => setFilterMonth(event.target.value)}
+                                className="min-w-0 flex-1 rounded-md bg-white px-1 py-1 text-sm" />
+                        </label>
 
                         <select
                             value={filterStatus}
@@ -1747,9 +1236,8 @@ const SuperAdminPayslipsCom = () => {
                             className="px-3 py-2.5 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium outline-none focus:border-[#0437cc] bg-white cursor-pointer"
                         >
                             <option value="All">All Statuses</option>
-                            <option value="Generated">Generated</option>
+                            <option value="Locked">Locked</option>
                             <option value="Sent">Sent</option>
-                            <option value="Viewed">Viewed</option>
                         </select>
                     </div>
                 </div>
@@ -1766,7 +1254,7 @@ const SuperAdminPayslipsCom = () => {
                                 <FaFileInvoice className="text-xl text-slate-300" />
                             </div>
                             <p className="text-xs sm:text-sm font-semibold text-slate-400">
-                                {hasActiveFilter ? 'No payslips match your filter criteria.' : 'No payslips have been generated yet.'}
+                                Payroll has not been locked for the selected employees and month, or no official payslips match these filters.
                             </p>
                         </div>
                     ) : (

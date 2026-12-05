@@ -1,57 +1,61 @@
-import { calculateEmployeePayroll, payrollEmployeeQuery, payrollInputs, payrollPeriods } from '../../services/employeePayrollService.js';
+import { payrollEmployeeQuery, payrollPeriods } from '../../services/employeePayrollService.js';
 import { workDate } from '../../utils/workDate.js';
 import pool from '../../config/db.js';
 import { sendMicrosoftEmail, isMicrosoftGraphConfigured } from '../../services/microsoftGraphService.js';
-import dotenv from 'dotenv';
-
-dotenv.config();
+import { liveEmployeePayroll } from '../../services/livePayrollService.js';
+import { officialPayslipScopes, oneLockedPayslip, recordPayslipDelivery, searchLockedPayslips } from '../../services/lockedPayrollService.js';
+import { officialPayslipBytes, payslipFileName, sendOfficialPayslipPDF } from '../../services/payslipPdfService.js';
+import { positiveId, RequestError, sendRequestError } from '../../utils/requestError.js';
 
 const formatCurrency = (amount) => {
     return Number(amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 };
 
-// 1. Fetch all employees and calculate REAL-TIME current month payslip records
-export const getAllPayslips = async (req, res) => {
+export async function getAllPayslips(req, res) {
+    try { res.set('Cache-Control', 'no-store').json(await searchLockedPayslips(req.query)); }
+    catch (error) { sendRequestError(res, error, 'Unable to load official payslips.'); }
+}
+
+export async function getPayslipScopes(req, res) {
+    try { res.set('Cache-Control', 'no-store').json(await officialPayslipScopes()); }
+    catch (error) { sendRequestError(res, error, 'Unable to load payslip filters.'); }
+}
+
+export async function getPayrollEstimates(req, res) {
     try {
-        const { rows: employees } = await pool.query(`${payrollEmployeeQuery}
-            WHERE e.status='Active' ORDER BY e.company, e.branch, e.first_name`);
+        const { rows } = await pool.query(payrollEmployeeQuery + " WHERE e.status='Active' ORDER BY e.company,e.branch,e.first_name");
         const today = workDate();
-        const periods = payrollPeriods(1, today);
-        const inputs = await payrollInputs(employees, periods);
-        const payslips = employees.map(emp => ({
-            ...calculateEmployeePayroll(emp, periods[0], inputs.get(emp.employee_id), today),
-            id: emp.id,
-            employee_name: `${emp.first_name || ''} ${emp.last_name || ''}`.trim(),
-            employee_id: emp.employee_id,
-            email: emp.email,
-            designation: emp.designation,
-            department: emp.department,
-            company: emp.company || 'Unassigned',
-            branch: emp.branch || 'Unassigned',
-            doj: emp.joining_date,
-            status: 'Generated', // Default status
-            account_number: emp.account_number,
-            ifsc_code: emp.ifsc,
-            bank_name: emp.bank_name
-        }));
-
-        res.status(200).json(payslips);
+        const [period] = payrollPeriods(1, today);
+        const estimates = await liveEmployeePayroll(rows, period, today);
+        res.set('Cache-Control', 'no-store').json(estimates.map((record, index) => ({
+            ...record, employee_id: rows[index].employee_id, department: rows[index].department
+        })));
     } catch (error) {
-        console.error('Fetch Payslips Error:', error);
-        res.status(500).json({ message: 'Error fetching real-time payslip records.' });
+        sendRequestError(res, error, 'Unable to load live payroll estimates.');
     }
-};
+}
 
-// 2. HTML Email Template Generator for Payslips (Outlook Safe)
+export async function downloadPayslip(req, res) {
+    try {
+        const { record } = await oneLockedPayslip(req.params.id);
+        sendOfficialPayslipPDF(res, record);
+    } catch (error) {
+        sendRequestError(res, error, 'Unable to download the official payslip.');
+    }
+}
+
+const escapeHtml = text => String(text ?? '').replace(/[&<>"']/g, character =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+
 const generatePayslipEmailHtml = (record) => {
-    const loginUrl = process.env.FRONTEND_URL || '[https://avgpayroll.com](https://avgpayroll.com)';
+    const loginUrl = escapeHtml(process.env.FRONTEND_URL || 'https://avgpayroll.com');
     
     return `
     <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "[http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd](http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd)">
     <html xmlns="[http://www.w3.org/1999/xhtml](http://www.w3.org/1999/xhtml)">
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-        <title>Your Payslip for ${record.monthLabel}</title>
+        <title>Your Payslip for ${escapeHtml(record.monthLabel)}</title>
         <style type="text/css">
             body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
             table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
@@ -98,10 +102,10 @@ const generatePayslipEmailHtml = (record) => {
                         <tr>
                             <td align="center" style="background-color: #0437cc; padding: 40px 20px;">
                                 <h1 style="color: #ffffff; font-size: 22px; font-weight: bold; margin: 0; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">
-                                    Payslip for ${record.monthLabel}
+                                    Payslip for ${escapeHtml(record.monthLabel)}
                                 </h1>
                                 <p style="color: #bfdbfe; font-size: 14px; margin: 8px 0 0 0; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">
-                                    ${record.company}
+                                    ${escapeHtml(record.company)}
                                 </p>
                             </td>
                         </tr>
@@ -110,10 +114,10 @@ const generatePayslipEmailHtml = (record) => {
                         <tr>
                             <td style="padding: 40px 30px;">
                                 <h2 style="color: #010a1f; font-size: 18px; font-weight: bold; margin: 0 0 15px 0; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">
-                                    Dear ${record.employee_name},
+                                    Dear ${escapeHtml(record.employee_name)},
                                 </h2>
                                 <p style="color: #475569; font-size: 15px; line-height: 1.6; margin: 0 0 25px 0; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">
-                                    Your salary for the month of <strong>${record.monthLabel}</strong> has been processed. Below is a brief summary of your compensation.
+                                    Your salary for the month of <strong>${escapeHtml(record.monthLabel)}</strong> has been processed. Below is a brief summary of your compensation.
                                 </p>
 
                                 <!-- Summary Grid -->
@@ -143,15 +147,15 @@ const generatePayslipEmailHtml = (record) => {
                                     <tr>
                                         <td width="48%" valign="top" style="padding: 15px 20px;">
                                             <table border="0" cellpadding="4" cellspacing="0" width="100%" style="font-size: 13px; color: #475569; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">
-                                                <tr><td style="color: #64748b;">ID:</td><td align="right" style="font-weight: bold; color: #010a1f;">${record.employee_id}</td></tr>
-                                                <tr><td style="color: #64748b;">Desig:</td><td align="right" style="font-weight: bold; color: #010a1f;">${record.designation}</td></tr>
+                                                <tr><td style="color: #64748b;">ID:</td><td align="right" style="font-weight: bold; color: #010a1f;">${escapeHtml(record.employee_id)}</td></tr>
+                                                <tr><td style="color: #64748b;">Desig:</td><td align="right" style="font-weight: bold; color: #010a1f;">${escapeHtml(record.designation)}</td></tr>
                                             </table>
                                         </td>
                                         <td width="4%" style="background-color: #f8fafc; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;"></td>
                                         <td width="48%" valign="top" style="padding: 15px 20px;">
                                             <table border="0" cellpadding="4" cellspacing="0" width="100%" style="font-size: 13px; color: #475569; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;">
-                                                <tr><td style="color: #64748b;">Bank:</td><td align="right" style="font-weight: bold; color: #010a1f;">${record.bank_name || 'N/A'}</td></tr>
-                                                <tr><td style="color: #64748b;">A/C:</td><td align="right" style="font-weight: bold; color: #010a1f;">${record.account_number ? 'XXXX' + String(record.account_number).slice(-4) : 'N/A'}</td></tr>
+                                                <tr><td style="color: #64748b;">Bank:</td><td align="right" style="font-weight: bold; color: #010a1f;">${escapeHtml(record.bank_name || 'N/A')}</td></tr>
+                                                <tr><td style="color: #64748b;">A/C:</td><td align="right" style="font-weight: bold; color: #010a1f;">${escapeHtml(record.account_number ? 'XXXX' + String(record.account_number).slice(-4) : 'N/A')}</td></tr>
                                             </table>
                                         </td>
                                     </tr>
@@ -200,93 +204,55 @@ const generatePayslipEmailHtml = (record) => {
     `;
 };
 
-// 3. Send Single Payslip Email (with PDF Attachment)
-export const sendPayslipEmail = async (req, res) => {
+async function deliverPayslip({ record, recipient }) {
+    if (!recipient) throw new RequestError(409, 'The employee does not have a registered email.');
+    if (!isMicrosoftGraphConfigured()) throw new RequestError(503, 'Microsoft Graph email service is not configured.');
+    await sendMicrosoftEmail({
+        to: recipient,
+        subject: 'Your Payslip for ' + record.monthLabel + ' is Ready',
+        html: generatePayslipEmailHtml(record),
+        attachments: [{
+            name: payslipFileName(record),
+            contentType: 'application/pdf',
+            contentBytes: officialPayslipBytes(record).toString('base64')
+        }]
+    });
+    await recordPayslipDelivery(record.id);
+}
+
+export async function sendPayslipEmail(req, res) {
     try {
-        const { record, pdfBase64 } = req.body;
-
-        if (!record || !record.email) {
-            return res.status(400).json({ message: 'Invalid record data or missing email address.' });
-        }
-
-        if (!isMicrosoftGraphConfigured()) {
-            return res.status(500).json({ message: 'Microsoft Graph email service is not configured.' });
-        }
-
-        const attachments = [];
-        if (pdfBase64) {
-            attachments.push({
-                "@odata.type": "#microsoft.graph.fileAttachment",
-                name: `Payslip_${record.monthLabel.replace(/\s+/g, '_')}.pdf`,
-                contentType: "application/pdf",
-                contentBytes: pdfBase64
-            });
-        }
-
-        await sendMicrosoftEmail({
-            to: record.email,
-            subject: `Your Payslip for ${record.monthLabel} is Ready`,
-            html: generatePayslipEmailHtml(record),
-            attachments: attachments
-        });
-
-        res.status(200).json({ message: 'Payslip emailed successfully.' });
+        const payslip = await oneLockedPayslip(req.body?.id);
+        await deliverPayslip(payslip);
+        res.json({ message: 'Payslip emailed successfully.', sentIds: [payslip.record.id] });
     } catch (error) {
-        console.error('Send Payslip Error:', error);
-        res.status(500).json({ message: 'Failed to send email.' });
+        sendRequestError(res, error, 'Failed to send the official payslip email.');
     }
-};
+}
 
-// 4. Send Bulk Payslip Emails (with PDF Attachments)
-export const sendBulkPayslipEmails = async (req, res) => {
+export async function sendBulkPayslipEmails(req, res) {
     try {
-        const { records } = req.body; // Expects array of { record: {...}, pdfBase64: '...' }
-
-        if (!Array.isArray(records) || records.length === 0) {
-            return res.status(400).json({ message: 'No records provided for bulk email.' });
+        const ids = req.body?.ids;
+        if (!Array.isArray(ids) || !ids.length || ids.length > 500) {
+            throw new RequestError(400, 'Select between 1 and 500 locked payslips.');
         }
-
-        if (!isMicrosoftGraphConfigured()) {
-            return res.status(500).json({ message: 'Microsoft Graph email service is not configured.' });
-        }
-
-        let successCount = 0;
-        let failCount = 0;
-
-        for (const item of records) {
-            if (item.record && item.record.email) {
-                try {
-                    const attachments = [];
-                    if (item.pdfBase64) {
-                        attachments.push({
-                            "@odata.type": "#microsoft.graph.fileAttachment",
-                            name: `Payslip_${item.record.monthLabel.replace(/\s+/g, '_')}.pdf`,
-                            contentType: "application/pdf",
-                            contentBytes: item.pdfBase64
-                        });
-                    }
-
-                    await sendMicrosoftEmail({
-                        to: item.record.email,
-                        subject: `Your Payslip for ${item.record.monthLabel} is Ready`,
-                        html: generatePayslipEmailHtml(item.record),
-                        attachments: attachments
-                    });
-                    successCount++;
-                } catch (e) {
-                    failCount++;
-                }
-            } else {
-                failCount++;
+        const unique = [...new Set(ids.map(positiveId))];
+        if (!isMicrosoftGraphConfigured()) throw new RequestError(503, 'Microsoft Graph email service is not configured.');
+        const sentIds = [];
+        const failedIds = [];
+        for (const id of unique) {
+            try {
+                await deliverPayslip(await oneLockedPayslip(id));
+                sentIds.push(id);
+            } catch {
+                failedIds.push(id);
             }
         }
-
-        res.status(200).json({ 
-            message: `Bulk dispatch complete. Sent: ${successCount}, Failed: ${failCount}`,
-            successCount 
+        res.json({
+            message: 'Sent ' + sentIds.length + ' payslips. Failed: ' + failedIds.length + '.',
+            successCount: sentIds.length, sentIds, failedIds
         });
     } catch (error) {
-        console.error('Bulk Email Error:', error);
-        res.status(500).json({ message: 'Failed to execute bulk email dispatch.' });
+        sendRequestError(res, error, 'Failed to execute bulk email dispatch.');
     }
-};
+}
